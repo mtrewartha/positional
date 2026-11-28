@@ -39,8 +39,9 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.Month
 
 /**
- * Connected overload that creates its own [SunViewModel] and collects state. Delegates to the
- * stateless [SunView] overload.
+ * Shows the sun screen with the solar times at the device's location for a date the user selects.
+ *
+ * The content is padded by [contentPadding], and [onHelpClick] runs when the user taps help.
  */
 @Composable
 public fun SunView(

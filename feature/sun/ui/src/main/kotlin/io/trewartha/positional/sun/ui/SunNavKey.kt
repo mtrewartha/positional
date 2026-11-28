@@ -7,7 +7,7 @@ import io.trewartha.positional.core.ui.nav.MainNavKey
 import kotlinx.serialization.Serializable
 
 /**
- * Navigation destination for the sun screen
+ * Navigation destination for the sun screen.
  */
 @Serializable
 public data object SunNavKey : MainNavKey {
