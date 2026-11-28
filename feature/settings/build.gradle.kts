@@ -14,10 +14,10 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
     api(libs.metro.runtime)
     api(libs.okio)
+    api(libs.wire.runtime)
 
     implementation(libs.androidx.dataStore)
     implementation(libs.androidx.dataStore.core)
-    implementation(libs.wire.runtime)
 
     testFixturesApi(projects.core.measurement)
 

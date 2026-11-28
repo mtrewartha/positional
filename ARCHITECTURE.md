@@ -108,7 +108,8 @@ Convention plugins in `build-logic/convention` (`io.trewartha.positional.*`):
 | `testFixtures.jvm` | testFixtures for pure-Kotlin modules |
 
 The library plugins don't apply `metro`: each module that uses Metro applies it. Modules also
-declare their own test libraries beyond the Kotest runner.
+declare their own test libraries beyond the Kotest runner. JUnit 4 and Robolectric tests also need
+`testRuntimeOnly(libs.junit.vintage.engine)`, or they are skipped without an error.
 
 ## Test seams
 
