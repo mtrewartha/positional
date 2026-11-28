@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.positional.library.android)
     alias(libs.plugins.wire)
+    alias(libs.plugins.positional.metro)
 }
 
 android {
@@ -19,6 +20,9 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric.core)
     testImplementation(libs.turbine)
+    testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.junit4)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }
 
 wire {

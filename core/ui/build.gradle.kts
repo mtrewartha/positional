@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.positional.library.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.positional.metro)
 }
 
 android {
@@ -26,6 +27,7 @@ dependencies {
     testImplementation(projects.core.test)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.kotest.assertions.core)
 }
 
 kotlin {

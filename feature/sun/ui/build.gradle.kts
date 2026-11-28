@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.positional.library.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.positional.metro)
 }
 
 android {
@@ -32,6 +33,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.kotlinx.datetime)
     testImplementation(libs.turbine)
+    testImplementation(libs.kotest.assertions.core)
 }
 
 kotlin {

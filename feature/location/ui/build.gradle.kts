@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.positional.library.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.positional.metro)
 }
 
 android {
@@ -34,6 +35,10 @@ dependencies {
     testImplementation(testFixtures(projects.feature.settings))
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.robolectric.core)
+    testImplementation(libs.junit4)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }
 
 kotlin {

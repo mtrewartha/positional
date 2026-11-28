@@ -33,6 +33,7 @@ google-playServices-location = "21.4.0"
 google-playServices-testing = "16.2.0"
 google-services = "4.6.0"
 junit = "6.1.3"
+junit4 = "4.13.2"
 jvm-toolchain = "25"
 kotest = "6.2.7"
 kotlin = "2.4.21"
@@ -60,6 +61,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
 positional-library-android = { id = "io.trewartha.positional.library.android" }
 positional-library-jvm = { id = "io.trewartha.positional.library.jvm" }
+positional-metro = { id = "io.trewartha.positional.metro" }
 wire = { id = "com.squareup.wire", version.ref = "wire" }
 
 [libraries]
@@ -105,6 +107,7 @@ google-firebase-crashlytics-gradle = { group = "com.google.firebase", name = "fi
 google-materialComponents = { group = "com.google.android.material", name = "material", version.ref = "google-materialComponents" }
 google-playServices-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "google-playServices-location" }
 google-playServices-testing = { group = "com.google.android.gms", name = "play-services-base-testing", version.ref = "google-playServices-testing" }
+junit4 = { group = "junit", name = "junit", version.ref = "junit4" }
 junit-vintage-engine = { group = "org.junit.vintage", name = "junit-vintage-engine", version.ref = "junit" }
 kotest-assertions-core = { group = "io.kotest", name = "kotest-assertions-core", version.ref = "kotest" }
 kotest-property = { group = "io.kotest", name = "kotest-property", version.ref = "kotest" }

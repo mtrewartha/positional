@@ -11,4 +11,5 @@ dependencies {
     testFixturesImplementation(libs.kotlin.reflect)
 
     testImplementation(libs.kotest.property)
+    testImplementation(libs.kotest.assertions.core)
 }

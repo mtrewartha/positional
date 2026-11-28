@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.positional.library.jvm)
+    alias(libs.plugins.positional.metro)
 }
 
 dependencies {
@@ -10,4 +11,5 @@ dependencies {
     implementation(libs.sunriseSunset)
 
     testImplementation(testFixtures(projects.core.measurement))
+    testImplementation(libs.kotest.assertions.core)
 }
