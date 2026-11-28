@@ -28,8 +28,8 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 
 /**
- * [Locator] implementation powered by the GMS [FusedLocationProviderClient] with a fallback in case
- * GMS locations are unavailable
+ * [Locator] that reads locations from the GMS [FusedLocationProviderClient], and from [AospLocator]
+ * when GMS locations are unavailable.
  */
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)

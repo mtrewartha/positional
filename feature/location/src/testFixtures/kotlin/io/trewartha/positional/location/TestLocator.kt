@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * [Locator] implementation for use in testing classes that depend on a [Locator]
+ * [Locator] whose location tests set with [setLocation].
  */
 public class TestLocator : Locator {
 
@@ -19,9 +19,9 @@ public class TestLocator : Locator {
     private val _location = MutableSharedFlow<Location>(replay = 1)
 
     /**
-     * Sets the current location
-     *
-     * @param location the location to set
+     * Makes [location][Locator.location] emit the given [location], unless it equals the latest
+     * one. The default [location] is at 0° latitude, 0° longitude, and 0 m altitude, at the current
+     * time.
      */
     public suspend fun setLocation(location: Location = getTestLocation()) {
         _location.emit(location)
