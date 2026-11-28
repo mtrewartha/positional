@@ -22,7 +22,7 @@ import io.trewartha.positional.core.ui.PositionalTheme
 import io.trewartha.positional.core.ui.modifier.placeholder
 
 @Composable
-public fun SwitchSetting(
+internal fun SwitchSetting(
     icon: ImageVector,
     title: String,
     description: @Composable (Boolean) -> String,

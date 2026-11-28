@@ -7,7 +7,7 @@ import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.android.MetroApplication
 import timber.log.Timber
 
-public class PositionalApplication : Application(), MetroApplication {
+internal class PositionalApplication : Application(), MetroApplication {
 
     override val appComponentProviders: AppGraph by lazy {
         createGraphFactory<AppGraph.Factory>().create(this)

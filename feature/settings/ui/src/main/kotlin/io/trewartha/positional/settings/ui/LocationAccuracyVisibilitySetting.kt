@@ -9,7 +9,7 @@ import androidx.compose.ui.res.stringResource
 import io.trewartha.positional.settings.LocationAccuracyVisibility
 
 @Composable
-public fun LocationAccuracyVisibilitySetting(
+internal fun LocationAccuracyVisibilitySetting(
     value: LocationAccuracyVisibility?,
     onValueChange: (LocationAccuracyVisibility) -> Unit,
     modifier: Modifier = Modifier

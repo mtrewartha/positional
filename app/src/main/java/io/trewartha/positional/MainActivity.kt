@@ -19,7 +19,7 @@ import io.trewartha.positional.core.ui.locals.LocalDateTimeFormatter
 @ContributesIntoMap(AppScope::class, binding<Activity>())
 @ActivityKey
 @Inject
-public class MainActivity(
+internal class MainActivity(
     private val dateTimeFormatter: DateTimeFormatter,
     private val viewModelFactory: MetroViewModelFactory
 ) : AppCompatActivity() {

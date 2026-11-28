@@ -25,7 +25,7 @@ import io.trewartha.positional.core.ui.modifier.placeholder
 import kotlinx.datetime.LocalTime
 
 @Composable
-public fun SunriseSunsetColumn(
+internal fun SunriseSunsetColumn(
     sunrise: State<LocalTime?, *>,
     sunset: State<LocalTime?, *>,
     modifier: Modifier = Modifier,

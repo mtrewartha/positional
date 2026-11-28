@@ -41,7 +41,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
 @Composable
-public fun SunDateControls(
+internal fun SunDateControls(
     selectedDate: LocalDate?,
     onPreviousDayClick: () -> Unit,
     onDateSelection: (LocalDate) -> Unit,

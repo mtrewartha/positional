@@ -15,7 +15,7 @@ import io.trewartha.positional.core.measurement.Units
 import io.trewartha.positional.settings.LocationAccuracyVisibility
 
 @Composable
-public fun AccuracyBlock(
+internal fun AccuracyBlock(
     accuracy: Distance?,
     units: Units?,
     accuracyVisibility: LocationAccuracyVisibility?,
@@ -44,7 +44,7 @@ public fun AccuracyBlock(
 }
 
 @Composable
-public fun AltitudeBlock(
+internal fun AltitudeBlock(
     altitude: Distance?,
     accuracy: Distance?,
     units: Units?,
@@ -80,7 +80,7 @@ public fun AltitudeBlock(
 }
 
 @Composable
-public fun BearingBlock(
+internal fun BearingBlock(
     bearing: Angle?,
     accuracy: Angle?,
     accuracyVisibility: LocationAccuracyVisibility?,
@@ -107,7 +107,7 @@ public fun BearingBlock(
 }
 
 @Composable
-public fun SpeedBlock(
+internal fun SpeedBlock(
     speed: Speed?,
     accuracy: Speed?,
     units: Units?,
