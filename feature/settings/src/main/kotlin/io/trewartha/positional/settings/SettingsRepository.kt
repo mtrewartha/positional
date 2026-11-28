@@ -9,32 +9,32 @@ import kotlinx.coroutines.flow.Flow
 public interface SettingsRepository {
 
     /**
-     * Emits the [CompassMode] of the compass screen.
+     * [CompassMode] of the compass screen.
      */
     public val compassMode: Flow<CompassMode>
 
     /**
-     * Emits the vibration when the compass crosses north.
+     * Vibration when the compass crosses north.
      */
     public val compassNorthVibration: Flow<CompassNorthVibration>
 
     /**
-     * Emits the format in which location coordinates are shown.
+     * Format in which location coordinates are shown.
      */
     public val coordinatesFormat: Flow<CoordinatesFormat>
 
     /**
-     * Emits whether the location screen shows accuracies.
+     * Whether the location screen shows accuracies.
      */
     public val locationAccuracyVisibility: Flow<LocationAccuracyVisibility>
 
     /**
-     * Emits the app's color theme.
+     * App's color theme.
      */
     public val theme: Flow<Theme>
 
     /**
-     * Emits the units in which measurements are shown.
+     * Units in which measurements are shown.
      */
     public val units: Flow<Units>
 

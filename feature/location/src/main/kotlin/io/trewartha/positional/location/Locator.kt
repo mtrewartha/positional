@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 public interface Locator {
 
     /**
-     * Emits the device's latest [Location] each time it changes.
+     * Device's latest [Location], emitted each time it changes.
      */
     public val location: Flow<Location>
 }

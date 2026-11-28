@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * [Compass] whose azimuth tests set with [setAzimuth].
+ * [Compass] whose azimuth is set by [setAzimuth].
  */
 public class TestCompass : Compass {
 

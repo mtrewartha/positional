@@ -8,6 +8,9 @@ import kotlinx.datetime.LocalTime
 /**
  * Solar times for [selectedDate].
  *
+ * Each time is [State.Loading] until it is calculated, then [State.Loaded] with the time, or with
+ * `null` if there is no such time on [selectedDate].
+ *
  * @property todaysDate Current date.
  * @property selectedDate Date the solar times are for.
  * @property astronomicalDawn Start of astronomical twilight before sunrise.

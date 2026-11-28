@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 public interface Compass {
 
     /**
-     * Emits the device's latest [Azimuth] each time it changes.
+     * Device's latest [Azimuth], emitted each time it changes.
      */
     public val azimuth: Flow<Azimuth>
 }

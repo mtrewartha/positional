@@ -4,9 +4,8 @@ import earth.worldwind.geom.coords.UTMCoord
 import kotlin.math.roundToInt
 
 /**
- * Coordinates in the
- * [Universal Transverse Mercator](https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system)
- * (UTM) projection.
+ * Coordinates in the Universal Transverse Mercator projection
+ * ([UTM](https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system)).
  *
  * @property zone UTM zone of the position.
  * @property hemisphere Hemisphere of the position.

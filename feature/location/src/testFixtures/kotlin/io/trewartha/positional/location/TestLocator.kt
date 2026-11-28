@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * [Locator] whose location tests set with [setLocation].
+ * [Locator] whose location is set by [setLocation].
  */
 public class TestLocator : Locator {
 
