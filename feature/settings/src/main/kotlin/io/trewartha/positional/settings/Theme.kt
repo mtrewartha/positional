@@ -1,22 +1,22 @@
 package io.trewartha.positional.settings
 
 /**
- * Themes for the application to use
+ * Color theme of the app.
  */
 public enum class Theme {
 
     /**
-     * Device's default theme (i.e. if the device is in dark mode, use dark mode)
+     * Follows the device's light or dark setting.
      */
     DEVICE,
 
     /**
-     * Light theme
+     * Light theme.
      */
     LIGHT,
 
     /**
-     * Dark theme
+     * Dark theme.
      */
     DARK
 }

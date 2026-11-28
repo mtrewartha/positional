@@ -4,40 +4,40 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Length of device vibration to trigger when the compass crosses north
+ * Length of the device vibration when the compass crosses north.
  */
 public enum class CompassNorthVibration {
 
     /**
-     * No vibration
+     * No vibration.
      */
     NONE {
         override val duration = Duration.ZERO
     },
 
     /**
-     * Short vibration
+     * Vibration of 10 ms.
      */
     SHORT {
         override val duration = 10.milliseconds
     },
 
     /**
-     * Medium vibration
+     * Vibration of 50 ms.
      */
     MEDIUM {
         override val duration = 50.milliseconds
     },
 
     /**
-     * Long vibration
+     * Vibration of 100 ms.
      */
     LONG {
         override val duration = 100.milliseconds
     };
 
     /**
-     * Duration of the vibration
+     * Duration of the vibration, or [Duration.ZERO] for none.
      */
     public abstract val duration: Duration
 }

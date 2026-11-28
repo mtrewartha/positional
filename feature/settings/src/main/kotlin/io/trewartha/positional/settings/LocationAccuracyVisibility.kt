@@ -1,17 +1,17 @@
 package io.trewartha.positional.settings
 
 /**
- * Visibility of location accuracy information
+ * Whether location accuracy information is shown.
  */
 public enum class LocationAccuracyVisibility {
 
     /**
-     * Show location accuracy in the UI if possible (API 26+)
+     * Location accuracy is shown.
      */
     SHOW,
 
     /**
-     * Hide location accuracy in the UI
+     * Location accuracy is hidden.
      */
     HIDE
 }
