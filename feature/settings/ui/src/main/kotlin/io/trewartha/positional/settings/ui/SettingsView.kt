@@ -79,7 +79,7 @@ public fun SettingsView(
 
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
-public fun SettingsView(
+internal fun SettingsView(
     compassMode: CompassMode?,
     onCompassModeChange: (CompassMode) -> Unit,
     compassNorthVibration: CompassNorthVibration?,

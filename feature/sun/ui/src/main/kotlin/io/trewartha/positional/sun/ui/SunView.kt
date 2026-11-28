@@ -62,7 +62,7 @@ public fun SunView(
 }
 
 @Composable
-public fun SunView(
+internal fun SunView(
     state: SunState,
     contentPadding: PaddingValues,
     onSelectedDateDecrement: () -> Unit,

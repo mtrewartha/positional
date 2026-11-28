@@ -7,6 +7,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.trewartha.positional.core.ui.components.HelpView
 
+/**
+ * Shows the help screen for the sun feature.
+ *
+ * Only the top and bottom of [contentPadding] are applied, [onUpClick] runs when the user taps the up
+ * button, and [modifier] applies to the screen as a whole.
+ */
 @Composable
 public fun SunHelpView(
     contentPadding: PaddingValues,

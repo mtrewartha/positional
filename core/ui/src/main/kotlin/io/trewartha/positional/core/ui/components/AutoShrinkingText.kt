@@ -21,6 +21,14 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 
+/**
+ * Shows [text], shrinking its font size until it no longer visually overflows its bounds.
+ *
+ * The size starts at [fontSize], or at the size in [style] if [fontSize] is unspecified, and drops by
+ * 10% after each layout that overflows. A reduced size is kept across recompositions, including ones
+ * that change [text] or [fontSize]. [onTextLayout] receives the result of every layout, including
+ * those that overflow. All other parameters behave as they do for the Material 3 `Text` composable.
+ */
 @Composable
 public fun AutoShrinkingText(
     text: String,
@@ -62,7 +70,7 @@ public fun AutoShrinkingText(
 }
 
 @Composable
-public fun AutoShrinkingText(
+internal fun AutoShrinkingText(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,

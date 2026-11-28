@@ -88,7 +88,7 @@ public fun CompassView(
 }
 
 @Composable
-public fun CompassView(
+internal fun CompassView(
     state: State<CompassData, CompassError>,
     contentPadding: PaddingValues,
     onHelpClick: () -> Unit

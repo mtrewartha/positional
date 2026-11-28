@@ -9,6 +9,10 @@ import com.eygraber.compose.placeholder.PlaceholderHighlight
 import com.eygraber.compose.placeholder.placeholder
 import com.eygraber.compose.placeholder.shimmer
 
+/**
+ * Returns this modifier with a shimmering, rounded placeholder drawn in place of the content while
+ * [visible] is true.
+ */
 @Composable
 public fun Modifier.placeholder(visible: Boolean): Modifier = this.placeholder(
     visible = visible,

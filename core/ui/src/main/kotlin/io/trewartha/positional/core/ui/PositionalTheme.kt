@@ -9,6 +9,13 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
+/**
+ * Applies the Positional Material 3 expressive theme to [content].
+ *
+ * [useDarkTheme] selects the dark or light colors and defaults to the device setting. On Android 12
+ * and later the colors are the device's dynamic colors; earlier versions use the app's own color
+ * schemes.
+ */
 @Composable
 public fun PositionalTheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),

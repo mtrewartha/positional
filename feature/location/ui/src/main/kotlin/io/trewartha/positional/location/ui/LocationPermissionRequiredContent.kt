@@ -32,6 +32,14 @@ import com.google.accompanist.permissions.PermissionState
 import io.trewartha.positional.core.ui.PositionalTheme
 import io.trewartha.positional.core.ui.activity
 
+/**
+ * Shows why the app needs location permission, with buttons to read the privacy policy and to
+ * continue.
+ *
+ * Tapping continue requests the permissions in [locationPermissionsState], or runs [onSettingsClick]
+ * instead if that state says a rationale should be shown. The privacy policy button opens the policy
+ * in another app. [modifier] applies to the content as a whole.
+ */
 @Composable
 public fun LocationPermissionRequiredContent(
     locationPermissionsState: MultiplePermissionsState,

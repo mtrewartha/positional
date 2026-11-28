@@ -7,9 +7,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
-// I'm pretty sure the Compose Material 3 implementation of IconButton uses incorrect colors, so
-// this brings things into compliance with the spec:
-// https://m3.material.io/components/icon-buttons/specs
+/**
+ * Shows [content] in a button that toggles between checked and unchecked, as described by
+ * [checked].
+ *
+ * Tapping the button passes the opposite of [checked] to [onCheckedChange]. Unchecked content uses
+ * the theme's `onSurfaceVariant` color, following the
+ * [Material 3 icon button specification](https://m3.material.io/components/icon-buttons/specs).
+ * [modifier] applies to the button.
+ */
 @Composable
 public fun IconToggleButton(
     checked: Boolean,
