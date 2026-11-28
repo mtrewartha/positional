@@ -5,15 +5,13 @@ config:
 comments:
   UndocumentedPublicClass:
     active: true
-    excludes: ['**/test/**', '**/testFixtures/**', '**/app/src/**']
-    ignoreAnnotated: ['ContributesTo', 'DependencyGraph']
+    excludes: ['**/test/**']
   UndocumentedPublicFunction:
     active: true
-    excludes: ['**/test/**', '**/testFixtures/**', '**/app/src/**']
-    ignoreAnnotated: ['Composable', 'Provides']
+    excludes: ['**/test/**']
   UndocumentedPublicProperty:
     active: true
-    excludes: ['**/test/**', '**/testFixtures/**', '**/app/src/**']
+    excludes: ['**/test/**']
 
 complexity:
   LongParameterList:
