@@ -7,6 +7,11 @@ import io.trewartha.positional.core.measurement.randomSpeed
 import io.trewartha.positional.core.test.orNull
 import io.trewartha.positional.core.test.randomInstant
 
+/**
+ * Returns a random location with a timestamp at or after the Unix epoch and random coordinates.
+ *
+ * Each other property is independently either random or null. Random distances may be negative.
+ */
 public fun randomLocation(): Location =
     Location(
         timestamp = randomInstant(),

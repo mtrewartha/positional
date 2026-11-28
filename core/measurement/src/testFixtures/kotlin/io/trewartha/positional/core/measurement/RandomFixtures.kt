@@ -23,6 +23,9 @@ private val MGRS_COLUMN_LETTERS = ('A'..'H').toList()
 
 private val MGRS_ROW_LETTERS = ('A'..'V').filter { it != 'I' && it != 'O' }
 
+/**
+ * Returns a random angle with a magnitude from the start of [range] up to, but excluding, its end.
+ */
 public fun randomAngle(range: OpenEndRange<Double> = 0.0.rangeUntil(360.0)): Angle {
     val randomMagnitude =
         Arb.numericDouble(min = range.start, max = range.endExclusive).next(TEST_RANDOM_SOURCE)
@@ -32,8 +35,14 @@ public fun randomAngle(range: OpenEndRange<Double> = 0.0.rangeUntil(360.0)): Ang
     )
 }
 
+/**
+ * Returns a random angle unit.
+ */
 public fun randomAngleUnit(): Angle.Unit = Arb.enum<Angle.Unit>().next(TEST_RANDOM_SOURCE)
 
+/**
+ * Returns random coordinates of a randomly chosen [Coordinates] type.
+ */
 public fun randomCoordinates(): Coordinates =
     when (val implementationClass = Coordinates::class.sealedSubclasses.random(TEST_RANDOM)) {
         GeodeticCoordinates::class -> randomGeodeticCoordinates()
@@ -42,62 +51,122 @@ public fun randomCoordinates(): Coordinates =
         else -> error("Not implemented for ${implementationClass.qualifiedName}")
     }
 
+/**
+ * Returns a random distance with any finite magnitude, possibly negative, in a random unit.
+ */
 public fun randomDistance(): Distance {
     val randomMagnitude = Arb.numericDouble().next(TEST_RANDOM_SOURCE)
     return Distance(randomMagnitude, randomDistanceUnit())
 }
 
+/**
+ * Returns a random distance unit.
+ */
 public fun randomDistanceUnit(): Distance.Unit = Arb.enum<Distance.Unit>().next(TEST_RANDOM_SOURCE)
 
+/**
+ * Returns random geodetic coordinates with a latitude from [randomLatitude] and a longitude from
+ * [randomLongitude].
+ */
 public fun randomGeodeticCoordinates(): GeodeticCoordinates =
     GeodeticCoordinates(randomLatitude(), randomLongitude())
 
+/**
+ * Returns a random hemisphere.
+ */
 public fun randomHemisphere(): Hemisphere = Arb.enum<Hemisphere>().next(TEST_RANDOM_SOURCE)
 
+/**
+ * Returns a random latitude from -90 degrees up to, but excluding, 90 degrees.
+ */
 public fun randomLatitude(): Angle = Arb.double(-90.0..90.0).next(TEST_RANDOM_SOURCE).degrees
 
+/**
+ * Returns a random longitude from -180 degrees up to, but excluding, 180 degrees.
+ */
 public fun randomLongitude(): Angle = Arb.double(-180.0..180.0).next(TEST_RANDOM_SOURCE).degrees
 
+/**
+ * Returns valid MGRS coordinates of a random position, including polar positions.
+ */
 public fun randomMgrsCoordinates(): MgrsCoordinates =
     // MGRS parts are interdependent (e.g. the grid square's row letter must fit the zone's latitude
     // band), so assembling one from independently random parts often yields invalid coordinates.
     randomGeodeticCoordinates().asMgrsCoordinates()
 
+/**
+ * Returns a random MGRS easting from 0 meters up to, but excluding, 99,999 meters.
+ */
 public fun randomMgrsEasting(): Distance = Arb.double(0.0..99999.0).next(TEST_RANDOM_SOURCE).meters
 
+/**
+ * Returns a random 100 km grid square ID: a column letter from A to H followed by a row letter
+ * from A to V, excluding I and O.
+ *
+ * The ID isn't necessarily valid for any particular grid zone designator.
+ */
 public fun randomMgrsGridSquareID(): String {
     val randomColumn = Arb.of(MGRS_COLUMN_LETTERS).next(TEST_RANDOM_SOURCE)
     val randomRow = Arb.of(MGRS_ROW_LETTERS).next(TEST_RANDOM_SOURCE)
     return "$randomColumn$randomRow"
 }
 
+/**
+ * Returns a random grid zone designator: an odd UTM zone from 1 to 59 followed by a latitude band
+ * letter from C to X, excluding I and O.
+ */
 public fun randomMgrsGridZoneDesignator(): String {
     val randomZone = Arb.of(GZD_ODD_ZONE_NUMBERS).next(TEST_RANDOM_SOURCE)
     val randomBand = Arb.of(GZD_BAND_LETTERS).next(TEST_RANDOM_SOURCE)
     return "$randomZone$randomBand"
 }
 
+/**
+ * Returns a random MGRS northing from 0 meters up to, but excluding, 99,999 meters.
+ */
 public fun randomMgrsNorthing(): Distance = Arb.double(0.0..99999.0).next(TEST_RANDOM_SOURCE).meters
 
+/**
+ * Returns a random speed with a magnitude from 0 up to, but excluding, 1,000, in a random unit.
+ */
 public fun randomSpeed(): Speed {
     val randomMagnitude = Arb.double(0.0..1000.0).next(TEST_RANDOM_SOURCE)
     return Speed(randomMagnitude, randomSpeedUnit())
 }
 
+/**
+ * Returns a random speed unit.
+ */
 public fun randomSpeedUnit(): Speed.Unit = Arb.enum<Speed.Unit>().next(TEST_RANDOM_SOURCE)
 
+/**
+ * Returns a random system of units.
+ */
 public fun randomUnits(): Units = Arb.enum<Units>().next(TEST_RANDOM_SOURCE)
 
+/**
+ * Returns valid UTM coordinates of a random position with a latitude from 80°S up to, but
+ * excluding, 84°N.
+ */
 public fun randomUtmCoordinates(): UtmCoordinates {
     val latitude = Arb.double(-80.0..84.0).next(TEST_RANDOM_SOURCE).degrees
     val longitude = randomLongitude()
     return requireNotNull(GeodeticCoordinates(latitude, longitude).asUtmCoordinates())
 }
 
+/**
+ * Returns a random UTM easting from 100,000 meters up to, but excluding, 899,999 meters.
+ */
 public fun randomUtmEasting(): Distance =
     Arb.double(100000.0..899999.0).next(TEST_RANDOM_SOURCE).meters
 
+/**
+ * Returns a random UTM northing from 0 meters up to, but excluding, 9,999,999 meters.
+ */
 public fun randomUtmNorthing(): Distance =
     Arb.double(0.0..9999999.0).next(TEST_RANDOM_SOURCE).meters
 
+/**
+ * Returns a random UTM zone from 1 to 60.
+ */
 public fun randomUtmZone(): Int = Arb.int(1..60).next(TEST_RANDOM_SOURCE)
