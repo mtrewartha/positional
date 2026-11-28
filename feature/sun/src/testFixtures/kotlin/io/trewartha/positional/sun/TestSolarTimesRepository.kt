@@ -5,8 +5,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 /**
- * [SolarTimesRepository] implementation intended for easing testing of classes that depend on a
- * [SolarTimesRepository]
+ * In-memory [SolarTimesRepository] for tests.
+ *
+ * Each time is `null` until set for its coordinates and date.
  */
 public class TestSolarTimesRepository : SolarTimesRepository {
 
@@ -44,12 +45,8 @@ public class TestSolarTimesRepository : SolarTimesRepository {
         astronomicalDusks.getTimeOrNull(coordinates, date)
 
     /**
-     * Sets the astronomical dawn time for some given coordinates and a given date
-     *
-     * @param coordinates Coordinates to set the time for
-     * @param date Date to set the time for
-     * @param astronomicalDawn Time to set or `null` if no such time should exist at the coordinates
-     * on the date
+     * Sets the astronomical dawn at [coordinates] on [date] to [astronomicalDawn],
+     * where `null` means there is none.
      */
     public fun setAstronomicalDawn(
         coordinates: Coordinates,
@@ -60,12 +57,8 @@ public class TestSolarTimesRepository : SolarTimesRepository {
     }
 
     /**
-     * Sets the astronomical dusk time for some given coordinates and a given date
-     *
-     * @param coordinates Coordinates to set the time for
-     * @param date Date to set the time for
-     * @param astronomicalDusk Time to set or `null` if no such time should exist at the coordinates
-     * on the date
+     * Sets the astronomical dusk at [coordinates] on [date] to [astronomicalDusk],
+     * where `null` means there is none.
      */
     public fun setAstronomicalDusk(
         coordinates: Coordinates,
@@ -76,36 +69,24 @@ public class TestSolarTimesRepository : SolarTimesRepository {
     }
 
     /**
-     * Sets the civil dawn time for some given coordinates and a given date
-     *
-     * @param coordinates Coordinates to set the time for
-     * @param date Date to set the time for
-     * @param civilDawn Time to set or `null` if no such time should exist at the coordinates on the
-     * date
+     * Sets the civil dawn at [coordinates] on [date] to [civilDawn],
+     * where `null` means there is none.
      */
     public fun setCivilDawn(coordinates: Coordinates, date: LocalDate, civilDawn: LocalTime?) {
         civilDawns[Pair(coordinates, date)] = civilDawn
     }
 
     /**
-     * Sets the civil dusk time for some given coordinates and a given date
-     *
-     * @param coordinates Coordinates to set the time for
-     * @param date Date to set the time for
-     * @param civilDusk Time to set or `null` if no such time should exist at the coordinates on the
-     * date
+     * Sets the civil dusk at [coordinates] on [date] to [civilDusk],
+     * where `null` means there is none.
      */
     public fun setCivilDusk(coordinates: Coordinates, date: LocalDate, civilDusk: LocalTime?) {
         civilDusks[Pair(coordinates, date)] = civilDusk
     }
 
     /**
-     * Sets the nautical dawn time for some given coordinates and a given date
-     *
-     * @param coordinates Coordinates to set the time for
-     * @param date Date to set the time for
-     * @param nauticalDawn Time to set or `null` if no such time should exist at the coordinates on
-     * the date
+     * Sets the nautical dawn at [coordinates] on [date] to [nauticalDawn],
+     * where `null` means there is none.
      */
     public fun setNauticalDawn(
         coordinates: Coordinates,
@@ -116,12 +97,8 @@ public class TestSolarTimesRepository : SolarTimesRepository {
     }
 
     /**
-     * Sets the nautical dusk time for some given coordinates and a given date
-     *
-     * @param coordinates Coordinates to set the time for
-     * @param date Date to set the time for
-     * @param nauticalDusk Time to set or `null` if no such time should exist at the coordinates on
-     * the date
+     * Sets the nautical dusk at [coordinates] on [date] to [nauticalDusk],
+     * where `null` means there is none.
      */
     public fun setNauticalDusk(
         coordinates: Coordinates,
@@ -132,24 +109,16 @@ public class TestSolarTimesRepository : SolarTimesRepository {
     }
 
     /**
-     * Sets the sunrise time for some given coordinates and a given date
-     *
-     * @param coordinates Coordinates to set the time for
-     * @param date Date to set the time for
-     * @param sunrise Time to set or `null` if no such time should exist at the coordinates on the
-     * date
+     * Sets the sunrise at [coordinates] on [date] to [sunrise],
+     * where `null` means there is none.
      */
     public fun setSunrise(coordinates: Coordinates, date: LocalDate, sunrise: LocalTime?) {
         sunrises[Pair(coordinates, date)] = sunrise
     }
 
     /**
-     * Sets the sunset time for some given coordinates and a given date
-     *
-     * @param coordinates Coordinates to set the time for
-     * @param date Date to set the time for
-     * @param sunset Time to set or `null` if no such time should exist at the coordinates on the
-     * date
+     * Sets the sunset at [coordinates] on [date] to [sunset],
+     * where `null` means there is none.
      */
     public fun setSunset(coordinates: Coordinates, date: LocalDate, sunset: LocalTime?) {
         sunsets[Pair(coordinates, date)] = sunset
