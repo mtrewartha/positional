@@ -107,6 +107,9 @@ Convention plugins in `build-logic/convention` (`io.trewartha.positional.*`):
 | `dependencyAnalysis` | `com.autonomousapps.dependency-analysis` |
 | `testFixtures.jvm` | testFixtures for pure-Kotlin modules |
 
+The library plugins don't apply `metro`: each module that uses Metro applies it. Modules also
+declare their own test libraries beyond the Kotest runner.
+
 ## Test seams
 
 Every domain module publishes `testFixtures` with a fake of its interface (`TestLocator`,
