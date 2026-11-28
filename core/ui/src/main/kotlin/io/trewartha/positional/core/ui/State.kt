@@ -7,79 +7,73 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 
 /**
- * Indicator of state
+ * Loading, failure, or loaded state of data.
  *
- * @param D Type of data exposed in cases where state was successfully loaded
- * @param C Type of cause exposed in cases where state failed to load
+ * @param D Type of the data once loaded.
+ * @param C Type of the cause of a failure.
  */
 @Immutable
 public sealed interface State<out D, out C> {
 
     /**
-     * State is loading
+     * Data is still loading.
      */
     @Immutable
     public data object Loading : State<Nothing, Nothing>
 
     /**
-     * State failed to load
+     * Data failed to load.
      *
-     * @param C Type of the cause of the failure
+     * @param C Type of [cause].
      *
-     * @property cause Cause of the failure
+     * @property cause Cause of the failure.
      */
     @Immutable
     public data class Failure<out C>(val cause: C) : State<Nothing, C>
 
     /**
-     * State was successfully loaded
+     * Data loaded successfully.
      *
-     * @param D Type of the data wrapped by the state
+     * @param D Type of [data].
      *
-     * @property data Data wrapped by the state
+     * @property data Loaded data.
      */
     @Immutable
     public data class Loaded<out D>(val data: D) : State<D, Nothing>
 
     /**
-     * Data wrapped by the state or `null` if the state is not loaded.
+     * Data if this is [Loaded], otherwise `null`.
      *
-     * *NOTE: This property is exposed as a convenience but can be dangerous. If [D] is an optional
-     * type, this property can be `null` in two scenarios:
-     *
-     * 1. when the data has not loaded
-     * 2. when the data has loaded
-     * but was `null`. Make sure your code is aware of this potential pitfall.*
+     * When [D] is nullable, `null` doesn't distinguish data that hasn't loaded from loaded data
+     * that is `null`.
      */
     public val dataOrNull: D?
         get() = (this as? Loaded)?.data
 
     /**
-     * Cause of the failure to load the state if the state failed to load or `null` if the state
-     * has not failed to load
+     * Cause of the failure if this is [Failure], otherwise `null`.
      */
     public val failureCauseOrNull: C?
         get() = (this as? Failure)?.cause
 }
 
 /**
- * Overload for [asStates] that wraps upstream exceptions in a [State.Failure] of type [Unit].
- * This is useful if you care about representing the presence of a failure (via [State.Failure]) but
- * don't care about any details of the failure (via [State.Failure.cause]).
+ * Wraps this flow's values and exceptions in [State]s, with every failure's cause as [Unit].
+ *
+ * Behaves like the [asStates] overload that takes a transform, with the details of each exception
+ * discarded.
  */
 public fun <T> Flow<T>.asStates(): Flow<State<T, Unit>> = asStates { }
 
 /**
- * Wrap upstream emissions and exceptions in an appropriate [State] and re-emit them downstream
+ * Wraps this flow's values and exceptions in [State]s.
  *
- * @param T Type of the upstream data being wrapped
- * @param C Type of the cause of any failures to be wrapped
+ * The returned flow first emits [State.Loading], then a [State.Loaded] for each value. If this flow
+ * throws an [Exception], it then emits a [State.Failure] whose cause is [transform] applied to that
+ * exception, and completes. A [Throwable] that isn't an [Exception] is rethrown.
  *
- * @param transform Function to transform an upstream exception into whatever you'd like to be
- * wrapped in a [State.Failure] to be emitted downstream
- *
- * @return Flow that wraps emissions and exceptions from the original flow into an appropriate
- * [State] and re-emits them downstream
+ * @param T Type of this flow's values.
+ * @param C Type of the cause of a failure.
  */
 public fun <T, C> Flow<T>.asStates(transform: (Exception) -> C): Flow<State<T, C>> =
     this.map<T, State<T, C>> {
