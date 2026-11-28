@@ -7,7 +7,7 @@ import io.trewartha.positional.core.measurement.MgrsCoordinates.Companion.EASTIN
 import kotlin.math.roundToInt
 
 /**
- * Formats coordinates in the Military Grid Reference System (MGRS)
+ * Formats coordinates in the Military Grid Reference System (MGRS).
  */
 public class MgrsFormatter : CoordinatesFormatter {
 

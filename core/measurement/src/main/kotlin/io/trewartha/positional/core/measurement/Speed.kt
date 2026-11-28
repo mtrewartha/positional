@@ -1,15 +1,15 @@
 package io.trewartha.positional.core.measurement
 
 /**
- * Rate at which someone or something moves
+ * Rate of movement, in a given [unit].
  *
- * @property magnitude Magnitude/amount/value of the speed
- * @property unit Unit that [magnitude] is/was measured in
+ * @property magnitude Numeric value of the speed in [unit].
+ * @property unit Unit of [magnitude].
  */
 public data class Speed(val magnitude: Double, val unit: Unit) {
 
     /**
-     * Convert this speed to an equivalent speed in kilometers per hour
+     * Returns this speed in kilometers per hour.
      */
     public fun inKilometersPerHour(): Speed = when (unit) {
         Unit.KILOMETERS_PER_HOUR -> this
@@ -18,7 +18,7 @@ public data class Speed(val magnitude: Double, val unit: Unit) {
     }
 
     /**
-     * Convert this speed to an equivalent speed in meters per second
+     * Returns this speed in meters per second.
      */
     public fun inMetersPerSecond(): Speed = when (unit) {
         Unit.KILOMETERS_PER_HOUR -> Speed(magnitude * MPS_PER_KPH, Unit.METERS_PER_SECOND)
@@ -27,7 +27,7 @@ public data class Speed(val magnitude: Double, val unit: Unit) {
     }
 
     /**
-     * Convert this speed to an equivalent speed in miles per hour
+     * Returns this speed in miles per hour.
      */
     public fun inMilesPerHour(): Speed = when (unit) {
         Unit.KILOMETERS_PER_HOUR -> Speed(magnitude * MI_PER_KM, Unit.MILES_PER_HOUR)
@@ -42,50 +42,50 @@ public data class Speed(val magnitude: Double, val unit: Unit) {
     }
 
     /**
-     * Units that a speed can be measured in
+     * Unit in which a [Speed] is measured.
      */
     public enum class Unit {
 
         /**
-         * Kilometers per hour
+         * Kilometers per hour (km/h).
          */
         KILOMETERS_PER_HOUR {
             override val format = FORMAT_KILOMETERS_PER_HOUR
         },
 
         /**
-         * Meters per second
+         * Meters per second (m/s).
          */
         METERS_PER_SECOND {
             override val format = FORMAT_METERS_PER_SECOND
         },
 
         /**
-         * Miles per hour
+         * Miles per hour (mi/h).
          */
         MILES_PER_HOUR {
             override val format = FORMAT_MILES_PER_HOUR
         };
 
         /**
-         * Java format string that can be used to convert a distance in the unit to a string
+         * Java format string that renders a magnitude in this unit, with its symbol.
          */
         public abstract val format: String
     }
 }
 
 /**
- * Create a speed in kilometers per hour (KPH) with the magnitude of this value
+ * [Speed] of this many kilometers per hour.
  */
 public val Number.kph: Speed get() = Speed(toDouble(), Speed.Unit.KILOMETERS_PER_HOUR)
 
 /**
- * Create a speed in meters per second (m/s) with the magnitude of this value
+ * [Speed] of this many meters per second.
  */
 public val Number.mps: Speed get() = Speed(toDouble(), Speed.Unit.METERS_PER_SECOND)
 
 /**
- * Create a speed in miles per hour (MPH) with the magnitude of this value
+ * [Speed] of this many miles per hour.
  */
 public val Number.mph: Speed get() = Speed(toDouble(), Speed.Unit.MILES_PER_HOUR)
 

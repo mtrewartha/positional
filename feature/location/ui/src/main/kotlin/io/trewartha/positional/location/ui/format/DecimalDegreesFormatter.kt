@@ -7,7 +7,7 @@ import io.trewartha.positional.location.ui.R
 import java.util.Locale
 
 /**
- * Formats coordinates as decimal degrees
+ * Formats coordinates as decimal degrees.
  */
 public class DecimalDegreesFormatter(
     private val context: Context,

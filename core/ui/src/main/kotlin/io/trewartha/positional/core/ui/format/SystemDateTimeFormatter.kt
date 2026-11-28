@@ -22,7 +22,7 @@ import kotlinx.datetime.toJavaZoneId
 import kotlinx.datetime.toLocalDateTime
 
 /**
- * A [DateTimeFormatter] that formats dates and times for the device's current locale and time zone.
+ * [DateTimeFormatter] that formats for the device's current locale and time zone.
  */
 @ContributesBinding(AppScope::class)
 @Inject

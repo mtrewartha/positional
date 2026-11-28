@@ -11,7 +11,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * Formats coordinates in the Universal Transverse Mercator (UTM) system
+ * Formats coordinates in the Universal Transverse Mercator (UTM) system.
  */
 public class UtmFormatter(
     private val context: Context,

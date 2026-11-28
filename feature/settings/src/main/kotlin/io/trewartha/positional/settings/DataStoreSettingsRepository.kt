@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * [SettingsRepository] implementation powered by the AndroidX DataStore library
+ * [SettingsRepository] that stores settings on the device with AndroidX DataStore.
  */
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)

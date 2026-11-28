@@ -8,12 +8,16 @@ import java.util.Locale
 import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 
-/** The [DateTimeFormatter] composables should use to format dates and times */
+/**
+ * [DateTimeFormatter] that composables format dates and times with. It has no default, so reading
+ * it without a provided value throws [IllegalStateException].
+ */
 public val LocalDateTimeFormatter: ProvidableCompositionLocal<DateTimeFormatter> =
     staticCompositionLocalOf { error("No DateTimeFormatter provided") }
 
 /**
- * A [DateTimeFormatter] for Compose previews, where the app's injected formatter isn't available.
+ * [DateTimeFormatter] for Compose previews, fixed to the US locale and the America/Chicago time
+ * zone.
  */
 public val PreviewDateTimeFormatter: DateTimeFormatter =
     SystemDateTimeFormatter(

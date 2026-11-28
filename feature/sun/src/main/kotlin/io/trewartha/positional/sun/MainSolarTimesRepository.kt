@@ -12,7 +12,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 /**
- * [SolarTimesRepository] implementation powered by a library
+ * [SolarTimesRepository] that calculates solar times on the device with the sunrise-sunset library
+ * (`com.luckycatlabs.sunrisesunset`).
  */
 @ContributesBinding(AppScope::class)
 @Inject

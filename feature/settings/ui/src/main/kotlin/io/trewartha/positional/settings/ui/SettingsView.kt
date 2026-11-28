@@ -38,8 +38,11 @@ import io.trewartha.positional.settings.LocationAccuracyVisibility
 import io.trewartha.positional.settings.Theme
 
 /**
- * Connected overload that creates its own [SettingsViewModel] and collects all settings state
- * flows. Delegates to the stateless [SettingsView] overload.
+ * Shows the settings screen with the user's current settings, and saves each change the user
+ * makes.
+ *
+ * The content is padded by [contentPadding]. [onLicenseClick] and [onPrivacyPolicyClick] run when
+ * the user taps the license and privacy policy entries.
  */
 @Composable
 public fun SettingsView(

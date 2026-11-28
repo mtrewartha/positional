@@ -6,7 +6,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * [SettingsRepository] implementation for use in testing classes that depend on one
+ * In-memory [SettingsRepository] for tests.
+ *
+ * Each setting's flow emits nothing until its setter is first called, and skips values equal to
+ * the latest one.
  */
 public class TestSettingsRepository : SettingsRepository {
 

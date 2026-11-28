@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * [Compass] implementation for use in testing classes that depend on a [Compass]
+ * [Compass] whose azimuth is set by [setAzimuth].
  */
 public class TestCompass : Compass {
 
@@ -15,9 +15,7 @@ public class TestCompass : Compass {
     private val _azimuth = MutableSharedFlow<Azimuth>(replay = 1)
 
     /**
-     * Sets the compass azimuth
-     *
-     * @param azimuth Azimuth to set
+     * Makes [azimuth][Compass.azimuth] emit the given [azimuth], unless it equals the latest one.
      */
     public suspend fun setAzimuth(azimuth: Azimuth) {
         _azimuth.emit(azimuth)

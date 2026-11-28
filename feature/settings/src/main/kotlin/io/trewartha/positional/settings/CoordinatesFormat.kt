@@ -1,32 +1,32 @@
 package io.trewartha.positional.settings
 
 /**
- * Geographic coordinates formats
+ * Format in which geographic coordinates are shown.
  */
 public enum class CoordinatesFormat {
 
     /**
-     * Decimal degrees
+     * Decimal degrees (DD).
      */
     DD,
 
     /**
-     * Degrees and decimal minutes
+     * Degrees and decimal minutes (DDM).
      */
     DDM,
 
     /**
-     * Degrees, minutes, and seconds
+     * Degrees, minutes, and seconds (DMS).
      */
     DMS,
 
     /**
-     * Military Grid Reference System
+     * Military Grid Reference System (MGRS).
      */
     MGRS,
 
     /**
-     * Universal Transverse Mercator
+     * Universal Transverse Mercator (UTM).
      */
     UTM
 }

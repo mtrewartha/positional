@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 
 /**
- * [Compass] implementation powered by the AOSP [SensorManager]
+ * [Compass] that reads the device's orientation from the AOSP [SensorManager].
  */
 public class AospCompass(
     private val sensorManager: SensorManager,

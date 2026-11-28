@@ -73,8 +73,12 @@ import kotlinx.datetime.toLocalDateTime
 import timber.log.Timber
 
 /**
- * Connected overload that creates its own [LocationViewModel], collects state, and provides
- * [LocalCoordinatesFormatter]. Delegates to the stateless [LocationView] overload.
+ * Shows the location screen with the device's live location, formatted with the user's location
+ * settings.
+ *
+ * The content is padded by [contentPadding] and shows messages in [snackbarHostState].
+ * [onShareClick] receives the coordinates formatted for sharing when the user taps share, and
+ * [onHelpClick] runs when the user taps help.
  */
 @Composable
 public fun LocationView(
