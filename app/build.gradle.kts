@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.google.firebase.crashlytics)
     id("io.trewartha.positional.metro")
     id("io.trewartha.positional.detekt")
+    id("io.trewartha.positional.dependencyAnalysis")
 }
 
 android {
@@ -79,36 +80,59 @@ android {
 }
 
 dependencies {
+    constraints {
+        // Older core-ktx releases repeat classes that androidx.core:core contains
+        implementation(libs.androidx.core)
+    }
+
     coreLibraryDesugaring(libs.android.tools.desugarJdkLibs)
 
     implementation(projects.core.di)
     implementation(projects.core.ui)
+    implementation(projects.feature.compass)
     implementation(projects.feature.compass.ui)
     implementation(projects.feature.location)
     implementation(projects.feature.location.ui)
     implementation(projects.feature.settings)
     implementation(projects.feature.settings.ui)
+    implementation(projects.feature.sun)
     implementation(projects.feature.sun.ui)
     implementation(libs.accompanist.permissions)
+    implementation(libs.androidx.activity)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.compose.animation.core)
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.windowSizeClass)
+    implementation(libs.androidx.compose.runtime)
+    implementation(libs.androidx.compose.runtime.saveable)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.text)
     implementation(libs.androidx.compose.uiTooling)
+    implementation(libs.androidx.core.core)
+    implementation(libs.androidx.lifecycle.common)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewModel)
     implementation(libs.androidx.lifecycle.viewModel.compose)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
-    implementation(libs.kotlinx.serialization.core)
+    implementation(platform(libs.google.firebase.bom))
+    implementation(libs.google.firebase.crashlytics)
+    implementation(libs.google.materialComponents)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.datetime)
     implementation(libs.metro.android)
     implementation(libs.metro.viewModel)
     implementation(libs.metro.viewModel.compose)
-    implementation(libs.google.materialComponents)
-    implementation(platform(libs.google.firebase.bom))
-    implementation(libs.google.firebase.crashlytics)
-    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.timber)
+
+    runtimeOnly(libs.kotlinx.coroutines.android)
 
     androidTestRuntimeOnly(libs.androidx.test.runner)
 }
