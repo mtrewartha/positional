@@ -37,6 +37,8 @@ public data class Azimuth @Throws(IllegalArgumentException::class) constructor(
      *
      * For example, 359° plus 2° is 1°, and 1° plus -2° is 359°. The result has no sensor
      * accuracies.
+     *
+     * @throws IllegalArgumentException If this azimuth's angle plus [angle] is less than -360°.
      */
     public operator fun plus(angle: Angle): Azimuth {
         val degrees = this.angle.inDegrees().magnitude

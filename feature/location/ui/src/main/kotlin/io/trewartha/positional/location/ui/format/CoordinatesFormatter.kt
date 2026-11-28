@@ -21,7 +21,7 @@ public interface CoordinatesFormatter {
     public fun formatForCopy(coordinates: Coordinates): String
 
     /**
-     * Returns this numeric string with every comma decimal separator replaced by a period.
+     * Returns this numeric string with every comma replaced by a period.
      */
     public fun String.normalizeDecimalSeparator(): String =
         replace(COMMA, PERIOD)
