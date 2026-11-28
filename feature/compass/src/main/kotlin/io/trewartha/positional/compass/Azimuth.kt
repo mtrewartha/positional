@@ -4,25 +4,24 @@ import io.trewartha.positional.core.measurement.Angle
 import io.trewartha.positional.core.measurement.degrees
 
 /**
- * Azimuth angle and accuracies associated with it
+ * Compass heading, with the accuracies of the sensors it was measured with.
  *
- * @throws IllegalArgumentException if [angle] is outside the range [0, 360)
+ * @throws IllegalArgumentException If [angle] is outside [0, 360) degrees.
  */
 public data class Azimuth @Throws(IllegalArgumentException::class) constructor(
 
     /**
-     * Angle from north. A positive angle indicates the user is facing east of north and a negative
-     * angle indicates the user is facing west of north.
+     * Clockwise angle from north, in [0, 360) degrees.
      */
     val angle: Angle,
 
     /**
-     * Accuracy of the accelerometer or `null` if unavailable
+     * Accuracy of the accelerometer, or `null` if unavailable.
      */
     val accelerometerAccuracy: Accuracy? = null,
 
     /**
-     * Accuracy of the magnetometer or `null` if unavailable
+     * Accuracy of the magnetometer, or `null` if unavailable.
      */
     val magnetometerAccuracy: Accuracy? = null
 ) {
@@ -33,14 +32,11 @@ public data class Azimuth @Throws(IllegalArgumentException::class) constructor(
     }
 
     /**
-     * Add an angle to the azimuth's angle. If the sum of the azimuth angle and the given angle is
-     * greater than 360°, the result will wrap back into the 0..360° range as appropriate. For
-     * example, adding two azimuths with angles of 359° and 2° will result in an azimuth with an
-     * angle of 1°.
+     * Returns an azimuth whose angle is this azimuth's angle plus [angle], wrapped into [0, 360)
+     * degrees.
      *
-     * @param angle Angle to add to the receiver of this call
-     *
-     * @return Azimuth whose angle is the wrapped sum of the two azimuths
+     * For example, 359° plus 2° is 1°, and 1° plus -2° is 359°. The result has no sensor
+     * accuracies.
      */
     public operator fun plus(angle: Angle): Azimuth {
         val degrees = this.angle.inDegrees().magnitude
@@ -51,32 +47,32 @@ public data class Azimuth @Throws(IllegalArgumentException::class) constructor(
     }
 
     /**
-     * Accuracy of an azimuth
+     * Accuracy that a sensor reports for its readings.
      */
     public enum class Accuracy {
 
         /**
-         * Azimuths with this accuracy are not usable and should never be trusted
+         * Sensor reports no usable accuracy status.
          */
         UNUSABLE,
 
         /**
-         * Azimuths with this accuracy are unreliable and should rarely be trusted
+         * Sensor reports that its readings are unreliable.
          */
         UNRELIABLE,
 
         /**
-         * Azimuths with this accuracy are usable but should be treated with caution
+         * Sensor reports low accuracy.
          */
         LOW,
 
         /**
-         * Azimuths with this accuracy are usable and can be trusted
+         * Sensor reports medium accuracy.
          */
         MEDIUM,
 
         /**
-         * Azimuths with this accuracy are very accurate and can be trusted
+         * Sensor reports high accuracy.
          */
         HIGH
     }
