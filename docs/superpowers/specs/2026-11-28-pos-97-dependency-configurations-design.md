@@ -79,5 +79,8 @@ Chosen: A, because the report stays complete and the build files describe real u
 
 - Order of the edits, and whether to use `fixDependencies` as a starting point.
 - Alias names in the version catalog.
-- If the plugin advises against an `api` declaration that the rule requires, confirm the exposure
-  in the compiled classes, then exclude that one piece of advice with a comment.
+
+## Stop and ask
+
+If the plugin advises against what the libraries standard requires, do not exclude or apply the
+advice. Report it, with the evidence from the compiled classes, and let Mike decide.
