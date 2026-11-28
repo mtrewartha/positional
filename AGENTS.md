@@ -34,10 +34,10 @@ Read the matching standard before the task. Each one is loaded only when its tas
 
 | Before you… | Read |
 |---|---|
-| Write, change, or review unit tests, fixtures, or test doubles | [docs/standards/kotlin/testing.md](docs/standards/kotlin/testing.md) |
-| Write or change KDoc | [docs/standards/kotlin/kdoc.md](docs/standards/kotlin/kdoc.md) |
-| Add or change a module's public API, or create a module | [docs/standards/kotlin/libraries.md](docs/standards/kotlin/libraries.md) |
-| Add or change Metro DI code, or debug a Metro error | [docs/standards/kotlin/metro.md](docs/standards/kotlin/metro.md) |
+| Write, change, or review unit tests, fixtures, or test doubles | [docs/standards/kotlin/testing/README.md](docs/standards/kotlin/testing/README.md) |
+| Write or change KDoc | [docs/standards/kotlin/kdoc/README.md](docs/standards/kotlin/kdoc/README.md) |
+| Add or change a module's public API, or create a module | [docs/standards/kotlin/libraries/README.md](docs/standards/kotlin/libraries/README.md) |
+| Add or change Metro DI code, or debug a Metro error | [docs/standards/kotlin/metro/README.md](docs/standards/kotlin/metro/README.md) |
 | Change how modules, features, or data flow fit together | [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 ## Build gotchas

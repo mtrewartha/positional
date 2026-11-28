@@ -14,13 +14,13 @@ So a library module ships no DI modules, components, or bindings for consumers t
 
 ## Rules
 
-- **Information Hiding:** Hide implementation details from consumers with `internal`. Prefer [explicit API mode](https://kotlinlang.org/docs/api-guidelines-simplicity.html#use-explicit-api-mode) (`kotlin { explicitApi() }`) so every public declaration is a deliberate choice; the examples in [examples.md](libraries/examples.md) are written that way.
+- **Information Hiding:** Hide implementation details from consumers with `internal`. Prefer [explicit API mode](https://kotlinlang.org/docs/api-guidelines-simplicity.html#use-explicit-api-mode) (`kotlin { explicitApi() }`) so every public declaration is a deliberate choice; the examples in [examples.md](examples.md) are written that way.
 - **Tracked Public API:** Track the public API in source control as a text dump, using whichever tool the project already uses:
   - The [binary compatibility validator](https://github.com/Kotlin/binary-compatibility-validator) plugin (`org.jetbrains.kotlinx.binary-compatibility-validator`) generates `.api` files with the `apiDump` and `apiCheck` tasks. It is in maintenance mode but still widely used and stable.
   - The Kotlin Gradle plugin's built-in [ABI validation](https://kotlinlang.org/docs/gradle-binary-compatibility-validation.html) (Kotlin 2.2.0+, experimental, opt-in via `@OptIn(ExperimentalAbiValidation::class)` in `kotlin { abiValidation { … } }`). The task names changed between releases: `updateLegacyAbi`/`checkLegacyAbi` in 2.2, then `updateKotlinAbi`/`checkKotlinAbi` later. Run `./gradlew tasks --all | grep -i abi` to see which names the project has.
 - **Regenerate the API dump with every public API change:** Every public API change, including a visibility change such as `internal` → `public`, must come with the regenerated dump. Run the update task for the module (e.g., `./gradlew :<module>:apiDump`) and commit the result with the code change. The check task (normally wired into `check`) fails when the committed dump no longer matches the API. Never edit dump files by hand.
 - **Gradle Dependency Configurations:** Use `api` (and similar configurations) only for dependencies that are part of the public API, e.g., types that appear in public signatures; use `implementation` for everything else. This makes `jakarta.inject:jakarta.inject-api` an `api` dependency whenever public types carry its annotations, because consumers' DI processors recognize them only if they're on the consumer's compile classpath. A DI framework's runtime stays `implementation`.
-- **DI Agnosticism:** Libraries must not require consumers to use any DI framework. DI framework-specific types (modules, components or graphs, bindings, scopes, etc.) must never appear in a library's public API. A library may use a DI framework *internally* to wire its own collaborators (the examples assume it does), but that wiring must stay strictly `internal`. The only DI-related annotations allowed in the public API are the vendor-neutral JSR-330 ones: `@Inject`, `@Singleton`, and qualifiers (`@Named` or a custom `@Qualifier` annotation). Use `jakarta.inject`. When wiring the library's internal collaborators, or deciding whether to use an internal DI framework at all, read [libraries/internal-di.md](libraries/internal-di.md). It also lists which consumer framework versions recognize `jakarta.inject`.
+- **DI Agnosticism:** Libraries must not require consumers to use any DI framework. DI framework-specific types (modules, components or graphs, bindings, scopes, etc.) must never appear in a library's public API. A library may use a DI framework *internally* to wire its own collaborators (the examples assume it does), but that wiring must stay strictly `internal`. The only DI-related annotations allowed in the public API are the vendor-neutral JSR-330 ones: `@Inject`, `@Singleton`, and qualifiers (`@Named` or a custom `@Qualifier` annotation). Use `jakarta.inject`. When wiring the library's internal collaborators, or deciding whether to use an internal DI framework at all, read [internal-di.md](internal-di.md). It also lists which consumer framework versions recognize `jakarta.inject`.
 - **`@Inject` on Public Constructors:** Annotate a public constructor with `@Inject` **only when every parameter can plausibly be satisfied by a JSR-330 DI graph** — it's a convenience for consumers whose framework supports it. Misplaced `@Inject` is worse than no `@Inject` — it advertises a contract the type cannot honor, breaking consumer builds at code-gen time. Leave `@Inject` off when any parameter is:
   - An unqualified primitive or `String`. Dagger ignores Kotlin default values — it generates a Factory that calls the constructor with every parameter resolved from the graph, so an unqualified `Float = 1f` requires a `Float` binding rather than using the default.
   - A runtime-provided value (a user ID, a request payload, a file path chosen at runtime). These belong to the call site, not the DI graph; if the consumer wants them in DI, they wrap with their own assisted-injection factory.
@@ -56,22 +56,22 @@ The answers map to a seam:
 
 The **scope** column is the axis most often gotten wrong. A type that a consumer merely *treats* as a singleton is **consumer-owned** — the library hands over instances and the consumer's DI graph scopes them (that is what `@Singleton` on a public constructor advertises). Only when "exactly one instance" is part of what the type *means* does the library own the scope; that case is a [semantic singleton](#semantic-singletons).
 
-> **Code examples for every pattern in this section are in [examples.md](libraries/examples.md). Read the matching example before writing or reviewing code that uses a pattern.** In those examples, `/* … acquired via the internal DI graph */` marks where the library obtains an instance from its internal DI graph — the snippets are illustrative, not compilable. [libraries/internal-di.md](libraries/internal-di.md) shows how to fill those placeholders in. If the library doesn't use a DI framework internally, construct the production collaborator directly at that point (e.g., `DefaultFooDependencyA()`); the seams and visibility rules stay the same.
+> **Code examples for every pattern in this section are in [examples.md](examples.md). Read the matching example before writing or reviewing code that uses a pattern.** In those examples, `/* … acquired via the internal DI graph */` marks where the library obtains an instance from its internal DI graph — the snippets are illustrative, not compilable. [internal-di.md](internal-di.md) shows how to fill those placeholders in. If the library doesn't use a DI framework internally, construct the production collaborator directly at that point (e.g., `DefaultFooDependencyA()`); the seams and visibility rules stay the same.
 
 ### Constructor Rules
 
 All dependencies, regardless of visibility modifier, must arrive through constructors. A type must never reach for its own dependencies inline — in property initializers, `init` blocks, or method bodies. Internal collaborators are acquired from the library's internal DI graph, and the only places that acquisition may happen are the **instantiation seams**: a public (or secondary) constructor, a factory function, or `Builder.build()`. This rule has two consequences:
 
 - **Public constructors accept only public types.** They cannot reference `internal` types in their parameter lists, even as defaulted parameters, because that would force the type into the public API.
-- **Internal primary constructor + public secondary constructor.** Whenever a public class has internal dependencies, declare an `internal` primary constructor that takes them and a `public` secondary constructor that acquires the production collaborators from the internal DI graph and delegates to the primary. The internal constructor is the substitution point for tests, which call it directly with fakes. It must exist whenever there are internal dependencies to swap, even if the public constructor takes no consumer dependencies of its own. (Kotlin `internal` constructors are still public in JVM bytecode, so Java callers can technically reach them. They are hidden from Kotlin consumers and excluded from API dumps.) Examples: [consumer and internal dependencies](libraries/examples.md#constructor-consumer-and-internal-dependencies), [only internal dependencies](libraries/examples.md#constructor-only-internal-dependencies).
+- **Internal primary constructor + public secondary constructor.** Whenever a public class has internal dependencies, declare an `internal` primary constructor that takes them and a `public` secondary constructor that acquires the production collaborators from the internal DI graph and delegates to the primary. The internal constructor is the substitution point for tests, which call it directly with fakes. It must exist whenever there are internal dependencies to swap, even if the public constructor takes no consumer dependencies of its own. (Kotlin `internal` constructors are still public in JVM bytecode, so Java callers can technically reach them. They are hidden from Kotlin consumers and excluded from API dumps.) Examples: [consumer and internal dependencies](examples.md#constructor-consumer-and-internal-dependencies), [only internal dependencies](examples.md#constructor-only-internal-dependencies).
 
-When a public class has no internal dependencies, a single public constructor is sufficient: its parameter list is already the substitution point. Example: [no internal dependencies](libraries/examples.md#constructor-no-internal-dependencies).
+When a public class has no internal dependencies, a single public constructor is sufficient: its parameter list is already the substitution point. Example: [no internal dependencies](examples.md#constructor-no-internal-dependencies).
 
 ### `object` Example
 
 A singleton library type with no consumer-provided dependencies is just a Kotlin `object`. Internal collaborators are private properties acquired from the internal DI graph, initialized lazily if construction is expensive.
 
-Example: [`object`](libraries/examples.md#object).
+Example: [`object`](examples.md#object).
 
 `object` is the one exception to the constructor rules: it has no constructor, so tests can't substitute its internal collaborators. **That doesn't excuse testing it less thoroughly.** If full coverage requires substituting collaborators, use a class with the constructor pattern instead.
 
@@ -79,7 +79,7 @@ Example: [`object`](libraries/examples.md#object).
 
 When two or more types need the same internal collaborator (e.g., a repository and a cache sharing a database connection), scope it as a singleton in the internal DI graph. Each type's primary constructor takes it as a parameter and the secondary constructor acquires the shared instance, so the graph owns its lifetime and no hand-rolled holder object is needed. Tests pass a fake through each type's `internal` primary constructor.
 
-Example: [shared internal state](libraries/examples.md#shared-internal-state-across-multiple-types).
+Example: [shared internal state](examples.md#shared-internal-state-across-multiple-types).
 
 ### Interfaces with a Single Production Implementation
 
@@ -95,7 +95,7 @@ Instead, **keep the sole implementation `internal`** and expose the interface th
 
 **Factory function** (the constructor's analog) — a PascalCase function whose name matches the interface, used when a constructor would otherwise be the natural seam.
 
-Example: [factory function](libraries/examples.md#factory-function-for-an-interface).
+Example: [factory function](examples.md#factory-function-for-an-interface).
 
 **Nested `Builder`** — used when the [builder criteria](#builder-example) apply. It is nested inside the interface so it reads as `LocationManager.Builder()`, and `build()` returns the interface.
 
@@ -105,7 +105,7 @@ The implementation is built by the library's DI graph or directly, so it never n
 
 Use a Builder when there are many optional configuration parameters, or when configuration reads more naturally as a series of `set*` calls than as one constructor. For an interface, nest it in the interface and have `build()` return the interface, never the implementation (see [single-implementation pattern](#interfaces-with-a-single-production-implementation)).
 
-Example: [nested `Builder`](libraries/examples.md#builder-nested-in-an-interface).
+Example: [nested `Builder`](examples.md#builder-nested-in-an-interface).
 
 The consumer-provided builder values (`timeout`, `logger`, `credentials`) are passed into the graph as inputs; any purely internal collaborators the implementation needs are acquired from the graph alongside them.
 
@@ -115,7 +115,7 @@ Some interfaces are singletons by *contract*, not by preference, e.g., an event 
 
 Expose the shared instance as a **public top-level `val`**, named `<camelCaseInterfaceName>`, held lazily so the library creates exactly one default instance.
 
-Example: [semantic singleton](libraries/examples.md#semantic-singleton).
+Example: [semantic singleton](examples.md#semantic-singleton).
 
 The shared instance is a **wired-in default, not a mandate**. Types that need the bus take it as a public parameter defaulting to the property — as `CameraController` does in the example — so the one shared instance is used automatically but can be overridden: a test can pass a fake, and a consumer that genuinely needs a different bus can pass its own. This is the interface analog of a `public object`: a library-owned singleton, but one that stays swappable because its type is an interface.
 
@@ -125,7 +125,7 @@ Reach for a semantic singleton **only** when the type's contract genuinely requi
 
 Android library constructors accept `Context` as any other consumer-provided dependency. When the library only needs application-scoped state (preferences, app-wide singletons, services that don't care about UI scope), the public secondary constructor resolves to `applicationContext` before delegating to the internal primary, so the rest of the class never sees an activity-scoped `Context`. When the library genuinely needs an activity-scoped `Context` (e.g., to launch UI, observe configuration changes, or access activity-scoped resources), pass the `Context` through unmodified and document the expectation on the public constructor.
 
-Example: [Android `Context`](libraries/examples.md#android-context).
+Example: [Android `Context`](examples.md#android-context).
 
 ## Testing
 

@@ -4,7 +4,7 @@ Most Metro mistakes come from Dagger, Anvil, or kotlin-inject habits, or from pr
 
 Checked against **Metro 1.5.1**. A version in parentheses is where a feature first appeared.
 
-[libraries/internal-di.md](libraries/internal-di.md) covers using Metro inside a library without exposing it to consumers.
+[libraries/internal-di.md](../libraries/internal-di.md) covers using Metro inside a library without exposing it to consumers.
 
 **Don't guess the version.** Run `gh api repos/ZacSweers/metro/releases/latest --jq .tag_name`. The project's Kotlin version must be listed for that release on the [compatibility page](https://zacsweers.github.io/metro/latest/compatibility/). The `dev.zacsweers.metro` plugin adds the runtime dependency.
 

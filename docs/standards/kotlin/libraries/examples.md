@@ -1,6 +1,6 @@
 # Kotlin Library API Examples
 
-Code examples for the `kotlin-libraries` skill. The rules and the reasoning behind each pattern live in [libraries.md](../libraries.md); each heading below names the libraries.md section it illustrates.
+Code examples for the `kotlin-libraries` skill. The rules and the reasoning behind each pattern live in [README.md](README.md); each heading below names the README.md section it illustrates.
 
 `/* … acquired via the internal DI graph */` marks where the library obtains an instance from its internal DI graph — the snippets are illustrative, not compilable. If the library doesn't use a DI framework internally, construct the production collaborator directly at that point (e.g., `DefaultFooDependencyA()`). `@Inject` is `jakarta.inject.Inject`; imports are omitted.
 
@@ -18,7 +18,7 @@ Code examples for the `kotlin-libraries` skill. The rules and the reasoning behi
 
 ## object
 
-libraries.md section: `object` Example.
+README.md section: `object` Example.
 
 ```kotlin
 // Public API
@@ -37,7 +37,7 @@ internal interface FooDependencyA {
 
 ## Constructor, no internal dependencies
 
-libraries.md section: Constructor Rules.
+README.md section: Constructor Rules.
 
 ```kotlin
 // Public API
@@ -52,7 +52,7 @@ public class BarRecorder @Inject constructor(
 
 ## Constructor, consumer and internal dependencies
 
-libraries.md section: Constructor Rules.
+README.md section: Constructor Rules.
 
 ```kotlin
 // Public API
@@ -77,7 +77,7 @@ internal interface BazDependencyA {
 
 ## Constructor, only internal dependencies
 
-libraries.md section: Constructor Rules.
+README.md section: Constructor Rules.
 
 ```kotlin
 // Public API
@@ -107,7 +107,7 @@ internal interface FooDependencyB {
 
 ## Shared internal state across multiple types
 
-libraries.md section: Shared Internal State Across Multiple Types.
+README.md section: Shared Internal State Across Multiple Types.
 
 ```kotlin
 // Public API
@@ -139,7 +139,7 @@ internal interface FooConnection {
 
 ## Factory function for an interface
 
-libraries.md section: Interfaces with a Single Production Implementation.
+README.md section: Interfaces with a Single Production Implementation.
 
 ```kotlin
 // Public API
@@ -167,7 +167,7 @@ internal interface LocationSource {
 
 ## Builder nested in an interface
 
-libraries.md section: Builder Example.
+README.md section: Builder Example.
 
 ```kotlin
 // Public API
@@ -201,7 +201,7 @@ internal class DefaultQuxRepository(
 
 ## Semantic singleton
 
-libraries.md section: Semantic Singletons.
+README.md section: Semantic Singletons.
 
 ```kotlin
 // Public API
@@ -230,7 +230,7 @@ public class CameraController(
 
 ## Android Context
 
-libraries.md section: Android `Context`.
+README.md section: Android `Context`.
 
 ```kotlin
 public class StorageRepository internal constructor(

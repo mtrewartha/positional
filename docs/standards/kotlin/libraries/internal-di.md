@@ -1,6 +1,6 @@
 # Dependency Injection Inside a Kotlin Library
 
-How a library satisfies its **own internal** dependencies without forcing a DI framework on consumers. [libraries.md](../libraries.md) covers the public API surface (`public` vs `internal`, instantiation seams, `@Inject` on public constructors). This file fills in the mechanism behind the `/* … acquired via the internal DI graph */` placeholders in [examples.md](examples.md).
+How a library satisfies its **own internal** dependencies without forcing a DI framework on consumers. [README.md](README.md) covers the public API surface (`public` vs `internal`, instantiation seams, `@Inject` on public constructors). This file fills in the mechanism behind the `/* … acquired via the internal DI graph */` placeholders in [examples.md](examples.md).
 
 **First, check what the library already uses.** Look in its build files for a DI framework (e.g., the `dev.zacsweers.metro` plugin, or `com.google.dagger`, `me.tatarka.inject`, or `io.insert-koin` dependencies) and follow it. If it uses none, start with hand-wiring (below).
 

@@ -11,8 +11,8 @@
 Everything here except the Kotest APIs applies in any framework.
 
 **Read before you act:**
-- Before adding, changing, or reviewing a test double (fake, stub, mock, spy, MockK, Mockito): [testing/test-doubles.md](testing/test-doubles.md).
-- Before writing a `checkAll`/`forAll` or an `Arb` generator, or debugging a failing property test: [testing/property-testing.md](testing/property-testing.md). Only applies if the project uses kotest-property.
+- Before adding, changing, or reviewing a test double (fake, stub, mock, spy, MockK, Mockito): [test-doubles.md](test-doubles.md).
+- Before writing a `checkAll`/`forAll` or an `Arb` generator, or debugging a failing property test: [property-testing.md](property-testing.md). Only applies if the project uses kotest-property.
 
 ## Principles
 
@@ -101,7 +101,7 @@ class FooRepositoryTest : DescribeSpec({
 
 ## Test doubles
 
-Use the first option that keeps the test fast and deterministic: real implementation → fake (the default at I/O and nondeterminism boundaries) → stub (only to set up a `context`'s precondition) → mock or spy (a last resort, only when the call itself is the behavior) → dummy that fails if used. Details, fake-authoring rules, and mocking-library rules are in [testing/test-doubles.md](testing/test-doubles.md).
+Use the first option that keeps the test fast and deterministic: real implementation → fake (the default at I/O and nondeterminism boundaries) → stub (only to set up a `context`'s precondition) → mock or spy (a last resort, only when the call itself is the behavior) → dummy that fails if used. Details, fake-authoring rules, and mocking-library rules are in [test-doubles.md](test-doubles.md).
 
 ## Shared specs for interfaces
 
