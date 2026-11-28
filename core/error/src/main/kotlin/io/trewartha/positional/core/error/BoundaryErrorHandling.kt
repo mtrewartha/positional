@@ -3,10 +3,10 @@ package io.trewartha.positional.core.error
 /**
  * Opt-in annotation for functions that perform broad exception catching at system boundaries.
  *
- * There are only two valid use sites for functions annotated with this:
- * 1. Code that directly wraps third-party code that might throw unknown exceptions
+ * Functions with this annotation are valid in two kinds of use site:
+ * 1. Code that directly wraps third-party code that can throw unknown exceptions.
  * 2. Code at the Android or UI boundary that is the last line of defense before an exception can
- *    take down the app
+ *    crash the app.
  */
 @MustBeDocumented
 @Retention(value = AnnotationRetention.BINARY)
