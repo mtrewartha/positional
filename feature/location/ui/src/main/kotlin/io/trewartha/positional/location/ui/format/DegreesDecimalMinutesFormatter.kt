@@ -9,7 +9,7 @@ import io.trewartha.positional.location.ui.R
 import java.util.Locale
 
 /**
- * Formats coordinates as degrees and decimal minutes
+ * Formats coordinates as degrees and decimal minutes.
  */
 public class DegreesDecimalMinutesFormatter(
     private val context: Context,
