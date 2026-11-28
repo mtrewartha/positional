@@ -1,17 +1,17 @@
 package io.trewartha.positional.core.measurement
 
 /**
- * Hemisphere of Earth
+ * Half of Earth north or south of the equator.
  */
 public enum class Hemisphere {
 
     /**
-     * Northern hemisphere
+     * Northern hemisphere, north of the equator.
      */
     NORTH,
 
     /**
-     * Southern hemisphere
+     * Southern hemisphere, south of the equator.
      */
     SOUTH;
 

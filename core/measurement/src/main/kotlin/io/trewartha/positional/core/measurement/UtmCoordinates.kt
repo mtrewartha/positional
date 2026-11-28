@@ -4,14 +4,15 @@ import earth.worldwind.geom.coords.UTMCoord
 import kotlin.math.roundToInt
 
 /**
- * Geographic coordinates in Universal Transverse Mercator (UTM) projection. See this
- * [Wikipedia article](https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system)
- * article for more information.
+ * Coordinates in the
+ * [Universal Transverse Mercator](https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system)
+ * (UTM) projection.
  *
- * @property zone UTM zone of the coordinates
- * @property hemisphere Hemisphere the coordinates are in
- * @property easting Easting within zone
- * @property northing Northing within zone
+ * @property zone UTM zone of the position.
+ * @property hemisphere Hemisphere of the position.
+ * @property easting Non-negative easting within [zone].
+ * @property northing Non-negative northing within [zone].
+ * @throws IllegalArgumentException If the values don't form valid UTM coordinates.
  */
 public data class UtmCoordinates(
     val zone: Int,
@@ -55,17 +56,17 @@ public data class UtmCoordinates(
     }
 
     /**
-     * Constants describing the printed form of UTM coordinates
+     * Constants for the printed form of UTM coordinates.
      */
     public companion object {
 
         /**
-         * Number of digits to be used when printing eastings and northings
+         * Number of digits in a printed easting or northing.
          */
         public const val EASTING_NORTHING_LENGTH: Int = 7
 
         /**
-         * Character to be used to start/left pad printings of eastings and northings
+         * Character that left-pads a printed easting or northing.
          */
         public const val EASTING_NORTHING_PAD_CHAR: Char = '0'
     }
