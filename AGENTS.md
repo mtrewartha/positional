@@ -28,6 +28,18 @@ CI (`.github/workflows/checks.yml`) runs all of the above as separate jobs.
 - Flavors `aosp`/`gms` differentiate one app (Google Play Services or not); never use them to build
   separate apps.
 
+## Standards
+
+Read the matching standard before the task. Each one is loaded only when its task applies.
+
+| Before you… | Read |
+|---|---|
+| Write, change, or review unit tests, fixtures, or test doubles | [docs/standards/kotlin/testing/README.md](docs/standards/kotlin/testing/README.md) |
+| Write or change KDoc | [docs/standards/kotlin/kdoc/README.md](docs/standards/kotlin/kdoc/README.md) |
+| Add or change a module's public API, or create a module | [docs/standards/kotlin/libraries/README.md](docs/standards/kotlin/libraries/README.md) |
+| Add or change Metro DI code, or debug a Metro error | [docs/standards/kotlin/metro/README.md](docs/standards/kotlin/metro/README.md) |
+| Change how modules, features, or data flow fit together | [ARCHITECTURE.md](ARCHITECTURE.md) |
+
 ## Build gotchas
 
 - AGP 9 built-in Kotlin: there is no `org.jetbrains.kotlin.android` plugin. Convention plugins in
