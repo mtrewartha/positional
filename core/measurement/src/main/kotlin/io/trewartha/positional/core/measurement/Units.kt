@@ -1,17 +1,17 @@
 package io.trewartha.positional.core.measurement
 
 /**
- * Measurement units/system
+ * System of measurement units.
  */
 public enum class Units {
 
     /**
-     * Imperial system units
+     * Imperial system: feet and miles.
      */
     IMPERIAL,
 
     /**
-     * Metric system units
+     * Metric system: meters and kilometers.
      */
     METRIC
 }

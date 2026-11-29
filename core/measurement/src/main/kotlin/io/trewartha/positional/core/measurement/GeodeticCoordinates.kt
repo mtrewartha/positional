@@ -4,11 +4,11 @@ import earth.worldwind.geom.coords.MGRSCoord
 import earth.worldwind.geom.coords.UTMCoord
 
 /**
- * Geodetic coordinates with latitude and longitude both given in decimal degrees. See this
- * [Wikipedia article](https://en.wikipedia.org/wiki/Geodetic_coordinates) for more information.
+ * [Geodetic coordinates](https://en.wikipedia.org/wiki/Geodetic_coordinates): latitude and
+ * longitude as angles.
  *
- * @property latitude Angle of latitude
- * @property longitude Angle of longitude
+ * @property latitude Angle north (positive) or south (negative) of the equator.
+ * @property longitude Angle east (positive) or west (negative) of the prime meridian.
  */
 public data class GeodeticCoordinates(val latitude: Angle, val longitude: Angle) : Coordinates {
 

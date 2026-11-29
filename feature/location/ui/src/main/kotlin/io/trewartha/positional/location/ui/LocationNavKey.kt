@@ -7,7 +7,7 @@ import io.trewartha.positional.core.ui.nav.MainNavKey
 import kotlinx.serialization.Serializable
 
 /**
- * Navigation destination for the location screen
+ * Navigation destination for the location screen.
  */
 @Serializable
 public data object LocationNavKey : MainNavKey {

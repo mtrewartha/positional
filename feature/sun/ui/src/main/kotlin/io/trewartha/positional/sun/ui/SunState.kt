@@ -6,18 +6,21 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 /**
- * The solar times for [selectedDate]
+ * Solar times for [selectedDate].
  *
- * @property todaysDate the current date
- * @property selectedDate the date the solar times are for
- * @property astronomicalDawn start of astronomical twilight before sunrise
- * @property nauticalDawn start of nautical twilight before sunrise
- * @property civilDawn start of civil twilight before sunrise
- * @property sunrise time the sun rises
- * @property sunset time the sun sets
- * @property civilDusk end of civil twilight after sunset
- * @property nauticalDusk end of nautical twilight after sunset
- * @property astronomicalDusk end of astronomical twilight after sunset
+ * Each time is [State.Loading] until it is calculated, then [State.Loaded] with the time, or with
+ * `null` if there is no such time on [selectedDate].
+ *
+ * @property todaysDate Current date.
+ * @property selectedDate Date the solar times are for.
+ * @property astronomicalDawn Start of astronomical twilight before sunrise.
+ * @property nauticalDawn Start of nautical twilight before sunrise.
+ * @property civilDawn Start of civil twilight before sunrise.
+ * @property sunrise Time the sun rises.
+ * @property sunset Time the sun sets.
+ * @property civilDusk End of civil twilight after sunset.
+ * @property nauticalDusk End of nautical twilight after sunset.
+ * @property astronomicalDusk End of astronomical twilight after sunset.
  */
 @Immutable
 public data class SunState(

@@ -7,20 +7,19 @@ import io.trewartha.positional.core.measurement.Speed
 import kotlin.time.Instant
 
 /**
- * Location somewhere on Earth, represented in a decimal degrees latitude, longitude, altitude, and
- * timestamp (among other metadata).
+ * Device's position on Earth at an instant, with its accuracies and movement.
  *
- * @property timestamp Instant at which the location was determined
- * @property coordinates Geographic coordinates of the location
- * @property horizontalAccuracy Horizontal accuracy of the location or `null` if unknown
- * @property bearing Bearing (direction of movement) or `null` if unknown
- * @property bearingAccuracy Accuracy of the bearing or `null` if unknown
- * @property altitude Altitude above the WGS84 ellipsoid or `null` if unknown
- * @property altitudeAccuracy Accuracy of the altitude or `null` if unknown
- * @property magneticDeclination Magnetic declination (i.e. angle between true north and magnetic
- * north) at the location or `null` if unknown
- * @property speed Speed or `null` if unknown
- * @property speedAccuracy Accuracy of the speed or `null` if unknown
+ * @property timestamp Instant at which the location was determined.
+ * @property coordinates Position on Earth.
+ * @property horizontalAccuracy Horizontal accuracy of [coordinates], or `null` if unknown.
+ * @property bearing Direction of movement, or `null` if unknown.
+ * @property bearingAccuracy Accuracy of [bearing], or `null` if unknown.
+ * @property altitude Altitude above the WGS84 ellipsoid, or `null` if unknown.
+ * @property altitudeAccuracy Accuracy of [altitude], or `null` if unknown.
+ * @property magneticDeclination Angle between true north and magnetic north at [coordinates], or
+ * `null` if unknown.
+ * @property speed Speed of movement, or `null` if unknown.
+ * @property speedAccuracy Accuracy of [speed], or `null` if unknown.
  */
 public data class Location(
     val timestamp: Instant,

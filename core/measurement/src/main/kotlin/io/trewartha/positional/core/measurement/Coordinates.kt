@@ -1,29 +1,23 @@
 package io.trewartha.positional.core.measurement
 
 /**
- * Geographic coordinates abstraction
+ * Position on Earth, convertible between coordinate systems.
  */
 public sealed interface Coordinates {
 
     /**
-     * Convert the coordinates to geodetic coordinates
-     *
-     * @return geodetic coordinates that represent the same location on Earth
+     * Returns these coordinates as [GeodeticCoordinates] for the same position.
      */
     public fun asGeodeticCoordinates(): GeodeticCoordinates
 
     /**
-     * Convert the coordinates to MGRS coordinates
-     *
-     * @return MGRS coordinates that represent the same location on Earth
+     * Returns these coordinates as [MgrsCoordinates] for the same position.
      */
     public fun asMgrsCoordinates(): MgrsCoordinates
 
     /**
-     * Convert the coordinates to UTM coordinates
-     *
-     * @return UTM coordinates that represent the same location on Earth or `null` if the
-     * coordinates are too close to a pole to be represented in the UTM system
+     * Returns these coordinates as [UtmCoordinates] for the same position, or `null` if the
+     * position is too close to a pole for the UTM system.
      */
     public fun asUtmCoordinates(): UtmCoordinates?
 }

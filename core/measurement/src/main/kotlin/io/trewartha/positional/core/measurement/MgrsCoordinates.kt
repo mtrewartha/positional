@@ -4,16 +4,16 @@ import earth.worldwind.geom.coords.MGRSCoord
 import kotlin.math.roundToInt
 
 /**
- * Geographic coordinates in Military Grid Reference System (MGRS) format. See this
- * [Wikipedia article](https://en.wikipedia.org/wiki/Military_Grid_Reference_System) for more
- * information.
+ * Coordinates in the
+ * [Military Grid Reference System](https://en.wikipedia.org/wiki/Military_Grid_Reference_System)
+ * (MGRS).
  *
- * @property gridZoneDesignator If the coordinates fall within latitudes of -80° and 84°, then this
- * should be the UTM zone and MGRS latitude band. If the coordinates fall outside those latitudes,
- * then this should be one of A, B, Y, or Z. See the link above for more information.
- * @property gridSquareID 100 km grid square ID
- * @property easting Easting within 100 km grid square
- * @property northing Northing within 100 km grid square
+ * @property gridZoneDesignator UTM zone and MGRS latitude band for positions between 80°S and
+ * 84°N; otherwise A, B, Y, or Z.
+ * @property gridSquareID ID of the 100 km grid square.
+ * @property easting Non-negative easting within the 100 km grid square.
+ * @property northing Non-negative northing within the 100 km grid square.
+ * @throws IllegalArgumentException If the values don't form valid MGRS coordinates.
  */
 public data class MgrsCoordinates(
     val gridZoneDesignator: String,
@@ -48,17 +48,17 @@ public data class MgrsCoordinates(
     }
 
     /**
-     * Constants describing the printed form of MGRS coordinates
+     * Constants for the printed form of MGRS coordinates.
      */
     public companion object {
 
         /**
-         * Number of digits to be used when printing eastings and northings
+         * Number of digits in a printed easting or northing.
          */
         public const val EASTING_NORTHING_LENGTH: Int = 5
 
         /**
-         * Character to be used to start/left pad printings of eastings and northings
+         * Character that left-pads a printed easting or northing.
          */
         public const val EASTING_NORTHING_PAD_CHAR: Char = '0'
     }

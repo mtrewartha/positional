@@ -6,11 +6,11 @@ import io.trewartha.positional.settings.CoordinatesFormat
 import io.trewartha.positional.settings.LocationAccuracyVisibility
 
 /**
- * The user settings that affect how location is presented
+ * User settings that affect how the location is shown.
  *
- * @property coordinatesFormat format in which coordinates are shown
- * @property units units in which distances and speeds are shown
- * @property accuracyVisibility whether accuracy information is shown
+ * @property coordinatesFormat Format in which coordinates are shown.
+ * @property units Units in which distances and speeds are shown.
+ * @property accuracyVisibility Whether accuracy information is shown.
  */
 @Immutable
 public data class Settings(

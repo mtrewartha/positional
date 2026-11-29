@@ -3,21 +3,14 @@ package io.trewartha.positional.core.error
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Call the specified lambda [block] and capture its return value or thrown [Exception] in a
- * [Result]. If the lambda executes without issue, a successful result with the lambda's return
- * value is returned.
+ * Runs [block] and returns its value as a successful [Result], or the [Exception] it throws as a
+ * failed [Result].
  *
- * This function is designed for safe boundary error handling functionality that doesn't interfere
- * with coroutine cancellation or non-[Exception] types of [Throwable] that we should not recover
- * from.
+ * A [CancellationException] from [block] is rethrown, so coroutine cancellation still propagates.
+ * A [Throwable] that isn't an [Exception] is also rethrown.
  *
- * @param block a lambda to run and encapsulate the result of
- *
- * @return a successful [Result] with [block]'s return value if it succeeds or a failure [Result]
- * if the lambda throws an [Exception] other than [CancellationException]
- *
- * @throws Throwable if the lambda throws any [Throwable] other than a [CancellationException] or an
- * [Exception]
+ * @throws CancellationException If [block] throws one.
+ * @throws Throwable If [block] throws a [Throwable] that isn't an [Exception].
  */
 @BoundaryErrorHandling
 public inline fun <R> runCatchingExceptions(block: () -> R): Result<R> {
@@ -32,8 +25,9 @@ public inline fun <R> runCatchingExceptions(block: () -> R): Result<R> {
 }
 
 /**
- * Internal helper to mitigate inline function test coverage issue:
- * https://github.com/jacoco/jacoco/issues/1921
+ * Non-inline wrapper of [runCatchingExceptions], so coverage tools can measure tests of it.
+ *
+ * See https://github.com/jacoco/jacoco/issues/1921.
  */
 @BoundaryErrorHandling
 internal fun <R> runCatchingExceptionsTest(block: () -> R): Result<R> = runCatchingExceptions(block)

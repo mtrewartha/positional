@@ -7,7 +7,7 @@ import io.trewartha.positional.core.ui.nav.MainNavKey
 import kotlinx.serialization.Serializable
 
 /**
- * Navigation destination for the settings screen
+ * Navigation destination for the settings screen.
  */
 @Serializable
 public data object SettingsNavKey : MainNavKey {

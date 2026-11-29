@@ -1,10 +1,11 @@
 package io.trewartha.positional.core.measurement
 
 /**
- * Amount of space between two things
+ * Length between two points, in a given [unit].
  *
- * @property magnitude Magnitude/amount/value of the distance
- * @property unit Unit that [magnitude] is/was measured in
+ * @property magnitude Numeric value of the distance in [unit]. Always finite, and may be negative.
+ * @property unit Unit of [magnitude].
+ * @throws IllegalArgumentException If [magnitude] isn't finite.
  */
 public data class Distance(val magnitude: Double, val unit: Unit) {
 
@@ -13,17 +14,17 @@ public data class Distance(val magnitude: Double, val unit: Unit) {
     }
 
     /**
-     * `true` if the distance is negative, `false` if it is positive or zero
+     * Whether [magnitude] is less than zero.
      */
     val isNegative: Boolean get() = magnitude < 0.0
 
     /**
-     * `true` if the distance is positive, `false` if it is negative or zero
+     * Whether [magnitude] is greater than zero.
      */
     val isPositive: Boolean get() = magnitude > 0.0
 
     /**
-     * Convert this distance to an equivalent distance in meters
+     * Returns this distance in meters.
      */
     public fun inMeters(): Distance = when (unit) {
         Unit.FEET -> Distance(magnitude * M_PER_FT, Unit.METERS)
@@ -31,7 +32,7 @@ public data class Distance(val magnitude: Double, val unit: Unit) {
     }
 
     /**
-     * Convert this distance to an equivalent distance in feet
+     * Returns this distance in feet.
      */
     public fun inFeet(): Distance = when (unit) {
         Unit.FEET -> this
@@ -39,29 +40,29 @@ public data class Distance(val magnitude: Double, val unit: Unit) {
     }
 
     /**
-     * Units that a distance can be measured in
+     * Unit in which a [Distance] is measured.
      */
     public enum class Unit {
 
         /**
-         * Feet
+         * Foot (ft), equal to 0.3048 meters.
          */
         FEET,
 
         /**
-         * Meters
+         * Meter (m), the SI unit of length.
          */
         METERS
     }
 }
 
 /**
- * Create a distance in feet with the magnitude of this value
+ * [Distance] of this many feet.
  */
 public val Number.feet: Distance get() = Distance(toDouble(), Distance.Unit.FEET)
 
 /**
- * Create a distance in meters with the magnitude of this value
+ * [Distance] of this many meters.
  */
 public val Number.meters: Distance get() = Distance(toDouble(), Distance.Unit.METERS)
 

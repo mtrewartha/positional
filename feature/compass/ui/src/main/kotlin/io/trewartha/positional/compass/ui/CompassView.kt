@@ -61,8 +61,10 @@ import io.trewartha.positional.settings.CompassMode
 import io.trewartha.positional.settings.CompassNorthVibration
 
 /**
- * Connected overload that creates its own [CompassViewModel], collects state, and provides
- * [LocalVibrator]. Delegates to the stateless [CompassView] overload.
+ * Shows the compass screen with the device's live heading and the user's compass settings, and
+ * vibrates the device when it faces north if the settings ask for it.
+ *
+ * The content is padded by [contentPadding], and [onHelpClick] runs when the user taps help.
  */
 @Composable
 public fun CompassView(

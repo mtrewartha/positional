@@ -4,79 +4,67 @@ import io.trewartha.positional.core.measurement.Units
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Repository for application settings
+ * User's app settings.
  */
 public interface SettingsRepository {
 
     /**
-     * Compass mode to use in the Compass view
+     * [CompassMode] of the compass screen.
      */
     public val compassMode: Flow<CompassMode>
 
     /**
-     * Style of device vibration to trigger when the compass crosses north
+     * Vibration when the compass crosses north.
      */
     public val compassNorthVibration: Flow<CompassNorthVibration>
 
     /**
-     * Coordinates format to display location coordinates in
+     * Format in which location coordinates are shown.
      */
     public val coordinatesFormat: Flow<CoordinatesFormat>
 
     /**
-     * Visibility of location accuracies in the Location view
+     * Whether the location screen shows accuracies.
      */
     public val locationAccuracyVisibility: Flow<LocationAccuracyVisibility>
 
     /**
-     * Theme to use for the application
+     * App's color theme.
      */
     public val theme: Flow<Theme>
 
     /**
-     * Units to use for measurements
+     * Units in which measurements are shown.
      */
     public val units: Flow<Units>
 
     /**
-     * Sets the compass mode to use in the Compass view
-     *
-     * @param compassMode Compass mode to use
+     * Sets the [CompassMode] of the compass screen to [compassMode].
      */
     public suspend fun setCompassMode(compassMode: CompassMode)
 
     /**
-     * Sets the style of device vibration to trigger when the compass crosses north
-     *
-     * @param compassNorthVibration Style of device vibration to use
+     * Sets the vibration when the compass crosses north to [compassNorthVibration].
      */
     public suspend fun setCompassNorthVibration(compassNorthVibration: CompassNorthVibration)
 
     /**
-     * Sets the coordinates format to display location coordinates in
-     *
-     * @param coordinatesFormat Coordinates format to use
+     * Sets the format in which location coordinates are shown to [coordinatesFormat].
      */
     public suspend fun setCoordinatesFormat(coordinatesFormat: CoordinatesFormat)
 
     /**
-     * Sets the visibility of accuracies in the Location view
-     *
-     * @param visibility Visibility of location accuracies
+     * Sets whether the location screen shows accuracies to [visibility].
      */
     public suspend fun setLocationAccuracyVisibility(visibility: LocationAccuracyVisibility)
 
     /**
-     * Sets the theme to use for the application
-     *
-     * @param theme Theme to use
+     * Sets the app's color theme to [theme].
      */
     public suspend fun setTheme(theme: Theme)
 
     /**
-     * Sets the units to use for measurements
-     *
-     * @param units Units to use
+     * Sets the units in which measurements are shown to [units].
      */
     public suspend fun setUnits(units: Units)
 }
