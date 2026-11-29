@@ -9,7 +9,6 @@ plugins {
     id("io.trewartha.positional.testFixtures.jvm")
     id("io.trewartha.positional.dependencyAnalysis")
     id("io.trewartha.positional.detekt")
-    id("io.trewartha.positional.metro")
 }
 
 java {
@@ -28,7 +27,6 @@ kotlin {
 }
 
 dependencies {
-    testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.runner.junit5)
 }
 

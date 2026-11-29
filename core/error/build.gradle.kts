@@ -3,5 +3,5 @@ plugins {
 }
 
 dependencies {
-    testImplementation(projects.core.test)
+    testImplementation(libs.kotest.assertions.core)
 }

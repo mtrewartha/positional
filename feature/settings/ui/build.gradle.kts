@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.positional.library.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.positional.metro)
 }
 
 android {
@@ -9,19 +10,33 @@ android {
 }
 
 dependencies {
+    api(projects.core.di)
+    api(projects.core.measurement)
     api(projects.core.ui)
     api(projects.feature.settings)
+    api(platform(libs.androidx.compose.bom))
+    api(libs.androidx.compose.foundation.layout)
     api(libs.androidx.compose.runtime)
+    api(libs.androidx.compose.ui)
+    api(libs.androidx.lifecycle.viewModel)
+    api(libs.kotlinx.coroutines.core)
+    api(libs.kotlinx.serialization.core)
+    api(libs.metro.runtime)
+    api(libs.metro.viewModel)
 
-    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.animation.core)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.text)
+    implementation(libs.androidx.compose.ui.unit)
     implementation(libs.androidx.compose.uiTooling)
+    implementation(libs.androidx.compose.uiToolingPreview)
+    implementation(libs.androidx.lifecycle.common)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewModel.ktx)
-    implementation(libs.kotlinx.serialization.core)
-    implementation(libs.metro.viewModel)
+    implementation(libs.androidx.lifecycle.viewModel.compose)
     implementation(libs.metro.viewModel.compose)
 }
 
@@ -32,4 +47,3 @@ kotlin {
         )
     }
 }
-

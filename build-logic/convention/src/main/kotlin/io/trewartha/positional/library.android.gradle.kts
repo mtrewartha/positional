@@ -8,7 +8,6 @@ plugins {
     id("com.android.library")
     id("io.trewartha.positional.dependencyAnalysis")
     id("io.trewartha.positional.detekt")
-    id("io.trewartha.positional.metro")
 }
 
 android {
@@ -95,15 +94,10 @@ android {
 dependencies {
     coreLibraryDesugaring(libs.android.tools.desugarJdkLibs)
 
-    androidTestImplementation(libs.kotest.assertions.core)
-
     androidTestRuntimeOnly(libs.androidx.test.core)
     androidTestRuntimeOnly(libs.androidx.test.runner)
 
-    testImplementation(libs.junit.vintage.engine)
-    testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.runner.junit5)
-    testImplementation(libs.robolectric.core)
 }
 
 java {

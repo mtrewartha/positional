@@ -71,8 +71,9 @@ This is how the privacy constraint in AGENTS.md is met:
 
 Metro, with one graph: `AppGraph` in `app`, scoped to `AppScope` (declared in `core:di`).
 `PositionalApplication` creates the graph, and `MetroAppComponentFactory` (declared in the manifest)
-uses it to construct `MainActivity` with constructor injection. Every other module adds to the graph
-with contribution annotations, and ViewModels reach Composables through `LocalMetroViewModelFactory`.
+uses it to construct `MainActivity` with constructor injection. `core:ui` and the `feature` modules
+add to the graph with contribution annotations, and ViewModels reach Composables through
+`LocalMetroViewModelFactory`.
 App-wide primitives (`Clock`, `CoroutineContext`, `Locale`, `TimeZone`) are provided in
 `AppProviders`, so features can inject them and tests can replace them.
 
@@ -106,6 +107,10 @@ Convention plugins in `build-logic/convention` (`io.trewartha.positional.*`):
 | `detekt` | Detekt with the root `detekt.yml` |
 | `dependencyAnalysis` | `com.autonomousapps.dependency-analysis` |
 | `testFixtures.jvm` | testFixtures for pure-Kotlin modules |
+
+The library plugins don't apply `metro`: each module that uses Metro applies it. Modules also
+declare their own test libraries beyond the Kotest runner. JUnit 4 and Robolectric tests also need
+`testRuntimeOnly(libs.junit.vintage.engine)`, or they are skipped without an error.
 
 ## Test seams
 
