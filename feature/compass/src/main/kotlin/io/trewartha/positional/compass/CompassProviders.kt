@@ -8,13 +8,13 @@ import dev.zacsweers.metro.Provides
 import io.trewartha.positional.AppScope
 
 /**
- * Provides the [Compass] and the [SensorManager] that it reads from to [AppScope].
+ * Provides compass dependencies to [AppScope].
  */
 @ContributesTo(AppScope::class)
 public interface CompassProviders {
 
     /**
-     * Returns a new [AospCompass] that reads from [sensorManager], or null if the device lacks an
+     * Returns a new [Compass] for the sensors of [sensorManager], or null if the device lacks an
      * accelerometer, magnetometer, or rotation vector sensor.
      */
     @Provides

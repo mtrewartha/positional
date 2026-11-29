@@ -29,7 +29,7 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * [Locator] that reads locations from the AOSP [LocationManager].
+ * [Locator] that works without Google Play services.
  */
 @Inject
 public class AospLocator(

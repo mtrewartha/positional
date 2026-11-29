@@ -16,21 +16,21 @@ public enum class CompassNorthVibration {
     },
 
     /**
-     * Vibration of 10 ms.
+     * Shortest vibration.
      */
     SHORT {
         override val duration = 10.milliseconds
     },
 
     /**
-     * Vibration of 50 ms.
+     * Vibration longer than [SHORT] and shorter than [LONG].
      */
     MEDIUM {
         override val duration = 50.milliseconds
     },
 
     /**
-     * Vibration of 100 ms.
+     * Longest vibration.
      */
     LONG {
         override val duration = 100.milliseconds

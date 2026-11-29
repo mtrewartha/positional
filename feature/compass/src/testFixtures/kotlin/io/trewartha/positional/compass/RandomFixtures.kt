@@ -8,8 +8,8 @@ import io.trewartha.positional.core.test.TEST_RANDOM_SOURCE
 import io.trewartha.positional.core.test.orNull
 
 /**
- * Returns a random azimuth with an angle from [randomAngle]. Each sensor accuracy is independently
- * either random or null.
+ * Returns a random azimuth with an angle from 0 up to, but excluding, 360 degrees. Each sensor
+ * accuracy is independently either random or null.
  */
 public fun randomAzimuth(): Azimuth =
     Azimuth(

@@ -6,7 +6,7 @@ import dev.zacsweers.metro.SingleIn
 import io.trewartha.positional.AppScope
 
 /**
- * Binds [AospLocator] as the [Locator] in [AppScope].
+ * Provides the [Locator] that works without Google Play services to [AppScope].
  */
 @ContributesTo(AppScope::class)
 public interface AospLocatorBinding {

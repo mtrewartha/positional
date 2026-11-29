@@ -65,8 +65,8 @@ public fun randomDistance(): Distance {
 public fun randomDistanceUnit(): Distance.Unit = Arb.enum<Distance.Unit>().next(TEST_RANDOM_SOURCE)
 
 /**
- * Returns random geodetic coordinates with a latitude from [randomLatitude] and a longitude from
- * [randomLongitude].
+ * Returns random geodetic coordinates with a latitude from -90 to 90 degrees and a longitude from
+ * -180 to 180 degrees, inclusive.
  */
 public fun randomGeodeticCoordinates(): GeodeticCoordinates =
     GeodeticCoordinates(randomLatitude(), randomLongitude())
