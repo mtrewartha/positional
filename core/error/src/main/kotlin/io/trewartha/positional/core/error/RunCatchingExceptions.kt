@@ -24,10 +24,7 @@ public inline fun <R> runCatchingExceptions(block: () -> R): Result<R> {
     }
 }
 
-/**
- * Non-inline wrapper of [runCatchingExceptions], so coverage tools can measure tests of it.
- *
- * See https://github.com/jacoco/jacoco/issues/1921.
- */
+// Coverage tools can't measure tests that call an inline function directly, so tests go through this
+// wrapper. See https://github.com/jacoco/jacoco/issues/1921.
 @BoundaryErrorHandling
 internal fun <R> runCatchingExceptionsTest(block: () -> R): Result<R> = runCatchingExceptions(block)

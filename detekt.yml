@@ -3,17 +3,16 @@ config:
   validation: true
 
 comments:
+  # Test source sets of any build type or flavor are excluded. testFixtures sets are public API.
   UndocumentedPublicClass:
     active: true
-    excludes: ['**/test/**', '**/testFixtures/**', '**/app/src/**']
-    ignoreAnnotated: ['ContributesTo', 'DependencyGraph']
+    excludes: ['**/src/{test,test[!F]*,testF[!i]*,*Test,*Test[A-Z]*}/**']
   UndocumentedPublicFunction:
     active: true
-    excludes: ['**/test/**', '**/testFixtures/**', '**/app/src/**']
-    ignoreAnnotated: ['Composable', 'Provides']
+    excludes: ['**/src/{test,test[!F]*,testF[!i]*,*Test,*Test[A-Z]*}/**']
   UndocumentedPublicProperty:
     active: true
-    excludes: ['**/test/**', '**/testFixtures/**', '**/app/src/**']
+    excludes: ['**/src/{test,test[!F]*,testF[!i]*,*Test,*Test[A-Z]*}/**']
 
 complexity:
   LongParameterList:

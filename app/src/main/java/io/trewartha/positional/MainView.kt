@@ -77,7 +77,7 @@ import io.trewartha.positional.sun.ui.SunView
 import kotlin.math.roundToInt
 
 @Composable
-public fun MainView(
+internal fun MainView(
     viewModel: SettingsViewModel = metroViewModel(),
     windowWidthSizeClass: WindowWidthSizeClass
 ) {

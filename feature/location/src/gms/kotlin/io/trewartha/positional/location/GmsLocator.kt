@@ -28,8 +28,8 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 
 /**
- * [Locator] that reads locations from the GMS [FusedLocationProviderClient], and from [AospLocator]
- * when GMS locations are unavailable.
+ * [Locator] that reads locations through Google Play services, falling back to the Android platform
+ * when those are unavailable.
  */
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)

@@ -26,7 +26,7 @@ import io.trewartha.positional.core.ui.modifier.placeholder
 import kotlinx.datetime.LocalTime
 
 @Composable
-public fun DawnDuskColumn(
+internal fun DawnDuskColumn(
     astronomicalDawn: State<LocalTime?, *>,
     nauticalDawn: State<LocalTime?, *>,
     civilDawn: State<LocalTime?, *>,

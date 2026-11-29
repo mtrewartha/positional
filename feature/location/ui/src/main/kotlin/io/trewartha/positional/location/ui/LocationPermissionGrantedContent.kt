@@ -61,7 +61,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 @Composable
-public fun LocationPermissionGrantedContent(
+internal fun LocationPermissionGrantedContent(
     locationState: State<Location, Unit>,
     settingsState: State<Settings, Unit>,
     snackbarHostState: SnackbarHostState,

@@ -9,10 +9,10 @@ import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 
 @SingleIn(AppScope::class)
 @DependencyGraph(AppScope::class)
-public interface AppGraph : MetroAppComponentProviders, ViewModelGraph {
+internal interface AppGraph : MetroAppComponentProviders, ViewModelGraph {
 
     @DependencyGraph.Factory
-    public interface Factory {
-        public fun create(@Provides application: Application): AppGraph
+    interface Factory {
+        fun create(@Provides application: Application): AppGraph
     }
 }

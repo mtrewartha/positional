@@ -114,7 +114,7 @@ public fun LocationView(
 }
 
 @Composable
-public fun LocationView(
+internal fun LocationView(
     locationState: State<Location, Unit>,
     settingsState: State<Settings, Unit>,
     contentPadding: PaddingValues,

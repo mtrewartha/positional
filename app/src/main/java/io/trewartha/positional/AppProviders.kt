@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.TimeZone
 
 @ContributesTo(AppScope::class)
-public interface AppProviders {
+internal interface AppProviders {
 
     @Provides
     fun clock(): Clock = Clock.System

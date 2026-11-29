@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -21,6 +20,12 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 
+/**
+ * Shows [text], shrinking its font size until it no longer visually overflows its bounds.
+ *
+ * Shrinking starts from [fontSize], or from the size in [style] if [fontSize] is unspecified. All
+ * other parameters behave as they do for the Material 3 `Text` composable.
+ */
 @Composable
 public fun AutoShrinkingText(
     text: String,
@@ -37,7 +42,6 @@ public fun AutoShrinkingText(
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
-    onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) {
     AutoShrinkingText(
@@ -56,13 +60,12 @@ public fun AutoShrinkingText(
         softWrap,
         maxLines,
         emptyMap(),
-        onTextLayout,
         style,
     )
 }
 
 @Composable
-public fun AutoShrinkingText(
+internal fun AutoShrinkingText(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -78,7 +81,6 @@ public fun AutoShrinkingText(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     inlineContent: Map<String, InlineTextContent> = mapOf(),
-    onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) {
     var textSize by remember {
@@ -101,7 +103,6 @@ public fun AutoShrinkingText(
         maxLines = maxLines,
         inlineContent = inlineContent,
         onTextLayout = { textLayoutResult ->
-            onTextLayout(textLayoutResult)
             if (textLayoutResult.hasVisualOverflow) {
                 val existingTextSize = if (textSize == TextUnit.Unspecified) {
                     textLayoutResult.layoutInput.style.fontSize

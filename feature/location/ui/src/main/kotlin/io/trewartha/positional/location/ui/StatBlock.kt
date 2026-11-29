@@ -27,7 +27,7 @@ import io.trewartha.positional.core.ui.modifier.placeholder
 import io.trewartha.positional.settings.LocationAccuracyVisibility
 
 @Composable
-public fun StatBlock(
+internal fun StatBlock(
     icon: ImageVector,
     name: String,
     value: String?,

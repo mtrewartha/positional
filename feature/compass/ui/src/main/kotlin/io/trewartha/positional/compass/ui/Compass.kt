@@ -42,7 +42,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @Composable
-public fun Compass(
+internal fun Compass(
     azimuth: Angle?,
     northVibration: CompassNorthVibration?,
     modifier: Modifier = Modifier

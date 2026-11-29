@@ -9,6 +9,12 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.trewartha.positional.core.ui.PositionalTheme
 import io.trewartha.positional.core.ui.components.HelpView
 
+/**
+ * Shows the help screen for the compass feature.
+ *
+ * Only the bottom of [contentPadding] is applied, [onUpClick] runs when the user taps the up button,
+ * and [modifier] applies to the screen as a whole.
+ */
 @Composable
 public fun CompassHelpView(
     contentPadding: PaddingValues,
