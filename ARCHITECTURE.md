@@ -71,8 +71,9 @@ This is how the privacy constraint in AGENTS.md is met:
 
 Metro, with one graph: `AppGraph` in `app`, scoped to `AppScope` (declared in `core:di`).
 `PositionalApplication` creates the graph, and `MetroAppComponentFactory` (declared in the manifest)
-uses it to construct `MainActivity` with constructor injection. Every other module adds to the graph
-with contribution annotations, and ViewModels reach Composables through `LocalMetroViewModelFactory`.
+uses it to construct `MainActivity` with constructor injection. `core:ui` and the `feature` modules
+add to the graph with contribution annotations, and ViewModels reach Composables through
+`LocalMetroViewModelFactory`.
 App-wide primitives (`Clock`, `CoroutineContext`, `Locale`, `TimeZone`) are provided in
 `AppProviders`, so features can inject them and tests can replace them.
 
