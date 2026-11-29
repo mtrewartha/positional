@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -24,11 +23,8 @@ import androidx.compose.ui.unit.TextUnit
 /**
  * Shows [text], shrinking its font size until it no longer visually overflows its bounds.
  *
- * The starting size is [fontSize], or the size in [style] if [fontSize] is unspecified, and drops by
- * 10% after each layout that overflows. The starting size is read only on first composition: later
- * changes to [fontSize] or to the size in [style] don't replace a specified size, and a reduced size
- * is kept when [text] changes. [onTextLayout] receives the result of every layout, including those
- * that overflow. All other parameters behave as they do for the Material 3 `Text` composable.
+ * Shrinking starts from [fontSize], or from the size in [style] if [fontSize] is unspecified. All
+ * other parameters behave as they do for the Material 3 `Text` composable.
  */
 @Composable
 public fun AutoShrinkingText(
@@ -46,7 +42,6 @@ public fun AutoShrinkingText(
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
-    onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) {
     AutoShrinkingText(
@@ -65,7 +60,6 @@ public fun AutoShrinkingText(
         softWrap,
         maxLines,
         emptyMap(),
-        onTextLayout,
         style,
     )
 }
@@ -87,7 +81,6 @@ internal fun AutoShrinkingText(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     inlineContent: Map<String, InlineTextContent> = mapOf(),
-    onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) {
     var textSize by remember {
@@ -110,7 +103,6 @@ internal fun AutoShrinkingText(
         maxLines = maxLines,
         inlineContent = inlineContent,
         onTextLayout = { textLayoutResult ->
-            onTextLayout(textLayoutResult)
             if (textLayoutResult.hasVisualOverflow) {
                 val existingTextSize = if (textSize == TextUnit.Unspecified) {
                     textLayoutResult.layoutInput.style.fontSize
