@@ -12,7 +12,7 @@ android {
 dependencies {
     constraints {
         // Older core-ktx releases repeat classes that androidx.core:core contains
-        implementation(libs.androidx.core)
+        implementation(libs.androidx.core.ktx)
     }
 
     api(projects.core.di)
@@ -27,6 +27,7 @@ dependencies {
     api(libs.androidx.compose.material3)
     api(libs.androidx.compose.runtime)
     api(libs.androidx.compose.ui)
+    api(libs.androidx.lifecycle.viewModel)
     api(libs.androidx.navigation3.runtime)
     api(libs.kotlinx.serialization.core)
     api(libs.metro.runtime)
@@ -42,7 +43,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.unit)
     implementation(libs.androidx.compose.uiTooling)
     implementation(libs.androidx.compose.uiToolingPreview)
-    implementation(libs.androidx.core.core)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.common)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewModel.compose)

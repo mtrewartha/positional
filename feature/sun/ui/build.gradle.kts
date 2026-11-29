@@ -20,6 +20,7 @@ dependencies {
     api(libs.androidx.compose.ui)
     api(libs.androidx.lifecycle.viewModel)
     api(libs.androidx.navigation3.runtime)
+    api(libs.kotlinx.datetime)
     api(libs.kotlinx.serialization.core)
     api(libs.metro.runtime)
     api(libs.metro.viewModel)
@@ -47,7 +48,6 @@ dependencies {
     testImplementation(testFixtures(projects.feature.sun))
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.kotlinx.datetime)
     testImplementation(libs.turbine)
 }
 

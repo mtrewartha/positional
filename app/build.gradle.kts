@@ -82,7 +82,7 @@ android {
 dependencies {
     constraints {
         // Older core-ktx releases repeat classes that androidx.core:core contains
-        implementation(libs.androidx.core)
+        implementation(libs.androidx.core.ktx)
     }
 
     coreLibraryDesugaring(libs.android.tools.desugarJdkLibs)
@@ -114,7 +114,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.text)
     implementation(libs.androidx.compose.uiTooling)
-    implementation(libs.androidx.core.core)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.common)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewModel)

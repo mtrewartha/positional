@@ -96,8 +96,8 @@ androidx-compose-uiTest-junit4 = { group = "androidx.compose.ui", name = "ui-tes
 androidx-compose-uiTooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-uiToolingPreview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-constraintLayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "androidx-constraint-layout-compose" }
-androidx-core = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core" }
-androidx-core-core = { group = "androidx.core", name = "core", version.ref = "androidx-core" }
+androidx-core = { group = "androidx.core", name = "core", version.ref = "androidx-core" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core" }
 androidx-dataStore = { group = "androidx.datastore", name = "datastore", version.ref = "androidx-data-store" }
 androidx-dataStore-core = { group = "androidx.datastore", name = "datastore-core", version.ref = "androidx-data-store" }
 androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "androidx-fragment" }

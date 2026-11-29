@@ -11,7 +11,7 @@ android {
 dependencies {
     constraints {
         // Older core-ktx releases repeat classes that androidx.core:core contains
-        implementation(libs.androidx.core)
+        implementation(libs.androidx.core.ktx)
     }
 
     api(projects.core.di)
@@ -35,7 +35,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.unit)
     implementation(libs.androidx.compose.uiTooling)
     implementation(libs.androidx.compose.uiToolingPreview)
-    implementation(libs.androidx.core.core)
+    implementation(libs.androidx.core)
     implementation(libs.composePlaceholder)
     implementation(libs.markwon)
 

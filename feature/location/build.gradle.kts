@@ -15,7 +15,7 @@ dependencies {
 
     gmsApi(libs.google.playServices.location)
 
-    implementation(libs.androidx.core.core)
+    implementation(libs.androidx.core)
     implementation(libs.timber)
 
     gmsImplementation(libs.kotlinx.coroutines.playServices)
