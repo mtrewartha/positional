@@ -24,10 +24,11 @@ import androidx.compose.ui.unit.TextUnit
 /**
  * Shows [text], shrinking its font size until it no longer visually overflows its bounds.
  *
- * The size starts at [fontSize], or at the size in [style] if [fontSize] is unspecified, and drops by
- * 10% after each layout that overflows. A reduced size is kept across recompositions, including ones
- * that change [text] or [fontSize]. [onTextLayout] receives the result of every layout, including
- * those that overflow. All other parameters behave as they do for the Material 3 `Text` composable.
+ * The starting size is [fontSize], or the size in [style] if [fontSize] is unspecified, and drops by
+ * 10% after each layout that overflows. The starting size is read only on first composition: later
+ * changes to [fontSize] or to the size in [style] don't replace a specified size, and a reduced size
+ * is kept when [text] changes. [onTextLayout] receives the result of every layout, including those
+ * that overflow. All other parameters behave as they do for the Material 3 `Text` composable.
  */
 @Composable
 public fun AutoShrinkingText(

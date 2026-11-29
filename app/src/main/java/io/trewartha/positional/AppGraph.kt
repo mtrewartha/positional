@@ -12,7 +12,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 internal interface AppGraph : MetroAppComponentProviders, ViewModelGraph {
 
     @DependencyGraph.Factory
-    public interface Factory {
-        public fun create(@Provides application: Application): AppGraph
+    interface Factory {
+        fun create(@Provides application: Application): AppGraph
     }
 }
