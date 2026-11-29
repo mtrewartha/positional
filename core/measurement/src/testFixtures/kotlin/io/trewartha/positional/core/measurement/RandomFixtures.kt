@@ -77,14 +77,14 @@ public fun randomGeodeticCoordinates(): GeodeticCoordinates =
 public fun randomHemisphere(): Hemisphere = Arb.enum<Hemisphere>().next(TEST_RANDOM_SOURCE)
 
 /**
- * Returns a random latitude from -90 degrees up to, but excluding, 90 degrees.
+ * Returns a random latitude from -90 to 90 degrees, inclusive.
  */
-public fun randomLatitude(): Angle = Arb.double(-90.0..90.0).next(TEST_RANDOM_SOURCE).degrees
+public fun randomLatitude(): Angle = randomDouble(-90.0, 90.0).degrees
 
 /**
- * Returns a random longitude from -180 degrees up to, but excluding, 180 degrees.
+ * Returns a random longitude from -180 to 180 degrees, inclusive.
  */
-public fun randomLongitude(): Angle = Arb.double(-180.0..180.0).next(TEST_RANDOM_SOURCE).degrees
+public fun randomLongitude(): Angle = randomDouble(-180.0, 180.0).degrees
 
 /**
  * Returns valid MGRS coordinates of a random position, including polar positions.
@@ -95,9 +95,9 @@ public fun randomMgrsCoordinates(): MgrsCoordinates =
     randomGeodeticCoordinates().asMgrsCoordinates()
 
 /**
- * Returns a random MGRS easting from 0 meters up to, but excluding, 99,999 meters.
+ * Returns a random MGRS easting from 0 to 99,999 meters, inclusive.
  */
-public fun randomMgrsEasting(): Distance = Arb.double(0.0..99999.0).next(TEST_RANDOM_SOURCE).meters
+public fun randomMgrsEasting(): Distance = randomDouble(0.0, 99999.0).meters
 
 /**
  * Returns a random 100 km grid square ID: a column letter from A to H followed by a row letter
@@ -122,9 +122,9 @@ public fun randomMgrsGridZoneDesignator(): String {
 }
 
 /**
- * Returns a random MGRS northing from 0 meters up to, but excluding, 99,999 meters.
+ * Returns a random MGRS northing from 0 to 99,999 meters, inclusive.
  */
-public fun randomMgrsNorthing(): Distance = Arb.double(0.0..99999.0).next(TEST_RANDOM_SOURCE).meters
+public fun randomMgrsNorthing(): Distance = randomDouble(0.0, 99999.0).meters
 
 /**
  * Returns a random speed with a magnitude from 0 up to, but excluding, 1,000, in a random unit.
@@ -145,28 +145,31 @@ public fun randomSpeedUnit(): Speed.Unit = Arb.enum<Speed.Unit>().next(TEST_RAND
 public fun randomUnits(): Units = Arb.enum<Units>().next(TEST_RANDOM_SOURCE)
 
 /**
- * Returns valid UTM coordinates of a random position with a latitude from 80°S up to, but
- * excluding, 84°N.
+ * Returns valid UTM coordinates of a random position with a latitude from 80°S to 84°N,
+ * inclusive.
  */
 public fun randomUtmCoordinates(): UtmCoordinates {
-    val latitude = Arb.double(-80.0..84.0).next(TEST_RANDOM_SOURCE).degrees
+    val latitude = randomDouble(-80.0, 84.0).degrees
     val longitude = randomLongitude()
     return requireNotNull(GeodeticCoordinates(latitude, longitude).asUtmCoordinates())
 }
 
 /**
- * Returns a random UTM easting from 100,000 meters up to, but excluding, 899,999 meters.
+ * Returns a random UTM easting from 100,000 to 899,999 meters, inclusive.
  */
-public fun randomUtmEasting(): Distance =
-    Arb.double(100000.0..899999.0).next(TEST_RANDOM_SOURCE).meters
+public fun randomUtmEasting(): Distance = randomDouble(100000.0, 899999.0).meters
 
 /**
- * Returns a random UTM northing from 0 meters up to, but excluding, 9,999,999 meters.
+ * Returns a random UTM northing from 0 to 9,999,999 meters, inclusive.
  */
-public fun randomUtmNorthing(): Distance =
-    Arb.double(0.0..9999999.0).next(TEST_RANDOM_SOURCE).meters
+public fun randomUtmNorthing(): Distance = randomDouble(0.0, 9999999.0).meters
 
 /**
  * Returns a random UTM zone from 1 to 60.
  */
 public fun randomUtmZone(): Int = Arb.int(1..60).next(TEST_RANDOM_SOURCE)
+
+// Arb.next() never returns an Arb's edge cases, and its random samples leave out the upper bound.
+// generate() mixes the edge cases, which include both bounds, in with the random samples.
+private fun randomDouble(min: Double, max: Double): Double =
+    Arb.numericDouble(min = min, max = max).generate(TEST_RANDOM_SOURCE).first().value
