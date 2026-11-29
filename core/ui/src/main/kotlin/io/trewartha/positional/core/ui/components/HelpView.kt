@@ -26,8 +26,8 @@ import io.trewartha.positional.core.ui.R
  * Shows a help screen with a top app bar above the scrollable, rendered Markdown of the raw resource
  * [markdownRes].
  *
- * The app bar shows [title] and an up button that runs [onUpClick]. Only the top and bottom of
- * [contentPadding] are applied. [modifier] applies to the screen as a whole.
+ * The app bar shows [title] and an up button that runs [onUpClick]. Only the bottom of
+ * [contentPadding] is applied. [modifier] applies to the screen as a whole.
  */
 @Composable
 public fun HelpView(

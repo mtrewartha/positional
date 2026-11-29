@@ -12,8 +12,8 @@ import io.trewartha.positional.core.ui.components.HelpView
 /**
  * Shows the help screen for the compass feature.
  *
- * Only the top and bottom of [contentPadding] are applied, [onUpClick] runs when the user taps the up
- * button, and [modifier] applies to the screen as a whole.
+ * Only the bottom of [contentPadding] is applied, [onUpClick] runs when the user taps the up button,
+ * and [modifier] applies to the screen as a whole.
  */
 @Composable
 public fun CompassHelpView(
