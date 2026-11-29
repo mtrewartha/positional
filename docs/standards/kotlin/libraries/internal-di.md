@@ -30,7 +30,7 @@ The principles below apply either way. "The graph" can be a hand-written `intern
     - Guice 7+, which is jakarta-only.
   - Consumers on older Dagger/Hilt won't see the annotations. They can still bind the types by hand.
   - Don't mix `javax.inject` and `jakarta.inject` in one library.
-- **The DI framework's runtime is `api` when it is part of the module's API, and `implementation` otherwise.** Generated public classes count: if they carry the framework's types, the runtime is `api`. This doesn't permit those types in hand-written public API. The annotation artifact `jakarta.inject:jakarta.inject-api` is `api` whenever public types carry its annotations, because a consumer's DI processor only recognizes an annotation if its class is on the consumer's compile classpath.
+- **The DI framework's runtime is `api` when it is part of the module's API, and `implementation` otherwise.** Generated public classes count: if they carry the framework's types, the runtime is `api`. The annotation artifact `jakarta.inject:jakarta.inject-api` is `api` whenever public types carry its annotations, because a consumer's DI processor only recognizes an annotation if its class is on the consumer's compile classpath.
 - **The seam is the only bridge.** A public constructor, top-level property, factory function, or `Builder.build()` is where the library pulls collaborators from the internal graph. Production code never reaches into the graph from property initializers, `init` blocks, or method bodies. The one exception is a `public object`: it has no constructor, so its property initializers read the graph.
 
 ## The internal graph
