@@ -12,7 +12,7 @@ Everything here except the Kotest APIs applies in any framework.
 
 **Read before you act:**
 - Before adding, changing, or reviewing a test double (fake, stub, mock, spy, MockK, Mockito): [test-doubles.md](test-doubles.md).
-- Before writing a `checkAll`/`forAll` or an `Arb` generator, or debugging a failing property test: [property-testing.md](property-testing.md). Only applies if the project uses kotest-property.
+- Before writing a `checkAll`/`forAll`/`checkExample` or an `Arb` generator, or debugging a failing property test: [property-testing.md](property-testing.md). Only applies if the project uses kotest-property.
 
 ## Principles
 
@@ -30,48 +30,64 @@ Each block has one job: `describe` names a behavior, `context` states one precon
 
 - **`describe`**: a public behavior in plain English from the caller's view: `describe("adding foos")`, not `describe("addFoo")`. Domain words that happen to match an identifier are fine if they read naturally (`describe("the location flow")`). No preconditions here; every `context` for a behavior goes under the same `describe`.
 - **`context`**: exactly one precondition. Nest rather than conjoin: an outer `context("when the connection is bandwidth-constrained")` with an inner `context("when the user has no access")`, not one `context` joined by "and". Place each `it` under the innermost `context` whose preconditions all apply; omit `context` when none applies.
-- **`it`**: the outcome only. A "when …" clause in an `it` is a missing `context`. Don't append "regardless of …" either: unconstrained inputs are generated, so that's the default (see below).
+- **`it`**: the outcome only. A "when …" clause in an `it` is a missing `context`. Don't append "regardless of …" either: a claim holds for any value of an input the `context` path doesn't constrain, so that's the default (see below).
 - Don't repeat `describe` or `context` blocks. Tests that share a behavior and preconditions are sibling `it`s.
 
 ## Test inputs and `sut()`
 
-**No unstated assumptions.** Every input a test uses (`sut()` arguments, arguments to the call under test, data staged in fakes) must be one of:
-1. Constrained by the `context` path: pass that value explicitly.
-2. Otherwise, with kotest-property: generated inside the property test, as a `checkAll` argument or with `Arb.x().bind()`.
-3. Otherwise: written out at the point of use (`subject.addFoo(Foo(id = "foo-1"))`). Never hide it in a shared constant such as a spec-level `val SAMPLE_FOO`.
+**No unstated assumptions.** An input is a value that reaches the subject: a `sut()` argument, an argument to the call under test, or data staged in a fake. Don't create values the subject never sees, in or out of `checkAll`: they add iterations that test nothing. Decide each input's role, then source it by that role:
+1. **Constrained by the `context` path**: pass the value it fixes ("when the maximum is zero" → `maxFoos = 0`), or draw from a generator matching the range it names.
+2. **Under test**: the `it` claim is about this input's domain, so its values, especially edge cases, are where a bug would show. With kotest-property, make it a `checkAll` argument, from a generator matching the `context` ("when the quantity is negative" → `Arb.negativeInt()`). `checkAll` arguments shrink on failure; `bind()` values don't.
+3. **Incidental**: the test needs some value, but the claim isn't about it. With kotest-property, draw it with `Arb.x().bind()`, or leave it to a `sut()` default. Keep its generator inside the case the test assumes: if an incidental `maxFoos` can be 0, a test that assumes room fails with no bug in the subject. An incidental input never justifies a `checkAll` by itself. When no input is under test, use `checkExample` (below).
+4. **Without kotest-property**: write each value out at the point of use (`subject.addFoo(Foo(id = "foo-1"))`). Never hide it in a shared constant such as a spec-level `val SAMPLE_FOO`.
+
+**Example tests with kotest-property run in `checkExample { … }`**, a helper in the project's shared test fixtures that runs its body once as a property test (definition in [property-testing.md](property-testing.md)). Incidental values drawn with `bind()` inside it work as in any `checkAll`: seeded, listed with the seed on failure, and replayed from a saved failing seed. Each run draws new values, so a test that secretly depends on an "incidental" value eventually fails, and that failure is a real bug you can reproduce from the seed. Use `checkExample` only when every input is constrained by the `context` path or incidental; if any input is under test, write a `checkAll`. In an existing project whose example tests write values out, follow that convention and don't add the helper unless asked.
+
+```kotlin
+// Wrong: message never reaches the subject, so all 1000 iterations run the same test,
+// while the input the claim is about (the quantity) is pinned.
+checkAll<String> { message ->
+    val exception = IllegalArgumentException(message)
+    shouldThrow<IllegalArgumentException> { sut().reserve(quantity = -1) }
+}
+
+// Also wrong: the claim covers every negative quantity, but checkExample tries one per run.
+checkExample { shouldThrow<IllegalArgumentException> { sut().reserve(Arb.negativeInt().bind()) } }
+
+// Right: under context("when the quantity is negative"), the quantity is under test.
+checkAll(Arb.negativeInt()) { quantity ->
+    shouldThrow<IllegalArgumentException> { sut().reserve(quantity) }
+}
+```
 
 Build the subject with a `sut()` factory whose defaults follow the same rule:
 - **Collaborators** default to a fresh, neutral double, typically a fake in its empty state (`FakeFooStore()`). Never pre-stage data or behavior that satisfies a precondition; a test that needs a particular state configures a local fake and passes it in.
-- **Values** never default to a pinned constant. In the plain `sut()` they have no default, so each test's choice is visible at the call site.
+- **Values** never default to a pinned constant. With kotest-property, each value parameter defaults to a `bind()` from a generator covering every valid value. Without it, value parameters have no default, so each test's choice is visible at the call site.
 
-**Define each factory only if some test in the spec calls it.** The plain `sut()` serves tests outside `checkAll`. With kotest-property, a `PropertyContext.sut()` serves property tests: it has value defaults drawn with `bind()`, and if the spec also has a plain `sut()`, the same parameters and collaborator defaults. When both exist, a bare `sut()` resolves to the property factory inside `checkAll` and to the plain one everywhere else. Each factory calls the subject's constructor directly. **Never have one `sut` call the other**: depending on declaration order and placement, that call can resolve to the calling factory itself, and the test dies with a `StackOverflowError`. If building the subject takes more than the constructor call (a `start()`, a registered listener, collaborators wired together), put those steps in one private function with a name other than `sut`, declared before the factories, and have each factory call it.
+**One factory per spec.** With kotest-property, every test body runs in a property context (`checkAll` or `checkExample`), so the factory is `PropertyContext.sut()`. Calling it outside one fails to compile, which tells you the test is missing its wrapper. Without kotest-property, it's a plain `sut()`. If building the subject takes more than the constructor call (a `start()`, a registered listener, collaborators wired together), do that in the factory.
 
-Inside `checkAll`, use `PropertyContext.sut()` for any test whose outcome shouldn't depend on unconstrained values. Use the plain `sut()` when the project lacks kotest-property, when the `context` fixes every value parameter, or when the test is too slow to repeat. Calls like `sut()` and `sut(maxFoos = 0)` inside `checkAll` compile without any ambiguity error, so there's no need to rename either factory. When a call passes every value, either factory may be chosen, and both build the same subject.
+A spec needs both factories only when an existing project's example tests write values out. Then give both the same parameters and collaborator defaults, and have each call the subject's constructor (or a shared private builder not named `sut`) directly. **Never have one `sut` call the other**: the call can resolve to the calling factory itself, and the test dies with a `StackOverflowError`.
 
-**Use property tests when the claim is about a kind of input, not one example**: invariants, round-trips (`decode(encode(x)) == x`), idempotence, agreement with a simpler reference implementation, size or order relationships between input and output. With kotest-property, write these with `checkAll`/`forAll`. Keep example-based tests for specific named cases (a known bug, a documented boundary). Name only the outcome in `it`; a narrowed input domain is its own `context` with a matching generator.
+**Use property tests when the claim is about a kind of input, not one example**: invariants, round-trips (`decode(encode(x)) == x`), idempotence, agreement with a simpler reference implementation, size or order relationships between input and output. With kotest-property, write these with `checkAll`/`forAll`. Keep example tests (`checkExample` with kotest-property) for specific named cases (a known bug, a documented boundary) and for tests with no input under test. Name only the outcome in `it`; a narrowed input domain is its own `context` with a matching generator.
 
 ```kotlin
 // Subject's public API (implementation omitted).
 class FooRepository(private val maxFoos: Int, private val backingStore: FooStore) {
-    val foosFlow: Flow<Collection<Foo>>
-    suspend fun addFoo(foo: Foo)
+    init { require(maxFoos >= 1) }
+    val foosFlow: Flow<Collection<Foo>> // emits the current foos, then each change
+    suspend fun addFoo(foo: Foo) // throws IllegalStateException when maxFoos foos are stored
 }
 
 class FooRepositoryTest : DescribeSpec({
-    // Plain factory (used outside checkAll): value parameters have no default;
+    // The only factory: values default to bind() over every valid value (maxFoos >= 1);
     // collaborators default to an empty fake.
-    fun sut(maxFoos: Int, backingStore: FooStore = FakeFooStore()) =
-        FooRepository(maxFoos, backingStore)
-
-    // Property-test factory (kotest-property only): value defaults drawn with bind(),
-    // same collaborator defaults. Calls the constructor, never the plain sut().
-    fun PropertyContext.sut(maxFoos: Int = Arb.int(0..100).bind(), backingStore: FooStore = FakeFooStore()) =
+    fun PropertyContext.sut(maxFoos: Int = Arb.int(1..100).bind(), backingStore: FooStore = FakeFooStore()) =
         FooRepository(maxFoos, backingStore)
 
     describe("observing the foos by flow") { // not describe("foosFlow")
         context("when no foos have been added") {
             it("emits an empty collection") {
-                checkAll(50, Arb.constant(Unit)) { _ -> // only the sut() defaults vary
+                checkExample { // no input is under test: one run; maxFoos is incidental
                     sut().foosFlow.test { awaitItem().shouldBeEmpty() }
                 }
             }
@@ -79,19 +95,21 @@ class FooRepositoryTest : DescribeSpec({
     }
 
     describe("adding foos") { // not describe("addFoo")
-        context("when the maximum number of foos is zero") {
-            it("rejects the foo") {
-                checkAll(Arb.foo()) { foo -> // the claim covers every foo, so foo is generated
-                    shouldThrow<IllegalStateException> { sut(maxFoos = 0).addFoo(foo) }
+        context("when no foos have been added") {
+            it("emits a collection of only that foo") {
+                checkAll(Arb.foo()) { foo -> // under test: the claim is about any foo
+                    val subject = sut() // maxFoos is incidental: a PropertyContext.sut() default
+                    subject.addFoo(foo)
+                    subject.foosFlow.test { awaitItem() shouldContainExactly listOf(foo) }
                 }
             }
         }
-        context("when the maximum number of foos is one") {
-            context("when a foo has already been added") {
-                it("rejects another foo") { // a named boundary case: a fixed example, plain sut()
-                    val subject = sut(maxFoos = 1)
-                    subject.addFoo(Foo(id = "foo-1"))
-                    shouldThrow<IllegalStateException> { subject.addFoo(Foo(id = "foo-2")) }
+        context("when the repository is full") {
+            it("rejects the foo") {
+                checkAll(Arb.int(1..20)) { maxFoos -> // under test: any capacity, including the edge case 1
+                    val subject = sut(maxFoos = maxFoos)
+                    repeat(maxFoos) { subject.addFoo(Arb.foo().bind()) } // incidental: any foos fill it
+                    shouldThrow<IllegalStateException> { subject.addFoo(Arb.foo().bind()) }
                 }
             }
         }
