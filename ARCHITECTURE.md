@@ -74,8 +74,8 @@ Metro, with one graph: `AppGraph` in `app`, scoped to `AppScope` (declared in `c
 uses it to construct `MainActivity` with constructor injection. `core:ui` and the `feature` modules
 add to the graph with contribution annotations, and ViewModels reach Composables through
 `LocalMetroViewModelFactory`.
-App-wide primitives (`Clock`, `CoroutineContext`, `Locale`, `TimeZone`) are provided in
-`AppProviders`, so features can inject them and tests can replace them.
+App-wide primitives (`Clock`, `Context` (the application's), `CoroutineContext`, `Locale`,
+`TimeZone`) are provided in `AppProviders`, so features can inject them and tests can replace them.
 
 ## Navigation
 

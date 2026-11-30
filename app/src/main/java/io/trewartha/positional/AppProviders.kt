@@ -1,6 +1,7 @@
 package io.trewartha.positional
 
 import android.app.Application
+import android.content.Context
 import android.view.WindowManager
 import androidx.core.os.LocaleListCompat
 import dev.zacsweers.metro.ContributesTo
@@ -16,6 +17,9 @@ internal interface AppProviders {
 
     @Provides
     fun clock(): Clock = Clock.System
+
+    @Provides
+    fun context(application: Application): Context = application
 
     @Provides
     fun coroutineContext(): CoroutineContext = Dispatchers.Default

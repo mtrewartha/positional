@@ -1,28 +1,31 @@
 package io.trewartha.positional.settings
 
+import androidx.datastore.core.DataStoreFactory
 import app.cash.turbine.test
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.trewartha.positional.core.measurement.Units
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
+import org.junit.rules.TemporaryFolder
 
-@RunWith(RobolectricTestRunner::class)
 class DataStoreSettingsRepositoryTest {
 
-    private lateinit var subject: SettingsRepository
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
 
-    @Before
-    fun setUp() {
-        subject = DataStoreSettingsRepository(RuntimeEnvironment.getApplication())
-    }
+    private fun TestScope.sut(): SettingsRepository =
+        DataStoreSettingsRepository(
+            DataStoreFactory.create(serializer = SettingsSerializer, scope = backgroundScope) {
+                temporaryFolder.root.resolve("settings.proto")
+            }
+        )
 
     @Test
     fun `Compass mode reflects default then latest set value`() = runTest {
+        val subject = sut()
         subject.compassMode.test {
             withClue("Default compass mode should be true north") {
                 awaitItem().shouldBe(CompassMode.TRUE_NORTH)
@@ -40,6 +43,7 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `Coordinates format reflects default then latest set value`() = runTest {
+        val subject = sut()
         subject.coordinatesFormat.test {
             withClue("Default coordinates format should be decimal degrees") {
                 awaitItem().shouldBe(CoordinatesFormat.DD)
@@ -69,6 +73,7 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `Location accuracy visibility reflects default then latest set value`() = runTest {
+        val subject = sut()
         subject.locationAccuracyVisibility.test {
             withClue("Default location accuracy visibility value should be 'show'") {
                 awaitItem().shouldBe(LocationAccuracyVisibility.SHOW)
@@ -86,6 +91,7 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `Theme reflects default then latest set value`() = runTest {
+        val subject = sut()
         subject.theme.test {
             withClue("Default theme should be 'device'") {
                 awaitItem().shouldBe(Theme.DEVICE)
@@ -107,6 +113,7 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `Units reflect default then latest set value`() = runTest {
+        val subject = sut()
         subject.units.test {
             withClue("Default units should be metric") {
                 awaitItem().shouldBe(Units.IMPERIAL)
@@ -124,6 +131,7 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `Compass north vibration reflects default then latest set value`() = runTest {
+        val subject = sut()
         subject.compassNorthVibration.test {
             withClue("Default compass north vibration should be medium") {
                 awaitItem().shouldBe(CompassNorthVibration.MEDIUM)
