@@ -3,6 +3,7 @@ package io.trewartha.positional.settings
 import app.cash.turbine.test
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.trewartha.positional.core.measurement.Units
 import kotlinx.coroutines.flow.firstOrNull
 
 class TestSettingsRepositoryTest : DescribeSpec({
@@ -10,14 +11,12 @@ class TestSettingsRepositoryTest : DescribeSpec({
     fun sut() = TestSettingsRepository()
 
     describe("the compass mode flow") {
-        context("when two values are set in sequence") {
+        context("when two different values are set in sequence") {
             it("only the last set value is emitted") {
                 val subject = sut()
-                val firstCompassMode = randomCompassMode()
-                val secondCompassMode = randomCompassMode()
-                subject.setCompassMode(firstCompassMode)
-                subject.setCompassMode(secondCompassMode)
-                subject.compassMode.firstOrNull().shouldBe(secondCompassMode)
+                subject.setCompassMode(CompassMode.MAGNETIC_NORTH)
+                subject.setCompassMode(CompassMode.TRUE_NORTH)
+                subject.compassMode.firstOrNull().shouldBe(CompassMode.TRUE_NORTH)
             }
         }
 
@@ -47,14 +46,12 @@ class TestSettingsRepositoryTest : DescribeSpec({
     }
 
     describe("the compass north vibration flow") {
-        context("when two values are set in sequence") {
+        context("when two different values are set in sequence") {
             it("only the last set value is emitted") {
                 val subject = sut()
-                val firstCompassNorthVibration = randomCompassNorthVibration()
-                val secondCompassNorthVibration = randomCompassNorthVibration()
-                subject.setCompassNorthVibration(firstCompassNorthVibration)
-                subject.setCompassNorthVibration(secondCompassNorthVibration)
-                subject.compassNorthVibration.firstOrNull().shouldBe(secondCompassNorthVibration)
+                subject.setCompassNorthVibration(CompassNorthVibration.NONE)
+                subject.setCompassNorthVibration(CompassNorthVibration.SHORT)
+                subject.compassNorthVibration.firstOrNull().shouldBe(CompassNorthVibration.SHORT)
             }
         }
 
@@ -84,14 +81,12 @@ class TestSettingsRepositoryTest : DescribeSpec({
     }
 
     describe("the coordinates format flow") {
-        context("when two values are set in sequence") {
+        context("when two different values are set in sequence") {
             it("only the last set value is emitted") {
                 val subject = sut()
-                val firstCoordinatesFormat = randomCoordinatesFormat()
-                val secondCoordinatesFormat = randomCoordinatesFormat()
-                subject.setCoordinatesFormat(firstCoordinatesFormat)
-                subject.setCoordinatesFormat(secondCoordinatesFormat)
-                subject.coordinatesFormat.firstOrNull().shouldBe(secondCoordinatesFormat)
+                subject.setCoordinatesFormat(CoordinatesFormat.DD)
+                subject.setCoordinatesFormat(CoordinatesFormat.DDM)
+                subject.coordinatesFormat.firstOrNull().shouldBe(CoordinatesFormat.DDM)
             }
         }
 
@@ -121,14 +116,12 @@ class TestSettingsRepositoryTest : DescribeSpec({
     }
 
     describe("the location accuracy visibility flow") {
-        context("when two values are set in sequence") {
+        context("when two different values are set in sequence") {
             it("only the last set value is emitted") {
                 val subject = sut()
-                val firstVisibility = randomLocationAccuracyVisibility()
-                val secondVisibility = randomLocationAccuracyVisibility()
-                subject.setLocationAccuracyVisibility(firstVisibility)
-                subject.setLocationAccuracyVisibility(secondVisibility)
-                subject.locationAccuracyVisibility.firstOrNull().shouldBe(secondVisibility)
+                subject.setLocationAccuracyVisibility(LocationAccuracyVisibility.SHOW)
+                subject.setLocationAccuracyVisibility(LocationAccuracyVisibility.HIDE)
+                subject.locationAccuracyVisibility.firstOrNull().shouldBe(LocationAccuracyVisibility.HIDE)
             }
         }
 
@@ -158,14 +151,12 @@ class TestSettingsRepositoryTest : DescribeSpec({
     }
 
     describe("the theme flow") {
-        context("when two values are set in sequence") {
+        context("when two different values are set in sequence") {
             it("only the last set value is emitted") {
                 val subject = sut()
-                val firstTheme = randomTheme()
-                val secondTheme = randomTheme()
-                subject.setTheme(firstTheme)
-                subject.setTheme(secondTheme)
-                subject.theme.firstOrNull().shouldBe(secondTheme)
+                subject.setTheme(Theme.LIGHT)
+                subject.setTheme(Theme.DARK)
+                subject.theme.firstOrNull().shouldBe(Theme.DARK)
             }
         }
 
@@ -195,14 +186,12 @@ class TestSettingsRepositoryTest : DescribeSpec({
     }
 
     describe("the units flow") {
-        context("when two values are set in sequence") {
+        context("when two different values are set in sequence") {
             it("only the last set value is emitted") {
                 val subject = sut()
-                val firstUnits = randomUnits()
-                val secondUnits = randomUnits()
-                subject.setUnits(firstUnits)
-                subject.setUnits(secondUnits)
-                subject.units.firstOrNull().shouldBe(secondUnits)
+                subject.setUnits(Units.METRIC)
+                subject.setUnits(Units.IMPERIAL)
+                subject.units.firstOrNull().shouldBe(Units.IMPERIAL)
             }
         }
 

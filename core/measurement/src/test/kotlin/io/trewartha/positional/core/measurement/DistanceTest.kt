@@ -7,28 +7,32 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
+import io.kotest.property.Exhaustive
 import io.kotest.property.arbitrary.enum
 import io.kotest.property.arbitrary.filter
 import io.kotest.property.arbitrary.numericDouble
-import io.kotest.property.arbitrary.of
 import io.kotest.property.checkAll
+import io.kotest.property.exhaustive.enum
+import io.kotest.property.exhaustive.of
 import kotlin.math.abs
 
 class DistanceTest : DescribeSpec({
+
+    fun sut(magnitude: Double, unit: Distance.Unit) = Distance(magnitude, unit)
 
     describe("creating a Distance") {
         context("with a finite magnitude") {
             it("succeeds") {
                 checkAll(Arb.numericDouble(), Arb.enum<Distance.Unit>()) { magnitude, unit ->
-                    Distance(magnitude, unit)
+                    sut(magnitude, unit)
                 }
             }
         }
 
         context("with a NaN magnitude") {
             it("throws IllegalArgumentException") {
-                checkAll(Arb.enum<Distance.Unit>()) { unit ->
-                    shouldThrow<IllegalArgumentException> { Distance(Double.NaN, unit) }
+                checkAll(Exhaustive.enum<Distance.Unit>()) { unit ->
+                    shouldThrow<IllegalArgumentException> { sut(Double.NaN, unit) }
                 }
             }
         }
@@ -36,17 +40,17 @@ class DistanceTest : DescribeSpec({
         context("with an infinite magnitude") {
             it("throws IllegalArgumentException") {
                 checkAll(
-                    Arb.of(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY),
-                    Arb.enum<Distance.Unit>()
+                    Exhaustive.of(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY),
+                    Exhaustive.enum<Distance.Unit>()
                 ) { magnitude, unit ->
-                    shouldThrow<IllegalArgumentException> { Distance(magnitude, unit) }
+                    shouldThrow<IllegalArgumentException> { sut(magnitude, unit) }
                 }
             }
         }
     }
 
     describe("creating a distance in feet") {
-        it("creates a distance with the correct magnitude and unit") {
+        it("returns that many feet") {
             checkAll(Arb.numericDouble()) { number ->
                 number.feet.shouldBe(Distance(number, Distance.Unit.FEET))
             }
@@ -54,7 +58,7 @@ class DistanceTest : DescribeSpec({
     }
 
     describe("creating a distance in meters") {
-        it("creates a distance with the correct magnitude and unit") {
+        it("returns that many meters") {
             checkAll(Arb.numericDouble()) { number ->
                 number.meters.shouldBe(Distance(number, Distance.Unit.METERS))
             }
@@ -68,15 +72,15 @@ class DistanceTest : DescribeSpec({
                     Arb.numericDouble().filter { it < 0 },
                     Arb.enum<Distance.Unit>()
                 ) { magnitude, unit ->
-                    Distance(magnitude, unit).isNegative.shouldBeTrue()
+                    sut(magnitude, unit).isNegative.shouldBeTrue()
                 }
             }
         }
 
         context("when the magnitude is zero") {
             it("returns false") {
-                checkAll(Arb.enum<Distance.Unit>()) { unit ->
-                    Distance(0.0, unit).isNegative.shouldBeFalse()
+                checkAll(Exhaustive.enum<Distance.Unit>()) { unit ->
+                    sut(0.0, unit).isNegative.shouldBeFalse()
                 }
             }
         }
@@ -87,7 +91,7 @@ class DistanceTest : DescribeSpec({
                     Arb.numericDouble().filter { it > 0 },
                     Arb.enum<Distance.Unit>()
                 ) { magnitude, unit ->
-                    Distance(magnitude, unit).isNegative.shouldBeFalse()
+                    sut(magnitude, unit).isNegative.shouldBeFalse()
                 }
             }
         }
@@ -100,15 +104,15 @@ class DistanceTest : DescribeSpec({
                     Arb.numericDouble().filter { it < 0 },
                     Arb.enum<Distance.Unit>()
                 ) { magnitude, unit ->
-                    Distance(magnitude, unit).isPositive.shouldBeFalse()
+                    sut(magnitude, unit).isPositive.shouldBeFalse()
                 }
             }
         }
 
         context("when the magnitude is zero") {
             it("returns false") {
-                checkAll(Arb.enum<Distance.Unit>()) { unit ->
-                    Distance(0.0, unit).isPositive.shouldBeFalse()
+                checkAll(Exhaustive.enum<Distance.Unit>()) { unit ->
+                    sut(0.0, unit).isPositive.shouldBeFalse()
                 }
             }
         }
@@ -119,7 +123,7 @@ class DistanceTest : DescribeSpec({
                     Arb.numericDouble().filter { it > 0 },
                     Arb.enum<Distance.Unit>()
                 ) { magnitude, unit ->
-                    Distance(magnitude, unit).isPositive.shouldBeTrue()
+                    sut(magnitude, unit).isPositive.shouldBeTrue()
                 }
             }
         }
@@ -129,23 +133,34 @@ class DistanceTest : DescribeSpec({
         context("when the distance is already in feet") {
             it("returns the original distance") {
                 checkAll(Arb.numericDouble()) { magnitude ->
-                    magnitude.feet.inFeet().shouldBe(magnitude.feet)
+                    sut(magnitude, Distance.Unit.FEET).inFeet().shouldBe(magnitude.feet)
                 }
             }
         }
 
         context("when the distance is in meters") {
-            it("returns the correct distance in feet") {
-                1.meters.inFeet().shouldBe(Distance(3.28084, Distance.Unit.FEET))
+            context("when the magnitude is one") {
+                it("returns 3.28084 feet") {
+                    sut(1.0, Distance.Unit.METERS)
+                        .inFeet()
+                        .shouldBe(Distance(3.28084, Distance.Unit.FEET))
+                }
             }
 
-            it("is reversible for any finite magnitude") {
-                // Bounded: full-range inputs overflow to Infinity when multiplied by the
-                // conversion factor (3.28084). Tolerance floor 1e-290 prevents the relative
-                // tolerance from rounding down to 0.0 for subnormal magnitudes.
-                checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
-                    val roundTripped = magnitude.meters.inFeet().inMeters().magnitude
-                    roundTripped.shouldBe(magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290))
+            context("when the magnitude is within ±1e100") {
+                it("is reversible") {
+                    // Bounded: full-range inputs overflow to Infinity when multiplied by the
+                    // conversion factor (3.28084). Tolerance floor 1e-290 prevents the relative
+                    // tolerance from rounding down to 0.0 for subnormal magnitudes.
+                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                        val roundTripped = sut(magnitude, Distance.Unit.METERS)
+                            .inFeet()
+                            .inMeters()
+                            .magnitude
+                        roundTripped.shouldBe(
+                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                        )
+                    }
                 }
             }
         }
@@ -153,17 +168,28 @@ class DistanceTest : DescribeSpec({
 
     describe("converting to meters") {
         context("when the distance is in feet") {
-            it("returns the correct distance in meters") {
-                1.feet.inMeters().shouldBe(Distance(0.3048, Distance.Unit.METERS))
+            context("when the magnitude is one") {
+                it("returns 0.3048 meters") {
+                    sut(1.0, Distance.Unit.FEET)
+                        .inMeters()
+                        .shouldBe(Distance(0.3048, Distance.Unit.METERS))
+                }
             }
 
-            it("is reversible for any finite magnitude") {
-                // Bounded for consistency with the meters→feet round-trip test. Tolerance
-                // floor 1e-290 prevents the relative tolerance from rounding down to 0.0
-                // for subnormal magnitudes.
-                checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
-                    val roundTripped = magnitude.feet.inMeters().inFeet().magnitude
-                    roundTripped.shouldBe(magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290))
+            context("when the magnitude is within ±1e100") {
+                it("is reversible") {
+                    // Bounded for consistency with the meters→feet round-trip test. Tolerance
+                    // floor 1e-290 prevents the relative tolerance from rounding down to 0.0
+                    // for subnormal magnitudes.
+                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                        val roundTripped = sut(magnitude, Distance.Unit.FEET)
+                            .inMeters()
+                            .inFeet()
+                            .magnitude
+                        roundTripped.shouldBe(
+                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                        )
+                    }
                 }
             }
         }
@@ -171,7 +197,7 @@ class DistanceTest : DescribeSpec({
         context("when the distance is already in meters") {
             it("returns the original distance") {
                 checkAll(Arb.numericDouble()) { magnitude ->
-                    magnitude.meters.inMeters().shouldBe(magnitude.meters)
+                    sut(magnitude, Distance.Unit.METERS).inMeters().shouldBe(magnitude.meters)
                 }
             }
         }

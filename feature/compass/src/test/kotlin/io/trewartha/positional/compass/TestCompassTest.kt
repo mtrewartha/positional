@@ -10,7 +10,7 @@ class TestCompassTest : DescribeSpec({
     fun sut(): TestCompass = TestCompass()
 
     describe("the azimuth flow") {
-        context("when setAzimuth is called") {
+        context("when an azimuth is set") {
             it("emits the set azimuth") {
                 val subject = sut()
                 val azimuth = randomAzimuth()
