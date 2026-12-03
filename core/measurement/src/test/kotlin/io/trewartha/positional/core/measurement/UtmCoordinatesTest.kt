@@ -9,6 +9,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotBeEmpty
 import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
+import io.kotest.property.arbitrary.choice
 import io.kotest.property.arbitrary.enum
 import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.numericDouble
@@ -23,7 +24,7 @@ class UtmCoordinatesTest : DescribeSpec({
     describe("creating UTM coordinates") {
         context("when the zone number is less than 1") {
             it("throws an illegal argument exception") {
-                checkAll(Arb.int(max = 0)) { zone ->
+                checkAll(Arb.zonesBelowOne()) { zone ->
                     shouldThrow<IllegalArgumentException> {
                         sut(
                             zone,
@@ -50,7 +51,7 @@ class UtmCoordinatesTest : DescribeSpec({
 
         context("when the zone number is greater than 60") {
             it("throws an illegal argument exception") {
-                checkAll(Arb.int(min = 61)) { zone ->
+                checkAll(Arb.zonesAboveSixty()) { zone ->
                     shouldThrow<IllegalArgumentException> {
                         sut(
                             zone,
@@ -80,7 +81,7 @@ class UtmCoordinatesTest : DescribeSpec({
 
         context("when the easting is negative") {
             it("throws an illegal argument exception") {
-                checkAll(Arb.numericDouble(max = -Double.MIN_VALUE)) { easting ->
+                checkAll(Arb.negativeUtmMeters()) { easting ->
                     shouldThrow<IllegalArgumentException> {
                         sut(
                             Arb.int(1..60).bind(),
@@ -110,7 +111,7 @@ class UtmCoordinatesTest : DescribeSpec({
 
         context("when the northing is negative") {
             it("throws an illegal argument exception") {
-                checkAll(Arb.numericDouble(max = -Double.MIN_VALUE)) { northing ->
+                checkAll(Arb.negativeUtmMeters()) { northing ->
                     shouldThrow<IllegalArgumentException> {
                         sut(
                             Arb.int(1..60).bind(),
@@ -195,3 +196,14 @@ class UtmCoordinatesTest : DescribeSpec({
         }
     }
 })
+
+// Half of the samples fall near the valid range, where a bug is likeliest. The rest cover the whole
+// domain.
+private fun Arb.Companion.zonesBelowOne() = choice(int(-60..0), int(max = -60))
+
+private fun Arb.Companion.zonesAboveSixty() = choice(int(61..120), int(min = 120))
+
+private fun Arb.Companion.negativeUtmMeters() = choice(
+    numericDouble(-10_000_000.0, -Double.MIN_VALUE),
+    numericDouble(max = -10_000_000.0),
+)

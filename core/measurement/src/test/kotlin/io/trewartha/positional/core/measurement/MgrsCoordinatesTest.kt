@@ -11,6 +11,7 @@ import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldStartWith
 import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
+import io.kotest.property.arbitrary.choice
 import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.checkAll
@@ -49,7 +50,7 @@ class MgrsCoordinatesTest : DescribeSpec({
 
         context("with a negative easting") {
             it("throws an IllegalArgumentException") {
-                checkAll(Arb.numericDouble(max = -Double.MIN_VALUE)) { easting ->
+                checkAll(Arb.negativeGridMeters()) { easting ->
                     shouldThrow<IllegalArgumentException> {
                         sut("1C", "AA", easting.meters, Arb.int(0..99_999).bind().meters)
                     }
@@ -59,7 +60,7 @@ class MgrsCoordinatesTest : DescribeSpec({
 
         context("with an easting that exceeds the 100 km grid square") {
             it("throws an IllegalArgumentException") {
-                checkAll(Arb.numericDouble(min = 100_000.0)) { easting ->
+                checkAll(Arb.metersBeyondGridSquare()) { easting ->
                     shouldThrow<IllegalArgumentException> {
                         sut("1C", "AA", easting.meters, Arb.int(0..99_999).bind().meters)
                     }
@@ -81,7 +82,7 @@ class MgrsCoordinatesTest : DescribeSpec({
 
         context("with a negative northing") {
             it("throws an IllegalArgumentException") {
-                checkAll(Arb.numericDouble(max = -Double.MIN_VALUE)) { northing ->
+                checkAll(Arb.negativeGridMeters()) { northing ->
                     shouldThrow<IllegalArgumentException> {
                         sut("1C", "AA", Arb.int(0..99_999).bind().meters, northing.meters)
                     }
@@ -91,7 +92,7 @@ class MgrsCoordinatesTest : DescribeSpec({
 
         context("with a northing that exceeds the 100 km grid square") {
             it("throws an IllegalArgumentException") {
-                checkAll(Arb.numericDouble(min = 100_000.0)) { northing ->
+                checkAll(Arb.metersBeyondGridSquare()) { northing ->
                     shouldThrow<IllegalArgumentException> {
                         sut("1C", "AA", Arb.int(0..99_999).bind().meters, northing.meters)
                     }
@@ -112,18 +113,26 @@ class MgrsCoordinatesTest : DescribeSpec({
         }
 
         context("when the easting is less than 10,000 meters") {
-            it("zero-pads the easting to five digits") {
-                sut("31N", "AA", 100.meters, 65432.meters)
-                    .toString()
-                    .shouldStartWith("31NAA00100")
+            context("when the easting is a whole number of meters") {
+                it("zero-pads the easting to five digits") {
+                    checkAll(Arb.int(0..9_999)) { easting ->
+                        sut("31N", "AA", easting.meters, Arb.int(0..99_999).bind().meters)
+                            .toString()
+                            .shouldStartWith("31NAA" + "$easting".padStart(5, '0'))
+                    }
+                }
             }
         }
 
         context("when the northing is less than 10,000 meters") {
-            it("zero-pads the northing to five digits") {
-                sut("31N", "AA", 12345.meters, 100.meters)
-                    .toString()
-                    .shouldEndWith("00100")
+            context("when the northing is a whole number of meters") {
+                it("zero-pads the northing to five digits") {
+                    checkAll(Arb.int(0..9_999)) { northing ->
+                        sut("31N", "AA", Arb.int(0..99_999).bind().meters, northing.meters)
+                            .toString()
+                            .shouldEndWith("$northing".padStart(5, '0'))
+                    }
+                }
             }
         }
 
@@ -255,3 +264,15 @@ private fun Distance.inRoundedAndPaddedMeters(): String =
         MgrsCoordinates.EASTING_NORTHING_LENGTH,
         MgrsCoordinates.EASTING_NORTHING_PAD_CHAR
     )
+
+// Half of the samples fall within a grid square of the valid range, where a bug is likeliest. The
+// rest cover the whole domain.
+private fun Arb.Companion.negativeGridMeters() = choice(
+    numericDouble(-100_000.0, -Double.MIN_VALUE),
+    numericDouble(max = -100_000.0),
+)
+
+private fun Arb.Companion.metersBeyondGridSquare() = choice(
+    numericDouble(100_000.0, 200_000.0),
+    numericDouble(min = 200_000.0),
+)

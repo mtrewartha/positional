@@ -5,13 +5,20 @@ import earth.worldwind.geom.coords.MGRSCoord
 import earth.worldwind.geom.coords.UTMCoord
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
+import io.kotest.matchers.string.shouldMatch
 import io.kotest.matchers.string.shouldStartWith
+import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
+import io.kotest.property.arbitrary.filter
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.cartesian
 import io.kotest.property.exhaustive.ints
@@ -98,15 +105,25 @@ class GeodeticCoordinatesTest : DescribeSpec({
 
         context("when the latitude has more than five decimal places") {
             it("rounds the latitude to the nearest fifth decimal place") {
-                val result = sut(1.234567.degrees, 0.degrees).toString()
-                result.shouldStartWith("1.23457,")
+                checkAll(Arb.degreesWithSixDecimalPlaces(90)) { latitude ->
+                    val longitude = Arb.numericDouble(-180.0, 180.0).bind()
+                    sut(latitude.degrees, longitude.degrees)
+                        .toString()
+                        .substringBefore(", ")
+                        .shouldBeRoundedToFiveDecimalPlaces(latitude)
+                }
             }
         }
 
         context("when the longitude has more than five decimal places") {
             it("rounds the longitude to the nearest fifth decimal place") {
-                val result = sut(0.degrees, (-4.567894).degrees).toString()
-                result.shouldEndWith(", -4.56789")
+                checkAll(Arb.degreesWithSixDecimalPlaces(180)) { longitude ->
+                    val latitude = Arb.numericDouble(-90.0, 90.0).bind()
+                    sut(latitude.degrees, longitude.degrees)
+                        .toString()
+                        .substringAfter(", ")
+                        .shouldBeRoundedToFiveDecimalPlaces(longitude)
+                }
             }
         }
 
@@ -130,6 +147,17 @@ private fun Exhaustive.Companion.geodeticCoordinates(latitudes: IntRange = -90..
     cartesian(Exhaustive.ints(latitudes), Exhaustive.ints(-180..180)) { lat, lon ->
         GeodeticCoordinates(lat.degrees, lon.degrees)
     }
+
+private fun Arb.Companion.degreesWithSixDecimalPlaces(limit: Int): Arb<Double> =
+    int(-limit * 1_000_000..limit * 1_000_000)
+        .filter { it % 10 != 0 }
+        .map { it / 1_000_000.0 }
+
+private fun String.shouldBeRoundedToFiveDecimalPlaces(original: Double) {
+    shouldMatch("""-?\d+\.\d{5}""")
+    // Half of the fifth decimal place, plus slack for floating-point error
+    toDouble().shouldBe(original plusOrMinus 0.000005 + 1e-12)
+}
 
 private fun GeodeticCoordinates.toWorldWindUtmCoordinates() = UTMCoord.fromLatLon(
     WorldWindAngle.fromDegrees(latitude.inDegrees().magnitude),

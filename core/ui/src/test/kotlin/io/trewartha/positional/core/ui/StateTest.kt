@@ -3,6 +3,7 @@ package io.trewartha.positional.core.ui
 import app.cash.turbine.Event
 import app.cash.turbine.test
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.emptyFlow
@@ -78,7 +79,9 @@ class StateTest : DescribeSpec({
                             awaitItem().shouldBe(State.Loaded(1))
                             awaitItem().shouldBe(State.Loaded(2))
                             awaitItem().shouldBe(State.Failure(Unit))
-                            cancelAndIgnoreRemainingEvents()
+                            cancelAndConsumeRemainingEvents()
+                                .filterIsInstance<Event.Item<*>>()
+                                .shouldBeEmpty()
                         }
                     }
                 }
