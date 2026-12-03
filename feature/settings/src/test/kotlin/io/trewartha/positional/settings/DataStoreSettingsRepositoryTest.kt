@@ -1,149 +1,131 @@
 package io.trewartha.positional.settings
 
-import app.cash.turbine.test
-import io.kotest.assertions.withClue
+import androidx.datastore.core.DataStoreFactory
+import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.core.test.TestScope
+import io.kotest.engine.coroutines.backgroundScope
+import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
+import io.kotest.property.Exhaustive
+import io.kotest.property.checkAll
+import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Units
-import kotlinx.coroutines.test.runTest
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
+import kotlinx.coroutines.flow.first
 
-@RunWith(RobolectricTestRunner::class)
-class DataStoreSettingsRepositoryTest {
+class DataStoreSettingsRepositoryTest : DescribeSpec({
 
-    private lateinit var subject: SettingsRepository
-
-    @Before
-    fun setUp() {
-        subject = DataStoreSettingsRepository(RuntimeEnvironment.getApplication())
-    }
-
-    @Test
-    fun `Compass mode reflects default then latest set value`() = runTest {
-        subject.compassMode.test {
-            withClue("Default compass mode should be true north") {
-                awaitItem().shouldBe(CompassMode.TRUE_NORTH)
+    fun TestScope.sut(): SettingsRepository =
+        DataStoreSettingsRepository(
+            DataStoreFactory.create(serializer = SettingsSerializer, scope = backgroundScope) {
+                tempdir().resolve("settings.proto")
             }
+        )
 
-            subject.setCompassMode(CompassMode.MAGNETIC_NORTH)
+    describe("the compass mode flow") {
+        context("when no value has been set") {
+            it("emits true north") {
+                sut().compassMode.first().shouldBe(CompassMode.TRUE_NORTH)
+            }
+        }
 
-            awaitItem().shouldBe(CompassMode.MAGNETIC_NORTH)
-
-            subject.setCompassMode(CompassMode.TRUE_NORTH)
-
-            awaitItem().shouldBe(CompassMode.TRUE_NORTH)
+        context("when a value is set") {
+            it("emits the set value") {
+                checkAll(Exhaustive.enum<CompassMode>()) { compassMode ->
+                    val subject = sut()
+                    subject.setCompassMode(compassMode)
+                    subject.compassMode.first().shouldBe(compassMode)
+                }
+            }
         }
     }
 
-    @Test
-    fun `Coordinates format reflects default then latest set value`() = runTest {
-        subject.coordinatesFormat.test {
-            withClue("Default coordinates format should be decimal degrees") {
-                awaitItem().shouldBe(CoordinatesFormat.DD)
+    describe("the compass north vibration flow") {
+        context("when no value has been set") {
+            it("emits medium") {
+                sut().compassNorthVibration.first().shouldBe(CompassNorthVibration.MEDIUM)
             }
+        }
 
-            subject.setCoordinatesFormat(CoordinatesFormat.DDM)
-
-            awaitItem().shouldBe(CoordinatesFormat.DDM)
-
-            subject.setCoordinatesFormat(CoordinatesFormat.DMS)
-
-            awaitItem().shouldBe(CoordinatesFormat.DMS)
-
-            subject.setCoordinatesFormat(CoordinatesFormat.MGRS)
-
-            awaitItem().shouldBe(CoordinatesFormat.MGRS)
-
-            subject.setCoordinatesFormat(CoordinatesFormat.UTM)
-
-            awaitItem().shouldBe(CoordinatesFormat.UTM)
-
-            subject.setCoordinatesFormat(CoordinatesFormat.DD)
-
-            awaitItem().shouldBe(CoordinatesFormat.DD)
+        context("when a value is set") {
+            it("emits the set value") {
+                checkAll(Exhaustive.enum<CompassNorthVibration>()) { compassNorthVibration ->
+                    val subject = sut()
+                    subject.setCompassNorthVibration(compassNorthVibration)
+                    subject.compassNorthVibration.first().shouldBe(compassNorthVibration)
+                }
+            }
         }
     }
 
-    @Test
-    fun `Location accuracy visibility reflects default then latest set value`() = runTest {
-        subject.locationAccuracyVisibility.test {
-            withClue("Default location accuracy visibility value should be 'show'") {
-                awaitItem().shouldBe(LocationAccuracyVisibility.SHOW)
+    describe("the coordinates format flow") {
+        context("when no value has been set") {
+            it("emits decimal degrees") {
+                sut().coordinatesFormat.first().shouldBe(CoordinatesFormat.DD)
             }
+        }
 
-            subject.setLocationAccuracyVisibility(LocationAccuracyVisibility.HIDE)
-
-            awaitItem().shouldBe(LocationAccuracyVisibility.HIDE)
-
-            subject.setLocationAccuracyVisibility(LocationAccuracyVisibility.SHOW)
-
-            awaitItem().shouldBe(LocationAccuracyVisibility.SHOW)
+        context("when a value is set") {
+            it("emits the set value") {
+                checkAll(Exhaustive.enum<CoordinatesFormat>()) { coordinatesFormat ->
+                    val subject = sut()
+                    subject.setCoordinatesFormat(coordinatesFormat)
+                    subject.coordinatesFormat.first().shouldBe(coordinatesFormat)
+                }
+            }
         }
     }
 
-    @Test
-    fun `Theme reflects default then latest set value`() = runTest {
-        subject.theme.test {
-            withClue("Default theme should be 'device'") {
-                awaitItem().shouldBe(Theme.DEVICE)
+    describe("the location accuracy visibility flow") {
+        context("when no value has been set") {
+            it("emits show") {
+                sut().locationAccuracyVisibility.first().shouldBe(LocationAccuracyVisibility.SHOW)
             }
+        }
 
-            subject.setTheme(Theme.LIGHT)
-
-            awaitItem().shouldBe(Theme.LIGHT)
-
-            subject.setTheme(Theme.DARK)
-
-            awaitItem().shouldBe(Theme.DARK)
-
-            subject.setTheme(Theme.DEVICE)
-
-            awaitItem().shouldBe(Theme.DEVICE)
+        context("when a value is set") {
+            it("emits the set value") {
+                checkAll(Exhaustive.enum<LocationAccuracyVisibility>()) { visibility ->
+                    val subject = sut()
+                    subject.setLocationAccuracyVisibility(visibility)
+                    subject.locationAccuracyVisibility.first().shouldBe(visibility)
+                }
+            }
         }
     }
 
-    @Test
-    fun `Units reflect default then latest set value`() = runTest {
-        subject.units.test {
-            withClue("Default units should be metric") {
-                awaitItem().shouldBe(Units.IMPERIAL)
+    describe("the theme flow") {
+        context("when no value has been set") {
+            it("emits device") {
+                sut().theme.first().shouldBe(Theme.DEVICE)
             }
+        }
 
-            subject.setUnits(Units.METRIC)
-
-            awaitItem().shouldBe(Units.METRIC)
-
-            subject.setUnits(Units.IMPERIAL)
-
-            awaitItem().shouldBe(Units.IMPERIAL)
+        context("when a value is set") {
+            it("emits the set value") {
+                checkAll(Exhaustive.enum<Theme>()) { theme ->
+                    val subject = sut()
+                    subject.setTheme(theme)
+                    subject.theme.first().shouldBe(theme)
+                }
+            }
         }
     }
 
-    @Test
-    fun `Compass north vibration reflects default then latest set value`() = runTest {
-        subject.compassNorthVibration.test {
-            withClue("Default compass north vibration should be medium") {
-                awaitItem().shouldBe(CompassNorthVibration.MEDIUM)
+    describe("the units flow") {
+        context("when no value has been set") {
+            it("emits imperial") {
+                sut().units.first().shouldBe(Units.IMPERIAL)
             }
+        }
 
-            subject.setCompassNorthVibration(CompassNorthVibration.NONE)
-
-            awaitItem().shouldBe(CompassNorthVibration.NONE)
-
-            subject.setCompassNorthVibration(CompassNorthVibration.SHORT)
-
-            awaitItem().shouldBe(CompassNorthVibration.SHORT)
-
-            subject.setCompassNorthVibration(CompassNorthVibration.MEDIUM)
-
-            awaitItem().shouldBe(CompassNorthVibration.MEDIUM)
-
-            subject.setCompassNorthVibration(CompassNorthVibration.LONG)
-
-            awaitItem().shouldBe(CompassNorthVibration.LONG)
+        context("when a value is set") {
+            it("emits the set value") {
+                checkAll(Exhaustive.enum<Units>()) { units ->
+                    val subject = sut()
+                    subject.setUnits(units)
+                    subject.units.first().shouldBe(units)
+                }
+            }
         }
     }
-}
+})

@@ -1,6 +1,5 @@
 package io.trewartha.positional.settings
 
-import android.app.Application
 import android.content.Context
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
@@ -24,77 +23,86 @@ import java.io.OutputStream
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+private val Context.settingsDataStore: DataStore<WireSettings> by dataStore(
+    fileName = "settings.proto",
+    serializer = SettingsSerializer
+)
+
 /**
- * [SettingsRepository] that persists settings on the device.
+ * [SettingsRepository] that persists settings in [dataStore].
  */
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)
-@Inject
 internal class DataStoreSettingsRepository(
-    private val application: Application
+    private val dataStore: DataStore<WireSettings>
 ) : SettingsRepository {
 
-    private val Context.settingsDataStore: DataStore<WireSettings> by dataStore(
-        fileName = "settings.proto",
-        serializer = SettingsSerializer
-    )
+    /**
+     * Creates a repository that persists settings on the device, using the application context of
+     * [context]. All repositories created this way share the same settings.
+     */
+    @Inject
+    constructor(context: Context) : this(context.applicationContext.settingsDataStore)
 
     override val compassMode: Flow<CompassMode> =
-        application.settingsDataStore.data.map { it.compass_mode.toData() }
+        dataStore.data.map { it.compass_mode.toData() }
 
     override val compassNorthVibration: Flow<CompassNorthVibration> =
-        application.settingsDataStore.data.map { it.compass_north_vibration.toData() }
+        dataStore.data.map { it.compass_north_vibration.toData() }
 
     override val coordinatesFormat: Flow<CoordinatesFormat> =
-        application.settingsDataStore.data.map { it.coordinates_format.toData() }
+        dataStore.data.map { it.coordinates_format.toData() }
 
     override val locationAccuracyVisibility: Flow<LocationAccuracyVisibility> =
-        application.settingsDataStore.data.map { it.location_accuracy_visibility.toData() }
+        dataStore.data.map { it.location_accuracy_visibility.toData() }
 
     override val theme: Flow<Theme> =
-        application.settingsDataStore.data.map { it.theme.toData() }
+        dataStore.data.map { it.theme.toData() }
 
     override val units: Flow<Units> =
-        application.settingsDataStore.data.map { it.units.toData() }
+        dataStore.data.map { it.units.toData() }
 
     override suspend fun setCompassMode(compassMode: CompassMode) {
-        application.settingsDataStore.updateData {
+        dataStore.updateData {
             it.copy(compass_mode = compassMode.toWire())
         }
     }
 
     override suspend fun setCompassNorthVibration(compassNorthVibration: CompassNorthVibration) {
-        application.settingsDataStore.updateData {
+        dataStore.updateData {
             it.copy(compass_north_vibration = compassNorthVibration.toWire())
         }
     }
 
     override suspend fun setCoordinatesFormat(coordinatesFormat: CoordinatesFormat) {
-        application.settingsDataStore.updateData {
+        dataStore.updateData {
             it.copy(coordinates_format = coordinatesFormat.toWire())
         }
     }
 
     override suspend fun setLocationAccuracyVisibility(visibility: LocationAccuracyVisibility) {
-        application.settingsDataStore.updateData {
+        dataStore.updateData {
             it.copy(location_accuracy_visibility = visibility.toWire())
         }
     }
 
     override suspend fun setTheme(theme: Theme) {
-        application.settingsDataStore.updateData {
+        dataStore.updateData {
             it.copy(theme = theme.toWire())
         }
     }
 
     override suspend fun setUnits(units: Units) {
-        application.settingsDataStore.updateData {
+        dataStore.updateData {
             it.copy(units = units.toWire())
         }
     }
 }
 
-private object SettingsSerializer : Serializer<WireSettings> {
+/**
+ * Serializes settings as protobuf.
+ */
+internal object SettingsSerializer : Serializer<WireSettings> {
 
     override val defaultValue: WireSettings = WireSettings()
 

@@ -23,13 +23,10 @@ dependencies {
 
     testFixturesImplementation(projects.core.test)
     testFixturesImplementation(libs.kotest.property)
-    testImplementation(libs.junit4)
     testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.kotest.property)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.robolectric.core)
-    testImplementation(libs.robolectric.shadows.framework)
     testImplementation(libs.turbine)
-    testRuntimeOnly(libs.junit.vintage.engine)
 }
 
 wire {
