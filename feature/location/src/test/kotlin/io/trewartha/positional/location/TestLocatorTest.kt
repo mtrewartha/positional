@@ -49,15 +49,21 @@ class TestLocatorTest : DescribeSpec({
         }
 
         context("when no specific location is provided") {
-            it("emits a location at the origin with zero altitude") {
+            it("emits a location at the origin") {
                 val subject = sut()
                 subject.location.test {
                     subject.setLocation()
-                    val emitted = awaitItem()
-                    emitted.coordinates.shouldBe(
+                    awaitItem().coordinates.shouldBe(
                         GeodeticCoordinates(latitude = 0.degrees, longitude = 0.degrees)
                     )
-                    emitted.altitude.shouldBe(0.meters)
+                }
+            }
+
+            it("emits a location with zero altitude") {
+                val subject = sut()
+                subject.location.test {
+                    subject.setLocation()
+                    awaitItem().altitude.shouldBe(0.meters)
                 }
             }
         }

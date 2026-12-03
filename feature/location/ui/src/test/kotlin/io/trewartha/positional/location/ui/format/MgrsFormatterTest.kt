@@ -32,6 +32,15 @@ class MgrsFormatterTest : DescribeSpec({
                 sut().formatForDisplay(coordinates)[2]
                     .shouldBe(coordinates.northing.inRoundedAndPaddedMeters())
             }
+
+            context("with an easting at a rounding boundary") {
+                it("the second line contains the easting rounded to the nearest integer") {
+                    val coordinates =
+                        MgrsCoordinates("31N", "AA", 12345.5.meters, 65432.0.meters)
+                    sut().formatForDisplay(coordinates)[1]
+                        .shouldBe(coordinates.easting.inRoundedAndPaddedMeters())
+                }
+            }
         }
 
         context("with null coordinates") {
@@ -58,14 +67,6 @@ class MgrsFormatterTest : DescribeSpec({
                 val geodetic = randomGeodeticCoordinates()
                 sut().formatForDisplay(geodetic)[2]
                     .shouldBe(geodetic.asMgrsCoordinates().northing.inRoundedAndPaddedMeters())
-            }
-        }
-
-        context("with MGRS coordinates with easting at a rounding boundary") {
-            it("the easting is rounded to the nearest integer") {
-                val coordinates = MgrsCoordinates("31N", "AA", 12345.5.meters, 65432.0.meters)
-                sut().formatForDisplay(coordinates)[1]
-                    .shouldBe(coordinates.easting.inRoundedAndPaddedMeters())
             }
         }
     }

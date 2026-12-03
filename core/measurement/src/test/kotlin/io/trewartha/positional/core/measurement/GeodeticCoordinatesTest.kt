@@ -1,16 +1,24 @@
 package io.trewartha.positional.core.measurement
 
-import earth.worldwind.geom.Angle
+import earth.worldwind.geom.Angle as WorldWindAngle
 import earth.worldwind.geom.coords.MGRSCoord
 import earth.worldwind.geom.coords.UTMCoord
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.doubles.plusOrMinus
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
+import io.kotest.matchers.string.shouldMatch
 import io.kotest.matchers.string.shouldStartWith
+import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
+import io.kotest.property.arbitrary.filter
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.cartesian
 import io.kotest.property.exhaustive.ints
@@ -21,6 +29,8 @@ class GeodeticCoordinatesTest : DescribeSpec({
     // formats. These tests would be difficult to make comprehensive for every location on Earth
     // since there are so many nuances in the various formats. They would also be very error prone.
     // WorldWind's coordinates conversions are highly trusted, so we verify against them instead.
+
+    fun sut(latitude: Angle, longitude: Angle) = GeodeticCoordinates(latitude, longitude)
 
     describe("converting to geodetic coordinates") {
         it("returns the original coordinates") {
@@ -44,25 +54,13 @@ class GeodeticCoordinatesTest : DescribeSpec({
     }
 
     describe("converting to UTM") {
-        it("matches the WorldWind conversion") {
-            checkAll(Exhaustive.geodeticCoordinates()) { coordinates ->
-                val result = coordinates.asUtmCoordinates()
-                val latitudeDegrees = coordinates.latitude.inDegrees().magnitude
-                val longitudeDegrees = coordinates.longitude.inDegrees().magnitude
-                val worldWindUtmResult = try {
-                    UTMCoord.fromLatLon(
-                        Angle.fromDegrees(latitudeDegrees),
-                        Angle.fromDegrees(longitudeDegrees)
-                    )
-                } catch (_: IllegalArgumentException) {
-                    null
-                }
-                withClue("Unexpected result for $coordinates") {
-                    if (latitudeDegrees > 84.0 || latitudeDegrees < -80) {
-                        result.shouldBe(null)
-                    } else {
+        context("when the latitude is from -80° to 84°") {
+            it("matches the WorldWind conversion") {
+                checkAll(Exhaustive.geodeticCoordinates(latitudes = -80..84)) { coordinates ->
+                    val result = coordinates.asUtmCoordinates()
+                    val worldWindUtmResult = coordinates.toWorldWindUtmCoordinates()
+                    withClue("Unexpected result for $coordinates") {
                         result.shouldNotBeNull()
-                        worldWindUtmResult.shouldNotBeNull()
                         result.zone.shouldBe(worldWindUtmResult.zone)
                         result.hemisphere.shouldBe(
                             when (worldWindUtmResult.hemisphere) {
@@ -76,47 +74,99 @@ class GeodeticCoordinatesTest : DescribeSpec({
                 }
             }
         }
+
+        context("when the latitude is north of 84°") {
+            it("returns null") {
+                checkAll(Exhaustive.geodeticCoordinates(latitudes = 85..90)) { coordinates ->
+                    withClue("Unexpected result for $coordinates") {
+                        coordinates.asUtmCoordinates().shouldBeNull()
+                    }
+                }
+            }
+        }
+
+        context("when the latitude is south of -80°") {
+            it("returns null") {
+                checkAll(Exhaustive.geodeticCoordinates(latitudes = -90..-81)) { coordinates ->
+                    withClue("Unexpected result for $coordinates") {
+                        coordinates.asUtmCoordinates().shouldBeNull()
+                    }
+                }
+            }
+        }
     }
 
     describe("converting to a string") {
-        context("with integer latitude and longitude") {
-            it("contains a comma separator") {
-                GeodeticCoordinates(1.degrees, 2.degrees).toString().shouldContain(", ")
+        it("separates the values with a comma") {
+            checkAll(Exhaustive.geodeticCoordinates()) { coordinates ->
+                coordinates.toString().shouldContain(", ")
             }
         }
 
-        context("with decimal latitude and longitude") {
-            it("rounds values to the nearest fifth decimal place") {
-                val result = GeodeticCoordinates(1.234567.degrees, (-4.567894).degrees).toString()
-                result.shouldContain("1.23457")
-                result.shouldContain("-4.56789")
+        context("when the latitude has more than five decimal places") {
+            it("rounds the latitude to the nearest fifth decimal place") {
+                checkAll(Arb.degreesWithSixDecimalPlaces(90)) { latitude ->
+                    val longitude = Arb.numericDouble(-180.0, 180.0).bind()
+                    sut(latitude.degrees, longitude.degrees)
+                        .toString()
+                        .substringBefore(", ")
+                        .shouldBeRoundedToFiveDecimalPlaces(latitude)
+                }
             }
         }
 
-        context("with positive latitude and negative longitude") {
-            it("puts latitude first and longitude last") {
-                val result = GeodeticCoordinates(1.degrees, (-2).degrees).toString()
+        context("when the longitude has more than five decimal places") {
+            it("rounds the longitude to the nearest fifth decimal place") {
+                checkAll(Arb.degreesWithSixDecimalPlaces(180)) { longitude ->
+                    val latitude = Arb.numericDouble(-90.0, 90.0).bind()
+                    sut(latitude.degrees, longitude.degrees)
+                        .toString()
+                        .substringAfter(", ")
+                        .shouldBeRoundedToFiveDecimalPlaces(longitude)
+                }
+            }
+        }
+
+        context("when the latitude differs from the longitude") {
+            it("puts the latitude before the longitude") {
+                val result = sut(1.degrees, (-2).degrees).toString()
                 result.shouldStartWith("1.00000")
                 result.shouldEndWith("-2.00000")
             }
         }
 
-        context("with zero latitude and zero longitude") {
-            it("formats both values with exactly five decimal places") {
-                GeodeticCoordinates(0.degrees, 0.degrees).toString().shouldBe("0.00000, 0.00000")
+        context("when the coordinates are at the origin") {
+            it("formats each value with exactly five decimal places") {
+                sut(0.degrees, 0.degrees).toString().shouldBe("0.00000, 0.00000")
             }
         }
     }
 })
 
-private fun Exhaustive.Companion.geodeticCoordinates() =
-    cartesian(Exhaustive.ints(-90..90), Exhaustive.ints(-180..180)) { lat, lon ->
+private fun Exhaustive.Companion.geodeticCoordinates(latitudes: IntRange = -90..90) =
+    cartesian(Exhaustive.ints(latitudes), Exhaustive.ints(-180..180)) { lat, lon ->
         GeodeticCoordinates(lat.degrees, lon.degrees)
     }
 
+private fun Arb.Companion.degreesWithSixDecimalPlaces(limit: Int): Arb<Double> =
+    int(-limit * 1_000_000..limit * 1_000_000)
+        .filter { it % 10 != 0 }
+        .map { it / 1_000_000.0 }
+
+private fun String.shouldBeRoundedToFiveDecimalPlaces(original: Double) {
+    shouldMatch("""-?\d+\.\d{5}""")
+    // Half of the fifth decimal place, plus slack for floating-point error
+    toDouble().shouldBe(original plusOrMinus 0.000005 + 1e-12)
+}
+
+private fun GeodeticCoordinates.toWorldWindUtmCoordinates() = UTMCoord.fromLatLon(
+    WorldWindAngle.fromDegrees(latitude.inDegrees().magnitude),
+    WorldWindAngle.fromDegrees(longitude.inDegrees().magnitude)
+)
+
 private fun GeodeticCoordinates.toWorldWindMgrsString() = MGRSCoord.fromLatLon(
-    Angle.fromDegrees(latitude.inDegrees().magnitude),
-    Angle.fromDegrees(longitude.inDegrees().magnitude)
+    WorldWindAngle.fromDegrees(latitude.inDegrees().magnitude),
+    WorldWindAngle.fromDegrees(longitude.inDegrees().magnitude)
 ).toString()
 
 private fun String.filterWordCharacters() = replace(Regex("\\W"), "")

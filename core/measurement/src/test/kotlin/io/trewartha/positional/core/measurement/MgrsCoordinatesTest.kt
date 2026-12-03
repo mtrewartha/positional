@@ -4,39 +4,45 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.doubles.shouldBeGreaterThan
 import io.kotest.matchers.doubles.shouldBeLessThan
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldEndWith
+import io.kotest.matchers.string.shouldStartWith
 import io.kotest.property.Arb
-import io.kotest.property.arbitrary.of
+import io.kotest.property.Exhaustive
+import io.kotest.property.arbitrary.choice
+import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.checkAll
+import io.kotest.property.exhaustive.of
 import kotlin.math.roundToInt
 
 class MgrsCoordinatesTest : DescribeSpec({
 
+    fun sut(gridZoneDesignator: String, gridSquareID: String, easting: Distance, northing: Distance) =
+        MgrsCoordinates(gridZoneDesignator, gridSquareID, easting, northing)
+
     describe("construction") {
-        context("with an invalid grid zone designator") {
+        context("with an empty grid zone designator") {
             it("throws an IllegalArgumentException") {
-                shouldThrow<IllegalArgumentException> {
-                    MgrsCoordinates("", "AA", 0.meters, 0.meters)
-                }
+                shouldThrow<IllegalArgumentException> { sut("", "AA", 0.meters, 0.meters) }
             }
         }
 
-        context("with an invalid grid square ID") {
+        context("with a one-letter grid square ID") {
             it("throws an IllegalArgumentException") {
-                shouldThrow<IllegalArgumentException> {
-                    MgrsCoordinates("1C", "A", 0.meters, 0.meters)
-                }
+                shouldThrow<IllegalArgumentException> { sut("1C", "A", 0.meters, 0.meters) }
             }
         }
 
         context("with a non-finite easting") {
             it("throws an IllegalArgumentException") {
                 checkAll(
-                    Arb.of(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.NaN)
+                    Exhaustive.of(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.NaN)
                 ) { easting ->
                     shouldThrow<IllegalArgumentException> {
-                        MgrsCoordinates("1C", "AA", easting.meters, 0.meters)
+                        sut("1C", "AA", easting.meters, Arb.int(0..99_999).bind().meters)
                     }
                 }
             }
@@ -44,16 +50,20 @@ class MgrsCoordinatesTest : DescribeSpec({
 
         context("with a negative easting") {
             it("throws an IllegalArgumentException") {
-                shouldThrow<IllegalArgumentException> {
-                    MgrsCoordinates("1C", "AA", (-1).meters, 0.meters)
+                checkAll(Arb.negativeGridMeters()) { easting ->
+                    shouldThrow<IllegalArgumentException> {
+                        sut("1C", "AA", easting.meters, Arb.int(0..99_999).bind().meters)
+                    }
                 }
             }
         }
 
         context("with an easting that exceeds the 100 km grid square") {
             it("throws an IllegalArgumentException") {
-                shouldThrow<IllegalArgumentException> {
-                    MgrsCoordinates("1C", "AA", 100000.meters, 0.meters)
+                checkAll(Arb.metersBeyondGridSquare()) { easting ->
+                    shouldThrow<IllegalArgumentException> {
+                        sut("1C", "AA", easting.meters, Arb.int(0..99_999).bind().meters)
+                    }
                 }
             }
         }
@@ -61,10 +71,10 @@ class MgrsCoordinatesTest : DescribeSpec({
         context("with a non-finite northing") {
             it("throws an IllegalArgumentException") {
                 checkAll(
-                    Arb.of(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.NaN)
+                    Exhaustive.of(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.NaN)
                 ) { northing ->
                     shouldThrow<IllegalArgumentException> {
-                        MgrsCoordinates("1C", "AA", 0.meters, northing.meters)
+                        sut("1C", "AA", Arb.int(0..99_999).bind().meters, northing.meters)
                     }
                 }
             }
@@ -72,35 +82,57 @@ class MgrsCoordinatesTest : DescribeSpec({
 
         context("with a negative northing") {
             it("throws an IllegalArgumentException") {
-                shouldThrow<IllegalArgumentException> {
-                    MgrsCoordinates("1C", "AA", 0.meters, (-1).meters)
+                checkAll(Arb.negativeGridMeters()) { northing ->
+                    shouldThrow<IllegalArgumentException> {
+                        sut("1C", "AA", Arb.int(0..99_999).bind().meters, northing.meters)
+                    }
                 }
             }
         }
 
         context("with a northing that exceeds the 100 km grid square") {
             it("throws an IllegalArgumentException") {
-                shouldThrow<IllegalArgumentException> {
-                    MgrsCoordinates("1C", "AA", 0.meters, 100000.meters)
+                checkAll(Arb.metersBeyondGridSquare()) { northing ->
+                    shouldThrow<IllegalArgumentException> {
+                        sut("1C", "AA", Arb.int(0..99_999).bind().meters, northing.meters)
+                    }
                 }
             }
         }
     }
 
     describe("converting to a string") {
-        context("when easting and northing don't need padding") {
-            it("concatenates the GZD, grid square ID, rounded easting, and rounded northing") {
-                MgrsCoordinates("31N", "AA", 12345.6.meters, 65432.1.meters)
-                    .toString()
-                    .shouldBe("31NAA1234665432")
+        context("when the easting is at least 10,000 meters") {
+            context("when the northing is at least 10,000 meters") {
+                it("concatenates the GZD, grid square ID, rounded easting, and rounded northing") {
+                    sut("31N", "AA", 12345.6.meters, 65432.1.meters)
+                        .toString()
+                        .shouldBe("31NAA1234665432")
+                }
             }
         }
 
-        context("when easting and northing are less than 10,000 meters") {
-            it("zero-pads easting and northing to five digits") {
-                MgrsCoordinates("31N", "AA", 100.meters, 100.meters)
-                    .toString()
-                    .shouldBe("31NAA0010000100")
+        context("when the easting is less than 10,000 meters") {
+            context("when the easting is a whole number of meters") {
+                it("zero-pads the easting to five digits") {
+                    checkAll(Arb.int(0..9_999)) { easting ->
+                        sut("31N", "AA", easting.meters, Arb.int(0..99_999).bind().meters)
+                            .toString()
+                            .shouldStartWith("31NAA" + "$easting".padStart(5, '0'))
+                    }
+                }
+            }
+        }
+
+        context("when the northing is less than 10,000 meters") {
+            context("when the northing is a whole number of meters") {
+                it("zero-pads the northing to five digits") {
+                    checkAll(Arb.int(0..9_999)) { northing ->
+                        sut("31N", "AA", Arb.int(0..99_999).bind().meters, northing.meters)
+                            .toString()
+                            .shouldEndWith("$northing".padStart(5, '0'))
+                    }
+                }
             }
         }
 
@@ -117,7 +149,7 @@ class MgrsCoordinatesTest : DescribeSpec({
 
     describe("converting to MGRS coordinates") {
         it("returns the same coordinates") {
-            val coordinates = MgrsCoordinates("31N", "AA", 12345.6.meters, 65432.1.meters)
+            val coordinates = sut("31N", "AA", 12345.6.meters, 65432.1.meters)
             coordinates.asMgrsCoordinates().shouldBe(coordinates)
         }
     }
@@ -125,7 +157,7 @@ class MgrsCoordinatesTest : DescribeSpec({
     describe("converting to geodetic coordinates") {
         context("in a northern hemisphere zone") {
             it("returns geodetic coordinates with a positive latitude") {
-                MgrsCoordinates("31N", "AA", 50000.0.meters, 50000.0.meters)
+                sut("31N", "AA", 50000.0.meters, 50000.0.meters)
                     .asGeodeticCoordinates()
                     .latitude
                     .inDegrees()
@@ -171,51 +203,57 @@ class MgrsCoordinatesTest : DescribeSpec({
         }
 
         context("in a polar zone") {
-            it("returns geodetic coordinates with a latitude above 84 degrees") {
-                GeodeticCoordinates(85.0.degrees, 0.0.degrees)
-                    .asMgrsCoordinates()
-                    .asGeodeticCoordinates()
-                    .latitude
-                    .inDegrees()
-                    .magnitude
-                    .shouldBeGreaterThan(84.0)
+            context("in the northern hemisphere") {
+                it("returns geodetic coordinates with a latitude above 84 degrees") {
+                    GeodeticCoordinates(85.0.degrees, 0.0.degrees)
+                        .asMgrsCoordinates()
+                        .asGeodeticCoordinates()
+                        .latitude
+                        .inDegrees()
+                        .magnitude
+                        .shouldBeGreaterThan(84.0)
+                }
             }
         }
     }
 
     describe("converting to UTM coordinates") {
-        context("in a non-polar northern hemisphere zone") {
-            it("returns non-null UTM coordinates") {
-                MgrsCoordinates("31N", "AA", 50000.0.meters, 50000.0.meters)
-                    .asUtmCoordinates()
-                    .shouldNotBeNull()
+        context("in a non-polar zone") {
+            context("in the northern hemisphere") {
+                it("returns non-null UTM coordinates") {
+                    sut("31N", "AA", 50000.0.meters, 50000.0.meters)
+                        .asUtmCoordinates()
+                        .shouldNotBeNull()
+                }
+            }
+
+            context("in the southern hemisphere") {
+                it("returns non-null UTM coordinates") {
+                    GeodeticCoordinates((-35.0).degrees, 3.0.degrees)
+                        .asMgrsCoordinates()
+                        .asUtmCoordinates()
+                        .shouldNotBeNull()
+                }
             }
         }
 
-        context("in a non-polar southern hemisphere zone") {
-            it("returns non-null UTM coordinates") {
-                GeodeticCoordinates((-35.0).degrees, 3.0.degrees)
-                    .asMgrsCoordinates()
-                    .asUtmCoordinates()
-                    .shouldNotBeNull()
+        context("in a polar zone") {
+            context("in the northern hemisphere") {
+                it("returns null") {
+                    GeodeticCoordinates(85.0.degrees, 0.0.degrees)
+                        .asMgrsCoordinates()
+                        .asUtmCoordinates()
+                        .shouldBeNull()
+                }
             }
-        }
 
-        context("in a north polar zone") {
-            it("returns null") {
-                GeodeticCoordinates(85.0.degrees, 0.0.degrees)
-                    .asMgrsCoordinates()
-                    .asUtmCoordinates()
-                    .shouldBe(null)
-            }
-        }
-
-        context("in a south polar zone") {
-            it("returns null") {
-                GeodeticCoordinates((-85.0).degrees, 0.0.degrees)
-                    .asMgrsCoordinates()
-                    .asUtmCoordinates()
-                    .shouldBe(null)
+            context("in the southern hemisphere") {
+                it("returns null") {
+                    GeodeticCoordinates((-85.0).degrees, 0.0.degrees)
+                        .asMgrsCoordinates()
+                        .asUtmCoordinates()
+                        .shouldBeNull()
+                }
             }
         }
     }
@@ -226,3 +264,15 @@ private fun Distance.inRoundedAndPaddedMeters(): String =
         MgrsCoordinates.EASTING_NORTHING_LENGTH,
         MgrsCoordinates.EASTING_NORTHING_PAD_CHAR
     )
+
+// Half of the samples fall within a grid square of the valid range, where a bug is likeliest. The
+// rest cover the whole domain.
+private fun Arb.Companion.negativeGridMeters() = choice(
+    numericDouble(-100_000.0, -Double.MIN_VALUE),
+    numericDouble(max = -100_000.0),
+)
+
+private fun Arb.Companion.metersBeyondGridSquare() = choice(
+    numericDouble(100_000.0, 200_000.0),
+    numericDouble(min = 200_000.0),
+)
