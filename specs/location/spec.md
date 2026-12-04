@@ -69,13 +69,13 @@ Behavior marked _(pending POS-n)_ is intended but not yet implemented; the marke
 - [ ] Both builds report a failure to the observer when location is observed with only approximate location permission. _(pending [POS-85](https://linear.app/trewartha/issue/POS-85))_
 - [ ] The Play Services build delivers locations from Android's built-in location service after Play Services rejects the location request.
 - [ ] The Play Services build delivers locations from Android's built-in location service after Play Services location fails for any other reason. _(pending [POS-67](https://linear.app/trewartha/issue/POS-67))_
-- [ ] Speed, bearing, and bearing accuracy are absent from locations below 0.3 m/s.
-- [ ] Bearing and bearing accuracy are absent when the platform doesn't report speed.
+- [x] Speed, bearing, and bearing accuracy are absent from locations below 0.3 m/s.
+- [x] Bearing and bearing accuracy are absent when the platform doesn't report speed.
 - [ ] Speed accuracy is absent whenever speed is absent. _(pending [POS-71](https://linear.app/trewartha/issue/POS-71))_
-- [ ] A location whose platform timestamp isn't positive is stamped with the current time.
-- [ ] Attributes the platform doesn't report are absent.
-- [ ] Every location with finite coordinates carries a magnetic declination.
-- [ ] Magnetic declination is computed with an altitude of 0 when altitude is unknown.
+- [x] A location whose platform timestamp isn't positive is stamped with the current time.
+- [x] Attributes the platform doesn't report are absent.
+- [x] Every location with finite coordinates carries a magnetic declination.
+- [x] Magnetic declination is computed with an altitude of 0 when altitude is unknown.
 - [ ] A location whose coordinates aren't finite numbers is dropped without stopping later locations.
 - [ ] No attribute value that isn't a finite number reaches observers. _(pending [POS-84](https://linear.app/trewartha/issue/POS-84))_
 - [ ] The app declares both precise and approximate location permissions.
