@@ -206,7 +206,9 @@ class UtmCoordinatesTest : DescribeSpec({
                         .asGeodeticCoordinates().longitude.inDegrees().magnitude
 
                     // Zone 60 reaches past 180 degrees, so the difference has to wrap.
-                    (longitude - centralMeridianDegrees(zone)).mod(360.0).shouldBeLessThan(180.0)
+                    (longitude - centralMeridianDegrees(zone)).mod(360.0)
+                        .shouldBeGreaterThan(TOLERANCE_DEGREES)
+                        .shouldBeLessThan(180.0)
                 }
             }
         }
