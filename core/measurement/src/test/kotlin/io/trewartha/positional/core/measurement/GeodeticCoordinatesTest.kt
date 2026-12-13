@@ -20,9 +20,11 @@ import io.kotest.property.arbitrary.filter
 import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.numericDouble
+import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.cartesian
 import io.kotest.property.exhaustive.ints
+import io.trewartha.positional.core.test.checkExample
 import java.util.Locale
 
 @Isolate // Some tests change the JVM default locale, which specs running concurrently would observe
@@ -148,31 +150,44 @@ class GeodeticCoordinatesTest : DescribeSpec({
     describe("conversion to a geo: URI") {
         context("in a locale that uses a period decimal separator") {
             it("uses plain decimal degrees") {
-                withDefaultLocale(Locale.US) {
-                    GeodeticCoordinates(52.52.degrees, 13.405.degrees).toUri("Pin")
-                }.shouldStartWith("geo:52.520000,13.405000?q=52.520000,13.405000(")
+                checkExample {
+                    val label = Arb.string().bind()
+                    withDefaultLocale(Locale.US) {
+                        GeodeticCoordinates(52.52.degrees, 13.405.degrees).toUri(label)
+                    }.shouldStartWith("geo:52.520000,13.405000?q=52.520000,13.405000(")
+                }
             }
         }
 
         context("in a locale that uses a non-period decimal separator") {
             it("uses periods as decimal separators") {
-                withDefaultLocale(Locale.GERMANY) {
-                    GeodeticCoordinates((-33.8688).degrees, 151.2093.degrees).toUri("Pin")
-                }.shouldStartWith("geo:-33.868800,151.209300?q=-33.868800,151.209300(")
+                checkExample {
+                    val label = Arb.string().bind()
+                    withDefaultLocale(Locale.GERMANY) {
+                        GeodeticCoordinates((-33.8688).degrees, 151.2093.degrees).toUri(label)
+                    }.shouldStartWith("geo:-33.868800,151.209300?q=-33.868800,151.209300(")
+                }
             }
         }
 
         context("when a coordinate rounds to zero from below") {
             it("shows zero without a sign") {
-                GeodeticCoordinates((-0.0000001).degrees, (-0.0).degrees).toUri("Pin")
-                    .shouldStartWith("geo:0.000000,0.000000?q=0.000000,0.000000(")
+                checkExample {
+                    val label = Arb.string().bind()
+                    GeodeticCoordinates((-0.0000001).degrees, (-0.0).degrees).toUri(label)
+                        .shouldStartWith("geo:0.000000,0.000000?q=0.000000,0.000000(")
+                }
             }
         }
 
         context("when the label contains spaces, commas, colons, and parentheses") {
             it("percent-encodes the label") {
-                GeodeticCoordinates(1.degrees, 2.degrees).toUri("Nov 18, 2026 (5:30 PM)")
-                    .shouldEndWith("(Nov%2018%2C%202026%20%285%3A30%20PM%29)")
+                checkExample {
+                    val latitude = Arb.numericDouble(-90.0, 90.0).bind()
+                    val longitude = Arb.numericDouble(-180.0, 180.0).bind()
+                    sut(latitude.degrees, longitude.degrees).toUri("Nov 18, 2026 (5:30 PM)")
+                        .shouldEndWith("(Nov%2018%2C%202026%20%285%3A30%20PM%29)")
+                }
             }
         }
     }
