@@ -150,32 +150,50 @@ class GeodeticCoordinatesTest : DescribeSpec({
     describe("conversion to a geo: URI") {
         context("in a locale that uses a period decimal separator") {
             it("uses plain decimal degrees") {
-                checkExample {
-                    val label = Arb.string().bind()
-                    withDefaultLocale(Locale.US) {
-                        GeodeticCoordinates(52.52.degrees, 13.405.degrees).toUri(label)
-                    }.shouldStartWith("geo:52.520000,13.405000?q=52.520000,13.405000(")
+                listOf(
+                    GeoUriExample(52.52, 13.405, "52.520000,13.405000"),
+                    GeoUriExample(-33.8688, 151.2093, "-33.868800,151.209300"),
+                    GeoUriExample(1.23456789, -1.23456789, "1.234568,-1.234568"),
+                    GeoUriExample(90.0, 180.0, "90.000000,180.000000"),
+                    GeoUriExample(-90.0, -180.0, "-90.000000,-180.000000"),
+                    GeoUriExample(0.0, 0.0, "0.000000,0.000000"),
+                ).forEach { (latitude, longitude, expected) ->
+                    checkExample {
+                        withDefaultLocale(Locale.US) {
+                            sut(latitude.degrees, longitude.degrees).toUri(Arb.string().bind())
+                        }.shouldStartWith("geo:$expected?q=$expected(")
+                    }
                 }
             }
         }
 
         context("in a locale that uses a non-period decimal separator") {
             it("uses periods as decimal separators") {
-                checkExample {
-                    val label = Arb.string().bind()
-                    withDefaultLocale(Locale.GERMANY) {
-                        GeodeticCoordinates((-33.8688).degrees, 151.2093.degrees).toUri(label)
-                    }.shouldStartWith("geo:-33.868800,151.209300?q=-33.868800,151.209300(")
+                listOf(
+                    GeoUriExample(52.52, 13.405, "52.520000,13.405000"),
+                    GeoUriExample(-33.8688, 151.2093, "-33.868800,151.209300"),
+                    GeoUriExample(0.5, -0.5, "0.500000,-0.500000"),
+                ).forEach { (latitude, longitude, expected) ->
+                    checkExample {
+                        withDefaultLocale(Locale.GERMANY) {
+                            sut(latitude.degrees, longitude.degrees).toUri(Arb.string().bind())
+                        }.shouldStartWith("geo:$expected?q=$expected(")
+                    }
                 }
             }
         }
 
         context("when a coordinate rounds to zero from below") {
             it("shows zero without a sign") {
-                checkExample {
-                    val label = Arb.string().bind()
-                    GeodeticCoordinates((-0.0000001).degrees, (-0.0).degrees).toUri(label)
-                        .shouldStartWith("geo:0.000000,0.000000?q=0.000000,0.000000(")
+                listOf(
+                    GeoUriExample(-0.0000001, -0.0, "0.000000,0.000000"),
+                    GeoUriExample(-0.0000004, 0.0000004, "0.000000,0.000000"),
+                    GeoUriExample(-0.0000001, 5.0, "0.000000,5.000000"),
+                ).forEach { (latitude, longitude, expected) ->
+                    checkExample {
+                        sut(latitude.degrees, longitude.degrees).toUri(Arb.string().bind())
+                            .shouldStartWith("geo:$expected?q=$expected(")
+                    }
                 }
             }
         }
@@ -183,9 +201,10 @@ class GeodeticCoordinatesTest : DescribeSpec({
         context("when the label contains spaces, commas, colons, and parentheses") {
             it("percent-encodes the label") {
                 checkExample {
-                    val latitude = Arb.numericDouble(-90.0, 90.0).bind()
-                    val longitude = Arb.numericDouble(-180.0, 180.0).bind()
-                    sut(latitude.degrees, longitude.degrees).toUri("Nov 18, 2026 (5:30 PM)")
+                    sut(
+                        Arb.numericDouble(-90.0, 90.0).bind().degrees,
+                        Arb.numericDouble(-180.0, 180.0).bind().degrees,
+                    ).toUri("Nov 18, 2026 (5:30 PM)")
                         .shouldEndWith("(Nov%2018%2C%202026%20%285%3A30%20PM%29)")
                 }
             }
@@ -230,3 +249,9 @@ private fun <T> withDefaultLocale(locale: Locale, block: () -> T): T {
         Locale.setDefault(original)
     }
 }
+
+private data class GeoUriExample(
+    val latitude: Double,
+    val longitude: Double,
+    val expectedCoordinates: String,
+)
