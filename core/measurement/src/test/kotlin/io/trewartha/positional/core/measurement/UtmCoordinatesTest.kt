@@ -135,20 +135,18 @@ class UtmCoordinatesTest : DescribeSpec({
     }
 
     describe("converting to geodetic coordinates") {
-        // Reference position: the CN Tower, from the worked example in
+        // Expected values: the CN Tower, from the worked example in
         // https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system
-        context("for the coordinates of a known landmark") {
-            it("returns the latitude of the landmark") {
-                sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
-                    .asGeodeticCoordinates().latitude.inDegrees().magnitude
-                    .shouldBe(43.642567 plusOrMinus REFERENCE_TOLERANCE_DEGREES)
-            }
+        it("returns the latitude") {
+            sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
+                .asGeodeticCoordinates().latitude.inDegrees().magnitude
+                .shouldBe(43.642567 plusOrMinus REFERENCE_TOLERANCE_DEGREES)
+        }
 
-            it("returns the longitude of the landmark") {
-                sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
-                    .asGeodeticCoordinates().longitude.inDegrees().magnitude
-                    .shouldBe(-79.387139 plusOrMinus REFERENCE_TOLERANCE_DEGREES)
-            }
+        it("returns the longitude") {
+            sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
+                .asGeodeticCoordinates().longitude.inDegrees().magnitude
+                .shouldBe(-79.387139 plusOrMinus REFERENCE_TOLERANCE_DEGREES)
         }
 
         context("when the easting is on the central meridian") {
@@ -241,18 +239,16 @@ class UtmCoordinatesTest : DescribeSpec({
     }
 
     describe("converting to MGRS coordinates") {
-        // The CN Tower's UTM coordinates, rewritten by hand in MGRS: zone 17, latitude band T, and
-        // 100 km square PJ.
-        context("for the coordinates of a known landmark") {
-            it("returns the grid zone designator of the landmark") {
-                sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
-                    .asMgrsCoordinates().gridZoneDesignator.shouldBe("17T")
-            }
+        // Expected values: the CN Tower's UTM coordinates, rewritten by hand in MGRS: zone 17,
+        // latitude band T, and 100 km square PJ.
+        it("returns the grid zone designator") {
+            sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
+                .asMgrsCoordinates().gridZoneDesignator.shouldBe("17T")
+        }
 
-            it("returns the grid square ID of the landmark") {
-                sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
-                    .asMgrsCoordinates().gridSquareID.shouldBe("PJ")
-            }
+        it("returns the grid square ID") {
+            sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
+                .asMgrsCoordinates().gridSquareID.shouldBe("PJ")
         }
 
         context("for a position from just north of 80°S to south of the zone exceptions") {
