@@ -137,20 +137,14 @@ class UtmCoordinatesTest : DescribeSpec({
     describe("converting to geodetic coordinates") {
         // Expected values: the CN Tower, from the worked example in
         // https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system
-        it("returns the latitude") {
+        it("returns the equivalent geodetic coordinates") {
             sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
-                .asGeodeticCoordinates().latitude.inDegrees().magnitude
-                .shouldBe(43.642567 plusOrMinus REFERENCE_TOLERANCE_DEGREES)
-        }
-
-        it("returns the longitude") {
-            sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
-                .asGeodeticCoordinates().longitude.inDegrees().magnitude
-                .shouldBe(-79.387139 plusOrMinus REFERENCE_TOLERANCE_DEGREES)
+                .asGeodeticCoordinates()
+                .shouldBeNear(43.642567, -79.387139, REFERENCE_TOLERANCE_DEGREES)
         }
 
         context("when the easting is on the central meridian") {
-            it("returns the longitude of the zone's central meridian") {
+            it("returns a position on the zone's central meridian") {
                 checkAll(Arb.int(1..60), Arb.enum<Hemisphere>()) { zone, hemisphere ->
                     sut(zone, hemisphere, 500_000.meters, Arb.northingWithinUtm(hemisphere).bind().meters)
                         .asGeodeticCoordinates().longitude.inDegrees().magnitude
@@ -161,7 +155,7 @@ class UtmCoordinatesTest : DescribeSpec({
 
         context("when in the northern hemisphere") {
             context("when the northing is zero") {
-                it("returns a latitude on the equator") {
+                it("returns a position on the equator") {
                     checkAll(Arb.int(1..60), Arb.eastingWithinZone()) { zone, easting ->
                         sut(zone, Hemisphere.NORTH, easting.meters, 0.meters)
                             .asGeodeticCoordinates().latitude.inDegrees().magnitude
@@ -173,7 +167,7 @@ class UtmCoordinatesTest : DescribeSpec({
 
         context("when in the southern hemisphere") {
             context("when the northing is 10,000 kilometers") {
-                it("returns a latitude on the equator") {
+                it("returns a position on the equator") {
                     checkAll(Arb.int(1..60), Arb.eastingWithinZone()) { zone, easting ->
                         sut(zone, Hemisphere.SOUTH, easting.meters, 10_000_000.meters)
                             .asGeodeticCoordinates().latitude.inDegrees().magnitude
@@ -182,7 +176,7 @@ class UtmCoordinatesTest : DescribeSpec({
                 }
             }
 
-            it("returns the latitude that mirrors the northern one the same distance from the equator") {
+            it("returns the position that mirrors the northern one across the equator") {
                 checkAll(Arb.int(1..60), Arb.eastingWithinZone(), Arb.metersFromEquator()) { zone, easting, distance ->
                     val north = sut(zone, Hemisphere.NORTH, easting.meters, distance.meters)
                     val south = sut(zone, Hemisphere.SOUTH, easting.meters, (10_000_000 - distance).meters)
@@ -195,7 +189,7 @@ class UtmCoordinatesTest : DescribeSpec({
         }
 
         context("when the easting is east of the central meridian") {
-            it("returns a longitude east of the central meridian") {
+            it("returns a position east of the central meridian") {
                 checkAll(Arb.int(1..60), Arb.enum<Hemisphere>(), Arb.numericDouble(1_000.0, 300_000.0)) {
                         zone, hemisphere, offset ->
                     val northing = Arb.northingWithinUtm(hemisphere).bind()
@@ -211,44 +205,26 @@ class UtmCoordinatesTest : DescribeSpec({
             }
         }
 
-        context("for the UTM coordinates of a geodetic position") {
-            it("returns the latitude of that position") {
-                checkAll(Arb.latitudeWithinUtm(), Arb.int(1..60), Arb.degreesFromCentralMeridian()) {
-                        latitude, zone, offset ->
-                    val longitude = centralMeridianDegrees(zone) + offset
-                    val position = GeodeticCoordinates(latitude.degrees, longitude.degrees)
+        it("reverses the conversion from geodetic coordinates") {
+            checkAll(Arb.latitudeWithinUtm(), Arb.int(1..60), Arb.degreesFromCentralMeridian()) {
+                    latitude, zone, offset ->
+                val longitude = centralMeridianDegrees(zone) + offset
 
-                    position.asUtmCoordinates().shouldNotBeNull()
-                        .asGeodeticCoordinates().latitude.inDegrees().magnitude
-                        .shouldBe(latitude plusOrMinus TOLERANCE_DEGREES)
-                }
-            }
-
-            it("returns the longitude of that position") {
-                checkAll(Arb.latitudeWithinUtm(), Arb.int(1..60), Arb.degreesFromCentralMeridian()) {
-                        latitude, zone, offset ->
-                    val longitude = centralMeridianDegrees(zone) + offset
-                    val position = GeodeticCoordinates(latitude.degrees, longitude.degrees)
-
-                    position.asUtmCoordinates().shouldNotBeNull()
-                        .asGeodeticCoordinates().longitude.inDegrees().magnitude
-                        .shouldBe(longitude plusOrMinus TOLERANCE_DEGREES)
-                }
+                GeodeticCoordinates(latitude.degrees, longitude.degrees)
+                    .asUtmCoordinates().shouldNotBeNull()
+                    .asGeodeticCoordinates()
+                    .shouldBeNear(latitude, longitude, TOLERANCE_DEGREES)
             }
         }
     }
 
     describe("converting to MGRS coordinates") {
         // Expected values: the CN Tower's UTM coordinates, rewritten by hand in MGRS: zone 17,
-        // latitude band T, and 100 km square PJ.
-        it("returns the grid zone designator") {
+        // latitude band T, 100 km square PJ, and the easting and northing within that square.
+        it("returns the equivalent MGRS coordinates") {
             sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
-                .asMgrsCoordinates().gridZoneDesignator.shouldBe("17T")
-        }
-
-        it("returns the grid square ID") {
-            sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
-                .asMgrsCoordinates().gridSquareID.shouldBe("PJ")
+                .asMgrsCoordinates()
+                .shouldBe(MgrsCoordinates("17T", "PJ", 30084.meters, 33438.meters))
         }
 
         context("for a position from just north of 80°S to south of the zone exceptions") {
@@ -314,6 +290,11 @@ private const val REFERENCE_TOLERANCE_DEGREES = 0.00001
 
 // About 10 centimeters of latitude.
 private const val TOLERANCE_DEGREES = 0.000001
+
+private fun GeodeticCoordinates.shouldBeNear(latitude: Double, longitude: Double, tolerance: Double) {
+    this.latitude.inDegrees().magnitude.shouldBe(latitude plusOrMinus tolerance)
+    this.longitude.inDegrees().magnitude.shouldBe(longitude plusOrMinus tolerance)
+}
 
 private const val GRID_SQUARE_METERS = 100_000.0
 
