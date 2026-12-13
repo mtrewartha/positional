@@ -10,6 +10,7 @@ dependencies {
     testFixturesImplementation(projects.core.test)
     testFixturesImplementation(libs.kotlin.reflect)
 
+    testImplementation(projects.core.test)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.property)
     testImplementation(libs.kotlinx.coroutines.core)
