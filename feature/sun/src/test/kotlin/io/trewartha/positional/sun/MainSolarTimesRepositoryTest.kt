@@ -5,15 +5,27 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.comparables.shouldBeBetween
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.property.Arb
+import io.kotest.property.Exhaustive
+import io.kotest.property.arbitrary.bind
+import io.kotest.property.arbitrary.localDate
+import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.numericDouble
+import io.kotest.property.checkAll
+import io.kotest.property.exhaustive.ints
 import io.trewartha.positional.core.measurement.GeodeticCoordinates
 import io.trewartha.positional.core.measurement.Hemisphere
 import io.trewartha.positional.core.measurement.UtmCoordinates
 import io.trewartha.positional.core.measurement.degrees
 import io.trewartha.positional.core.measurement.meters
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.TimeZone
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.Month
+import kotlinx.datetime.toKotlinLocalDate
 
 // Expected times come from the NOAA Solar Calculator (https://gml.noaa.gov/grad/solcalc/), rounded
 // to the minute. The repository uses a simpler algorithm, so each time may be a minute off.
@@ -179,6 +191,19 @@ class MainSolarTimesRepositoryTest : DescribeSpec({
             }
         }
 
+        context("when the device's time zone is a fixed whole-hour offset from UTC") {
+            it("returns the UTC time shifted by that offset") {
+                checkAll(Exhaustive.ints(MIN_UTC_OFFSET_HOURS..MAX_UTC_OFFSET_HOURS)) { offsetHours ->
+                    val coordinates = Arb.coordinatesWithSunriseAndSunset().bind()
+                    val date = Arb.date().bind()
+                    val utcSunrise = withDefaultTimeZone("UTC") { sut().getSunrise(coordinates, date) }
+                    withDefaultTimeZone(ZoneOffset.ofHours(offsetHours).id) {
+                        sut().getSunrise(coordinates, date) shouldBe utcSunrise.shouldNotBeNull().plusHours(offsetHours)
+                    }
+                }
+            }
+        }
+
         context("when the coordinates are UTM coordinates") {
             it("returns the time for the equivalent geodetic coordinates") {
                 val sydney = UtmCoordinates(
@@ -285,6 +310,19 @@ class MainSolarTimesRepositoryTest : DescribeSpec({
                 val date = LocalDate(2023, Month.DECEMBER, 21)
                 withDefaultTimeZone("America/Los_Angeles") {
                     sut().getSunset(sydney, date) shouldBeWithinAMinuteOf LocalTime(1, 5)
+                }
+            }
+        }
+
+        context("when the device's time zone is a fixed whole-hour offset from UTC") {
+            it("returns the UTC time shifted by that offset") {
+                checkAll(Exhaustive.ints(MIN_UTC_OFFSET_HOURS..MAX_UTC_OFFSET_HOURS)) { offsetHours ->
+                    val coordinates = Arb.coordinatesWithSunriseAndSunset().bind()
+                    val date = Arb.date().bind()
+                    val utcSunset = withDefaultTimeZone("UTC") { sut().getSunset(coordinates, date) }
+                    withDefaultTimeZone(ZoneOffset.ofHours(offsetHours).id) {
+                        sut().getSunset(coordinates, date) shouldBe utcSunset.shouldNotBeNull().plusHours(offsetHours)
+                    }
                 }
             }
         }
@@ -408,14 +446,37 @@ private infix fun LocalTime?.shouldBeWithinAMinuteOf(expected: LocalTime) {
     )
 }
 
-private fun withDefaultTimeZone(zoneId: String, block: () -> Unit) {
+private fun LocalTime.plusHours(hours: Int): LocalTime =
+    LocalTime.fromSecondOfDay((toSecondOfDay() + hours * SECONDS_PER_HOUR).mod(SECONDS_PER_DAY))
+
+/**
+ * Coordinates between the polar circles' latitudes, where the sun rises and sets every day.
+ */
+private fun Arb.Companion.coordinatesWithSunriseAndSunset(): Arb<GeodeticCoordinates> =
+    Arb.bind(Arb.numericDouble(-60.0, 60.0), Arb.numericDouble(-180.0, 180.0)) { latitude, longitude ->
+        GeodeticCoordinates(latitude.degrees, longitude.degrees)
+    }
+
+private fun Arb.Companion.date(): Arb<LocalDate> =
+    Arb.localDate(java.time.LocalDate.of(1900, 1, 1), java.time.LocalDate.of(2100, 12, 31))
+        .map { it.toKotlinLocalDate() }
+
+/**
+ * Runs [block] with the JVM default time zone set to [zoneId], a region such as `Asia/Tokyo` or an
+ * offset such as `+09:00`.
+ */
+private fun <T> withDefaultTimeZone(zoneId: String, block: () -> T): T {
     val originalTimeZone = TimeZone.getDefault()
-    TimeZone.setDefault(TimeZone.getTimeZone(zoneId))
+    TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of(zoneId)))
     try {
-        block()
+        return block()
     } finally {
         TimeZone.setDefault(originalTimeZone)
     }
 }
 
+private const val MIN_UTC_OFFSET_HOURS = -12
+private const val MAX_UTC_OFFSET_HOURS = 14
 private const val SECONDS_PER_MINUTE = 60
+private const val SECONDS_PER_HOUR = 3_600
+private const val SECONDS_PER_DAY = 86_400

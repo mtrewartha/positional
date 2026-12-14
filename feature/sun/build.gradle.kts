@@ -15,4 +15,5 @@ dependencies {
 
     testImplementation(testFixtures(projects.core.measurement))
     testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.kotest.property)
 }
