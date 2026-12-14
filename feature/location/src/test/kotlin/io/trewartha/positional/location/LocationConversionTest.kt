@@ -23,7 +23,7 @@ import android.location.Location as AndroidLocation
 class LocationConversionTest {
 
     @Test
-    fun `Conversion keeps the reported coordinates`() {
+    fun `Converting to a location when the coordinates are finite keeps the coordinates`() {
         val result = androidLocation {
             latitude = 47.6062
             longitude = -122.3321
@@ -33,226 +33,7 @@ class LocationConversionTest {
     }
 
     @Test
-    fun `Conversion rejects a latitude that isn't a finite number`() {
-        for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
-            withClue(value) {
-                shouldThrow<IllegalArgumentException> {
-                    androidLocation { latitude = value }.toLocation()
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `Conversion rejects a longitude that isn't a finite number`() {
-        for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
-            withClue(value) {
-                shouldThrow<IllegalArgumentException> {
-                    androidLocation { longitude = value }.toLocation()
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `Conversion keeps a positive timestamp`() {
-        val result = androidLocation { time = 1L }.toLocation()
-
-        result.timestamp shouldBe Instant.fromEpochMilliseconds(1L)
-    }
-
-    @Test
-    fun `Conversion stamps a location with a zero timestamp with the current time`() {
-        val before = Clock.System.now()
-
-        val result = androidLocation { time = 0L }.toLocation()
-
-        result.timestamp shouldBeIn before..Clock.System.now()
-    }
-
-    @Test
-    fun `Conversion stamps a location with a negative timestamp with the current time`() {
-        val before = Clock.System.now()
-
-        val result = androidLocation { time = -1L }.toLocation()
-
-        result.timestamp shouldBeIn before..Clock.System.now()
-    }
-
-    @Test
-    fun `Horizontal accuracy is the reported accuracy`() {
-        val result = androidLocation { accuracy = 12.5f }.toLocation()
-
-        result.horizontalAccuracy shouldBe 12.5.meters
-    }
-
-    @Test
-    fun `Horizontal accuracy is absent when unreported`() {
-        val result = androidLocation().toLocation()
-
-        result.horizontalAccuracy.shouldBeNull()
-    }
-
-    @Test
-    fun `Altitude is the reported altitude`() {
-        val result = androidLocation { altitude = -42.5 }.toLocation()
-
-        result.altitude shouldBe (-42.5).meters
-    }
-
-    @Test
-    fun `Altitude is absent when unreported`() {
-        val result = androidLocation().toLocation()
-
-        result.altitude.shouldBeNull()
-    }
-
-    @Test
-    fun `Altitude accuracy is the reported vertical accuracy`() {
-        val result = androidLocation { verticalAccuracyMeters = 3.5f }.toLocation()
-
-        result.altitudeAccuracy shouldBe 3.5.meters
-    }
-
-    @Test
-    fun `Altitude accuracy keeps a reported vertical accuracy of zero`() {
-        val result = androidLocation { verticalAccuracyMeters = 0f }.toLocation()
-
-        result.altitudeAccuracy shouldBe 0.meters
-    }
-
-    @Test
-    fun `Altitude accuracy is absent when the reported vertical accuracy is negative`() {
-        val result = androidLocation { verticalAccuracyMeters = -1f }.toLocation()
-
-        result.altitudeAccuracy.shouldBeNull()
-    }
-
-    @Test
-    fun `Altitude accuracy is absent when unreported`() {
-        val result = androidLocation().toLocation()
-
-        result.altitudeAccuracy.shouldBeNull()
-    }
-
-    @Test
-    fun `Speed is the reported speed at the 0_3 meters per second threshold`() {
-        val result = androidLocation { speed = 0.3f }.toLocation()
-
-        result.speed shouldBe 0.3f.mps
-    }
-
-    @Test
-    fun `Speed is absent below 0_3 meters per second`() {
-        val result = androidLocation { speed = Math.nextDown(0.3f) }.toLocation()
-
-        result.speed.shouldBeNull()
-    }
-
-    @Test
-    fun `Speed is absent when unreported`() {
-        val result = androidLocation().toLocation()
-
-        result.speed.shouldBeNull()
-    }
-
-    @Test
-    fun `Speed accuracy is the reported speed accuracy`() {
-        val result = androidLocation {
-            speed = 5f
-            speedAccuracyMetersPerSecond = 1.5f
-        }.toLocation()
-
-        result.speedAccuracy shouldBe 1.5f.mps
-    }
-
-    @Test
-    fun `Speed accuracy is absent when the reported speed accuracy is zero`() {
-        val result = androidLocation {
-            speed = 5f
-            speedAccuracyMetersPerSecond = 0f
-        }.toLocation()
-
-        result.speedAccuracy.shouldBeNull()
-    }
-
-    @Test
-    fun `Speed accuracy is absent when unreported`() {
-        val result = androidLocation { speed = 5f }.toLocation()
-
-        result.speedAccuracy.shouldBeNull()
-    }
-
-    @Test
-    fun `Bearing is the reported bearing at the 0_3 meters per second threshold`() {
-        val result = androidLocation {
-            speed = 0.3f
-            bearing = 271.5f
-        }.toLocation()
-
-        result.bearing shouldBe 271.5.degrees
-    }
-
-    @Test
-    fun `Bearing is absent below 0_3 meters per second`() {
-        val result = androidLocation {
-            speed = Math.nextDown(0.3f)
-            bearing = 271.5f
-        }.toLocation()
-
-        result.bearing.shouldBeNull()
-    }
-
-    @Test
-    fun `Bearing is absent when speed is unreported`() {
-        val result = androidLocation { bearing = 271.5f }.toLocation()
-
-        result.bearing.shouldBeNull()
-    }
-
-    @Test
-    fun `Bearing is absent when unreported`() {
-        val result = androidLocation { speed = 5f }.toLocation()
-
-        result.bearing.shouldBeNull()
-    }
-
-    @Test
-    fun `Bearing accuracy is the reported bearing accuracy at the 0_3 meters per second threshold`() {
-        val result = androidLocation {
-            speed = 0.3f
-            bearingAccuracyDegrees = 4.5f
-        }.toLocation()
-
-        result.bearingAccuracy shouldBe 4.5.degrees
-    }
-
-    @Test
-    fun `Bearing accuracy is absent below 0_3 meters per second`() {
-        val result = androidLocation {
-            speed = Math.nextDown(0.3f)
-            bearingAccuracyDegrees = 4.5f
-        }.toLocation()
-
-        result.bearingAccuracy.shouldBeNull()
-    }
-
-    @Test
-    fun `Bearing accuracy is absent when speed is unreported`() {
-        val result = androidLocation { bearingAccuracyDegrees = 4.5f }.toLocation()
-
-        result.bearingAccuracy.shouldBeNull()
-    }
-
-    @Test
-    fun `Bearing accuracy is absent when unreported`() {
-        val result = androidLocation { speed = 5f }.toLocation()
-
-        result.bearingAccuracy.shouldBeNull()
-    }
-
-    @Test
-    fun `Magnetic declination is present for finite coordinates across the globe`() {
+    fun `Converting to a location when the coordinates are finite includes a magnetic declination`() {
         for (latitudeDegrees in -90..90 step 15) {
             for (longitudeDegrees in -180..180 step 30) {
                 val result = androidLocation {
@@ -268,7 +49,75 @@ class LocationConversionTest {
     }
 
     @Test
-    fun `Magnetic declination is computed from the coordinates, altitude, and timestamp`() {
+    fun `Converting to a location when the latitude isn't a finite number rejects the Android location`() {
+        for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
+            withClue(value) {
+                shouldThrow<IllegalArgumentException> {
+                    androidLocation { latitude = value }.toLocation()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `Converting to a location when the longitude isn't a finite number rejects the Android location`() {
+        for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
+            withClue(value) {
+                shouldThrow<IllegalArgumentException> {
+                    androidLocation { longitude = value }.toLocation()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `Converting to a location when the timestamp is positive keeps the timestamp`() {
+        val result = androidLocation { time = 1L }.toLocation()
+
+        result.timestamp shouldBe Instant.fromEpochMilliseconds(1L)
+    }
+
+    @Test
+    fun `Converting to a location when the timestamp is zero stamps the location with the current time`() {
+        val before = Clock.System.now()
+
+        val result = androidLocation { time = 0L }.toLocation()
+
+        result.timestamp shouldBeIn before..Clock.System.now()
+    }
+
+    @Test
+    fun `Converting to a location when the timestamp is negative stamps the location with the current time`() {
+        val before = Clock.System.now()
+
+        val result = androidLocation { time = -1L }.toLocation()
+
+        result.timestamp shouldBeIn before..Clock.System.now()
+    }
+
+    @Test
+    fun `Converting to a location when the accuracy is reported uses it as the horizontal accuracy`() {
+        val result = androidLocation { accuracy = 12.5f }.toLocation()
+
+        result.horizontalAccuracy shouldBe 12.5.meters
+    }
+
+    @Test
+    fun `Converting to a location when the accuracy is unreported leaves the horizontal accuracy absent`() {
+        val result = androidLocation().toLocation()
+
+        result.horizontalAccuracy.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the altitude is reported keeps the altitude`() {
+        val result = androidLocation { altitude = -42.5 }.toLocation()
+
+        result.altitude shouldBe (-42.5).meters
+    }
+
+    @Test
+    fun `Converting to a location when the altitude is reported computes the magnetic declination at that altitude`() {
         val result = androidLocation {
             latitude = 64.0
             longitude = -122.0
@@ -281,7 +130,14 @@ class LocationConversionTest {
     }
 
     @Test
-    fun `Magnetic declination is computed with an altitude of 0 when altitude is unknown`() {
+    fun `Converting to a location when the altitude is unreported leaves the altitude absent`() {
+        val result = androidLocation().toLocation()
+
+        result.altitude.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the altitude is unreported computes the magnetic declination at 0 meters`() {
         // A removed altitude leaves its old value behind, which must not reach the calculation
         val androidLocation = androidLocation {
             latitude = 64.0
@@ -298,6 +154,150 @@ class LocationConversionTest {
         result.magneticDeclination shouldBe
             GeomagneticField(64f, -122f, 0f, 1_800_000_000_000L).declination.degrees
         result.magneticDeclination shouldNotBe declinationAtStaleAltitude
+    }
+
+    @Test
+    fun `Converting to a location when the vertical accuracy is positive uses it as the altitude accuracy`() {
+        val result = androidLocation { verticalAccuracyMeters = 3.5f }.toLocation()
+
+        result.altitudeAccuracy shouldBe 3.5.meters
+    }
+
+    @Test
+    fun `Converting to a location when the vertical accuracy is zero uses it as the altitude accuracy`() {
+        val result = androidLocation { verticalAccuracyMeters = 0f }.toLocation()
+
+        result.altitudeAccuracy shouldBe 0.meters
+    }
+
+    @Test
+    fun `Converting to a location when the vertical accuracy is negative leaves the altitude accuracy absent`() {
+        val result = androidLocation { verticalAccuracyMeters = -1f }.toLocation()
+
+        result.altitudeAccuracy.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the vertical accuracy is unreported leaves the altitude accuracy absent`() {
+        val result = androidLocation().toLocation()
+
+        result.altitudeAccuracy.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the speed is exactly 0_3 meters per second keeps the speed`() {
+        val result = androidLocation { speed = 0.3f }.toLocation()
+
+        result.speed shouldBe 0.3f.mps
+    }
+
+    @Test
+    fun `Converting to a location when the speed is exactly 0_3 meters per second keeps the bearing`() {
+        val result = androidLocation {
+            speed = 0.3f
+            bearing = 271.5f
+        }.toLocation()
+
+        result.bearing shouldBe 271.5.degrees
+    }
+
+    @Test
+    fun `Converting to a location when the speed is exactly 0_3 meters per second keeps the bearing accuracy`() {
+        val result = androidLocation {
+            speed = 0.3f
+            bearingAccuracyDegrees = 4.5f
+        }.toLocation()
+
+        result.bearingAccuracy shouldBe 4.5.degrees
+    }
+
+    @Test
+    fun `Converting to a location when the speed is below 0_3 meters per second leaves the speed absent`() {
+        val result = androidLocation { speed = Math.nextDown(0.3f) }.toLocation()
+
+        result.speed.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the speed is below 0_3 meters per second leaves the bearing absent`() {
+        val result = androidLocation {
+            speed = Math.nextDown(0.3f)
+            bearing = 271.5f
+        }.toLocation()
+
+        result.bearing.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the speed is below 0_3 meters per second leaves the bearing accuracy absent`() {
+        val result = androidLocation {
+            speed = Math.nextDown(0.3f)
+            bearingAccuracyDegrees = 4.5f
+        }.toLocation()
+
+        result.bearingAccuracy.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the speed is unreported leaves the speed absent`() {
+        val result = androidLocation().toLocation()
+
+        result.speed.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the speed is unreported leaves the bearing absent`() {
+        val result = androidLocation { bearing = 271.5f }.toLocation()
+
+        result.bearing.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the speed is unreported leaves the bearing accuracy absent`() {
+        val result = androidLocation { bearingAccuracyDegrees = 4.5f }.toLocation()
+
+        result.bearingAccuracy.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the bearing is unreported leaves the bearing absent`() {
+        val result = androidLocation { speed = 5f }.toLocation()
+
+        result.bearing.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the bearing accuracy is unreported leaves the bearing accuracy absent`() {
+        val result = androidLocation { speed = 5f }.toLocation()
+
+        result.bearingAccuracy.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the speed accuracy is positive keeps the speed accuracy`() {
+        val result = androidLocation {
+            speed = 5f
+            speedAccuracyMetersPerSecond = 1.5f
+        }.toLocation()
+
+        result.speedAccuracy shouldBe 1.5f.mps
+    }
+
+    @Test
+    fun `Converting to a location when the speed accuracy is zero leaves the speed accuracy absent`() {
+        val result = androidLocation {
+            speed = 5f
+            speedAccuracyMetersPerSecond = 0f
+        }.toLocation()
+
+        result.speedAccuracy.shouldBeNull()
+    }
+
+    @Test
+    fun `Converting to a location when the speed accuracy is unreported leaves the speed accuracy absent`() {
+        val result = androidLocation { speed = 5f }.toLocation()
+
+        result.speedAccuracy.shouldBeNull()
     }
 }
 
