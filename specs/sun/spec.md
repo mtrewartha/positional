@@ -17,7 +17,7 @@ Behavior marked _(pending POS-n)_ is intended but not yet implemented; the marke
 - **No time:** the result for a solar event that doesn't occur on the requested date.
 
 ### Architecture
-- **Where it lives:** `feature/sun`. Its UI is in `feature/sun/ui`, which has no spec yet.
+- **Where it lives:** `feature/sun`.
 - **Behavior:**
   - Calculating:
     - The calculator gives a time of day for each of the eight solar events at coordinates on a requested date, in the given time zone.
