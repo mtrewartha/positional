@@ -52,8 +52,8 @@ class NoaaSolarCalculatorTest : DescribeSpec({
         context("between 72°S and 72°N") {
             it("gives each time within 30 seconds of the reference") {
                 val references = REFERENCE_TIMES.filter { abs(it.latitude) <= 72.0 }
-                checkAll(Exhaustive.collection(references)) { reference ->
-                    reference.shouldMatchCalculatedTimesWithin(sut(), 30.seconds)
+                checkAll(Exhaustive.collection(references.clearEvents())) { (reference, event) ->
+                    reference.shouldMatchCalculatedTimeWithin(sut(), event, 30.seconds)
                 }
             }
 
@@ -62,9 +62,10 @@ class NoaaSolarCalculatorTest : DescribeSpec({
                     // UTM and MGRS cover 80°S to 84°N
                     val references = REFERENCE_TIMES.filter { abs(it.latitude) <= 72.0 }
                     val formats = Exhaustive.of(Format.UTM, Format.MGRS)
-                    checkAll(Exhaustive.collection(references), formats) { reference, format ->
-                        reference.shouldMatchCalculatedTimesWithin(
+                    checkAll(Exhaustive.collection(references.clearEvents()), formats) { (reference, event), format ->
+                        reference.shouldMatchCalculatedTimeWithin(
                             sut(),
+                            event,
                             30.seconds,
                             format.convert(reference.coordinates)
                         )
@@ -76,8 +77,8 @@ class NoaaSolarCalculatorTest : DescribeSpec({
         context("beyond 72° of latitude") {
             it("gives each time within 1 minute of the reference") {
                 val references = REFERENCE_TIMES.filter { abs(it.latitude) > 72.0 }
-                checkAll(Exhaustive.collection(references)) { reference ->
-                    reference.shouldMatchCalculatedTimesWithin(sut(), 1.minutes)
+                checkAll(Exhaustive.collection(references.clearEvents())) { (reference, event) ->
+                    reference.shouldMatchCalculatedTimeWithin(sut(), event, 1.minutes)
                 }
             }
         }
@@ -87,8 +88,8 @@ class NoaaSolarCalculatorTest : DescribeSpec({
                 val references = REFERENCE_TIMES.filter {
                     it.utcOffsetAtStartOfDate()?.let { offset -> offset.totalSeconds % SECONDS_PER_HOUR != 0 } == true
                 }
-                checkAll(Exhaustive.collection(references)) { reference ->
-                    reference.shouldMatchCalculatedTimesWithin(sut(), 30.seconds)
+                checkAll(Exhaustive.collection(references.clearEvents())) { (reference, event) ->
+                    reference.shouldMatchCalculatedTimeWithin(sut(), event, 30.seconds)
                 }
             }
         }
@@ -96,8 +97,8 @@ class NoaaSolarCalculatorTest : DescribeSpec({
         context("when the time zone's daylight saving time shifts clocks by 30 minutes") {
             it("gives each time within 30 seconds of the reference") {
                 val references = REFERENCE_TIMES.filter { it.timeZone == TimeZone.of("Australia/Lord_Howe") }
-                checkAll(Exhaustive.collection(references)) { reference ->
-                    reference.shouldMatchCalculatedTimesWithin(sut(), 30.seconds)
+                checkAll(Exhaustive.collection(references.clearEvents())) { (reference, event) ->
+                    reference.shouldMatchCalculatedTimeWithin(sut(), event, 30.seconds)
                 }
             }
         }
@@ -107,8 +108,8 @@ class NoaaSolarCalculatorTest : DescribeSpec({
                 val references = REFERENCE_TIMES.filter {
                     it.utcOffsetAtStartOfDate() != it.utcOffsetAtStartOfNextDate()
                 }
-                checkAll(Exhaustive.collection(references)) { reference ->
-                    reference.shouldMatchCalculatedTimesWithin(sut(), 30.seconds)
+                checkAll(Exhaustive.collection(references.clearEvents())) { (reference, event) ->
+                    reference.shouldMatchCalculatedTimeWithin(sut(), event, 30.seconds)
                 }
             }
         }
@@ -345,23 +346,25 @@ private fun ReferenceTimes.clears(event: SolarEvent): Boolean {
 }
 
 /**
- * Asserts that each solar event that [calculator] calculates at [coordinates] on this
- * reference's date and in its time zone is within [tolerance] of this reference's time, and that it
- * has no time when this reference has none. Skips events that the sun's altitude doesn't clear.
+ * Returns each event of each of these references whose angle the sun's altitude clears, paired
+ * with its reference.
  */
-private fun ReferenceTimes.shouldMatchCalculatedTimesWithin(
+private fun List<ReferenceTimes>.clearEvents(): List<Pair<ReferenceTimes, SolarEvent>> =
+    flatMap { reference -> SolarEvent.entries.filter { reference.clears(it) }.map { reference to it } }
+
+/**
+ * Asserts that the time of [event] that [calculator] calculates at [coordinates] on this
+ * reference's date and in its time zone is within [tolerance] of this reference's time, or that
+ * both are `null`.
+ */
+private fun ReferenceTimes.shouldMatchCalculatedTimeWithin(
     calculator: SolarCalculator,
+    event: SolarEvent,
     tolerance: Duration,
     coordinates: Coordinates = this.coordinates,
 ) {
-    val reference = this
-    assertSoftly {
-        for (event in SolarEvent.entries.filter { reference.clears(it) }) {
-            withClue("$place on $date in $timeZone: $event") {
-                event.calculate(calculator, coordinates, date, timeZone)
-                    .shouldBeWithin(tolerance, event.referenceTime(reference))
-            }
-        }
+    withClue("$place on $date in $timeZone: $event") {
+        event.calculate(calculator, coordinates, date, timeZone).shouldBeWithin(tolerance, event.referenceTime(this))
     }
 }
 
