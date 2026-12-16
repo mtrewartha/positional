@@ -30,7 +30,9 @@ Behavior marked _(pending POS-n)_ is intended but not yet implemented; the marke
     - On a day when daylight saving time starts or ends, each time uses the UTC offset in effect at that moment. _(pending [POS-111](https://linear.app/trewartha/issue/POS-111))_
     - Times depend only on the coordinates, the date, and the time zone, never on when the calculation runs. _(pending [POS-111](https://linear.app/trewartha/issue/POS-111))_
   - Dates:
-    - A solar event gets no time when the sun never reaches its angle that day. This happens during polar night, during midnight sun, and when the sun sets but never gets as low as a twilight's depth.
+    - A solar event gets no time when the sun doesn't cross its angle that day, either because the sun stays above that angle all day or because it stays below it all day.
+    - Sunrise and sunset get no time during polar night and during midnight sun.
+    - A twilight event gets no time when the sun never gets as low as the twilight's depth, even if the sun sets, or when the sun never gets as high as that depth.
     - An event belongs to the local date on which it occurs, even when the sun reaches its angle on a neighboring date in UTC. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
     - A date a time zone skipped has no times. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
     - A calculation never fails, for any finite coordinates, date, and time zone. _(pending [POS-114](https://linear.app/trewartha/issue/POS-114))_
@@ -48,7 +50,8 @@ Behavior marked _(pending POS-n)_ is intended but not yet implemented; the marke
 - [ ] Each of the eight solar events gets a time of day in the given time zone when it occurs.
 - [ ] Sunrise and sunset get no time during polar night.
 - [ ] Sunrise and sunset get no time during midnight sun.
-- [ ] A twilight event gets no time when the sun sets but never gets as low as that twilight's depth.
+- [ ] A twilight event gets no time when the sun never gets as low as that twilight's depth, even if the sun sets.
+- [ ] A twilight event gets no time when the sun never gets as high as that twilight's depth.
 - [ ] Times between 72°S and 72°N are within 30 seconds of the NOAA Solar Calculator. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
 - [ ] Times beyond 72° of latitude are within 1 minute of the NOAA Solar Calculator. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
 - [ ] Times in time zones with a UTC offset that isn't a whole number of hours are within 30 seconds of the NOAA Solar Calculator. _(pending [POS-112](https://linear.app/trewartha/issue/POS-112))_
@@ -85,7 +88,16 @@ Scenario: Twilight that never ends
   Given a place where the sun sets but never gets 6° below the horizon
   When the solar times are calculated for that date
   Then sunset has a time
+  And civil dawn has no time
   And civil dusk has no time
+
+Scenario: Twilight that never starts
+  Given a place where the sun stays more than 6° below the horizon all day
+  When the solar times are calculated for that date
+  Then civil dawn has no time
+  And civil dusk has no time
+  And sunrise has no time
+  And sunset has no time
 
 @pending @POS-115
 Scenario Outline: Accuracy between 72°S and 72°N
