@@ -53,10 +53,7 @@ public fun SunView(
     SunView(
         state = state,
         contentPadding = contentPadding,
-        onSelectedDateDecrement = viewModel::onSelectedDateDecrement,
-        onDateSelection = viewModel::onSelectedDateChange,
-        onSelectedDateIncrement = viewModel::onSelectedDateIncrement,
-        onJumpToTodayClick = viewModel::onSelectedDateChangedToToday,
+        onAction = viewModel::onAction,
         onHelpClick = onHelpClick,
     )
 }
@@ -65,10 +62,7 @@ public fun SunView(
 internal fun SunView(
     state: SunState,
     contentPadding: PaddingValues,
-    onSelectedDateDecrement: () -> Unit,
-    onDateSelection: (LocalDate) -> Unit,
-    onSelectedDateIncrement: () -> Unit,
-    onJumpToTodayClick: () -> Unit,
+    onAction: (SunAction) -> Unit,
     onHelpClick: () -> Unit
 ) {
     Column(
@@ -105,13 +99,13 @@ internal fun SunView(
         Spacer(modifier = Modifier.height(24.dp))
         SunDateControls(
             selectedDate = state.selectedDate,
-            onPreviousDayClick = onSelectedDateDecrement,
-            onDateSelection = onDateSelection,
-            onNextDayClick = onSelectedDateIncrement,
+            onPreviousDayClick = { onAction(SunAction.SelectPreviousDay) },
+            onDateSelection = { onAction(SunAction.SelectDate(it)) },
+            onNextDayClick = { onAction(SunAction.SelectNextDay) },
         )
         Spacer(modifier = Modifier.height(24.dp))
         OutlinedButton(
-            onClick = onJumpToTodayClick,
+            onClick = { onAction(SunAction.SelectToday) },
             enabled = state.todaysDate != state.selectedDate
         ) {
             Text(stringResource(R.string.feature_sun_ui_button_today))
@@ -148,10 +142,7 @@ private fun LoadingPreview() {
                     astronomicalDusk = State.Loading
                 ),
                 contentPadding = PaddingValues(),
-                onSelectedDateDecrement = {},
-                onDateSelection = {},
-                onSelectedDateIncrement = {},
-                onJumpToTodayClick = {},
+                onAction = {},
                 onHelpClick = {}
             )
         }
@@ -178,10 +169,7 @@ private fun LoadedPreview() {
                         astronomicalDusk = State.Loaded(LocalTime(12, 0, 0))
                     ),
                     contentPadding = PaddingValues(),
-                    onSelectedDateDecrement = {},
-                    onDateSelection = {},
-                    onSelectedDateIncrement = {},
-                    onJumpToTodayClick = {},
+                    onAction = {},
                     onHelpClick = {}
                 )
             }

@@ -7,7 +7,6 @@
     <ID>MagicNumber:SunView.kt:12</ID>
     <ID>MagicNumber:SunView.kt:2024</ID>
     <ID>MagicNumber:SunriseSunsetColumn.kt:12</ID>
-    <ID>UnusedPrivateProperty:SunViewModel.kt:SunViewModel$private val solarTimesRepository: SolarTimesRepository</ID>
     <ID>UseOrEmpty:SunDateControls.kt:selectedDate ?.let { LocalDateTimeFormatter.current.formatFullDayOfWeek(it) } ?: ""</ID>
     <ID>UseOrEmpty:SunDateControls.kt:selectedDate?.let { LocalDateTimeFormatter.current.formatDate(it) } ?: ""</ID>
   </CurrentIssues>

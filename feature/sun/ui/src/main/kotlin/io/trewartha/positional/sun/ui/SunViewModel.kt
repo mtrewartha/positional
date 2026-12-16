@@ -10,7 +10,7 @@ import io.trewartha.positional.core.measurement.Coordinates
 import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.core.ui.flow.ForViewModel
 import io.trewartha.positional.location.Locator
-import io.trewartha.positional.sun.SolarTimesRepository
+import io.trewartha.positional.sun.SolarCalculator
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -39,7 +39,6 @@ import kotlinx.datetime.toLocalDateTime
 internal class SunViewModel(
     private val clock: Clock,
     locator: Locator,
-    private val solarTimesRepository: SolarTimesRepository
 ) : ViewModel() {
 
     private val coordinates: Flow<Coordinates> =
@@ -61,18 +60,21 @@ internal class SunViewModel(
 
     public val state: StateFlow<SunState> =
         combine(todaysDate, selectedDate, coordinates) { todaysDate, selectedDate, coordinates ->
-            with(solarTimesRepository) {
+            val timeZone = TimeZone.currentSystemDefault()
+            with(SolarCalculator) {
                 SunState(
                     todaysDate = todaysDate,
                     selectedDate = selectedDate,
-                    astronomicalDawn = State.Loaded(getAstronomicalDawn(coordinates, selectedDate)),
-                    nauticalDawn = State.Loaded(getNauticalDawn(coordinates, selectedDate)),
-                    civilDawn = State.Loaded(getCivilDawn(coordinates, selectedDate)),
-                    sunrise = State.Loaded(getSunrise(coordinates, selectedDate)),
-                    sunset = State.Loaded(getSunset(coordinates, selectedDate)),
-                    civilDusk = State.Loaded(getCivilDusk(coordinates, selectedDate)),
-                    nauticalDusk = State.Loaded(getNauticalDusk(coordinates, selectedDate)),
-                    astronomicalDusk = State.Loaded(getAstronomicalDusk(coordinates, selectedDate))
+                    astronomicalDawn =
+                        State.Loaded(getAstronomicalDawn(coordinates, selectedDate, timeZone)),
+                    nauticalDawn = State.Loaded(getNauticalDawn(coordinates, selectedDate, timeZone)),
+                    civilDawn = State.Loaded(getCivilDawn(coordinates, selectedDate, timeZone)),
+                    sunrise = State.Loaded(getSunrise(coordinates, selectedDate, timeZone)),
+                    sunset = State.Loaded(getSunset(coordinates, selectedDate, timeZone)),
+                    civilDusk = State.Loaded(getCivilDusk(coordinates, selectedDate, timeZone)),
+                    nauticalDusk = State.Loaded(getNauticalDusk(coordinates, selectedDate, timeZone)),
+                    astronomicalDusk =
+                        State.Loaded(getAstronomicalDusk(coordinates, selectedDate, timeZone))
                 )
             }
         }.stateIn(
@@ -92,19 +94,12 @@ internal class SunViewModel(
             )
         )
 
-    public fun onSelectedDateChange(date: LocalDate) {
-        selectedDate.update { date }
-    }
-
-    public fun onSelectedDateChangedToToday() {
-        selectedDate.update { today }
-    }
-
-    public fun onSelectedDateDecrement() {
-        selectedDate.update { it - DatePeriod(days = 1) }
-    }
-
-    public fun onSelectedDateIncrement() {
-        selectedDate.update { it + DatePeriod(days = 1) }
+    public fun onAction(action: SunAction) {
+        when (action) {
+            is SunAction.SelectDate -> selectedDate.update { action.date }
+            SunAction.SelectPreviousDay -> selectedDate.update { it - DatePeriod(days = 1) }
+            SunAction.SelectNextDay -> selectedDate.update { it + DatePeriod(days = 1) }
+            SunAction.SelectToday -> selectedDate.update { today }
+        }
     }
 }

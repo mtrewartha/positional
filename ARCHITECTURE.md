@@ -7,8 +7,8 @@ This document describes structure and data flow only.
 
 One process, one Activity (`MainActivity`), all UI in Jetpack Compose. `MainView` gates everything
 behind the fine location permission, then shows four tabs: Location, Compass, Sun, and Settings.
-Each feature exposes a domain interface backed by an Android system service or a pure calculation,
-and a ViewModel per screen turns those `Flow`s into `StateFlow` state for its View.
+Each feature exposes a domain interface backed by an Android system service, or a pure calculation,
+and a ViewModel per screen turns their results into `StateFlow` state for its View.
 
 ```mermaid
 graph TD
@@ -28,7 +28,7 @@ graph TD
 
     location_ui & compass_ui & sun_ui & settings_ui --> core_ui[core:ui]
     location & compass & sun & settings --> measurement[core:measurement]
-    location & compass & sun & settings & core_ui --> di[core:di]
+    location & compass & settings & core_ui --> di[core:di]
 ```
 
 `core:error` (boundary error handling) and `core:test` (shared test utilities) sit beside this
@@ -41,7 +41,7 @@ graph and are pulled in where needed. `app` also depends directly on `feature:lo
 |---|---|---|---|
 | Location | `Locator.location: Flow<Location>` | `AospLocator` (`aosp`), `GmsLocator` (`gms`, falls back to `AospLocator`) | `LocationManager` / `FusedLocationProviderClient` |
 | Compass | `Compass.azimuth: Flow<Azimuth>` | `AospCompass`; the binding is `null` when the device lacks the accelerometer, magnetometer, or rotation-vector sensor | `SensorManager` |
-| Sun | `SolarTimesRepository` | `MainSolarTimesRepository` (pure Kotlin, no Android) | `com.luckycatlabs:SunriseSunsetCalculator` |
+| Sun | None: `SolarCalculator` is an `object` | `SolarCalculator` (pure Kotlin, no Android) | Equations of the NOAA Solar Calculator |
 | Settings | `SettingsRepository` | `DataStoreSettingsRepository` | Proto DataStore file `settings.proto`, schema in `feature/settings/src/main/proto`, generated with Wire |
 
 Cross-feature reuse happens at the domain layer: the Compass screen reads `Locator` to compute
@@ -114,8 +114,9 @@ declare their own test libraries beyond the Kotest runner. JUnit 4 and Robolectr
 
 ## Test seams
 
-Every domain module publishes `testFixtures` with a fake of its interface (`TestLocator`,
-`TestCompass`, `TestSolarTimesRepository`, `TestSettingsRepository`), and most also publish
-`RandomFixtures.kt` generators for their models. ViewModel specs in `ui` modules depend on those
-fixtures rather than on real implementations. `core:test` holds the shared building blocks
+Every domain module with an interface publishes `testFixtures` with a fake of it (`TestLocator`,
+`TestCompass`, `TestSettingsRepository`), and most also publish `RandomFixtures.kt` generators for
+their models. ViewModel specs in `ui` modules depend on those fixtures rather than on real
+implementations. `feature:sun` has no interface: `SolarCalculator` is pure and deterministic, so
+`SunViewModelTest` uses it directly. `core:test` holds the shared building blocks
 (`FakeClock`, random value generators).

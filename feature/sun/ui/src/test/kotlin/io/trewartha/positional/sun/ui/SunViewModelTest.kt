@@ -4,13 +4,14 @@ import app.cash.turbine.test
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.trewartha.positional.core.measurement.Coordinates
 import io.trewartha.positional.core.measurement.GeodeticCoordinates
 import io.trewartha.positional.core.measurement.degrees
 import io.trewartha.positional.core.test.FakeClock
 import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.location.Location
 import io.trewartha.positional.location.TestLocator
-import io.trewartha.positional.sun.TestSolarTimesRepository
+import io.trewartha.positional.sun.SolarCalculator
 import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -26,8 +27,7 @@ class SunViewModelTest : DescribeSpec({
     fun sut(
         clock: Clock,
         locator: TestLocator = TestLocator(),
-        solarTimesRepository: TestSolarTimesRepository = TestSolarTimesRepository(),
-    ): SunViewModel = SunViewModel(clock, locator, solarTimesRepository)
+    ): SunViewModel = SunViewModel(clock, locator)
 
     describe("today's date") {
         context("just after initialization") {
@@ -94,32 +94,14 @@ class SunViewModelTest : DescribeSpec({
                     val today = LocalDate(2024, Month.JANUARY, 1)
                     val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
                     val locator = TestLocator()
-                    val solarTimesRepository = TestSolarTimesRepository()
                     val subject = sut(
                         clock = clock,
                         locator = locator,
-                        solarTimesRepository = solarTimesRepository,
                     )
                     val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
                     val expectedSelectedDate = today + DatePeriod(days = 1)
                     subject.state.test {
                         awaitItem() // Ignore the current state
-                        solarTimesRepository.setAstronomicalDawn(
-                            coordinates,
-                            today,
-                            LocalTime(0, 0, 0)
-                        )
-                        solarTimesRepository.setNauticalDawn(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setCivilDawn(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setSunrise(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setSunset(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setCivilDusk(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setNauticalDusk(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setAstronomicalDusk(
-                            coordinates,
-                            today,
-                            LocalTime(0, 0, 0)
-                        )
                         locator.setLocation(
                             Location(
                                 today.atStartOfDayIn(TimeZone.currentSystemDefault()),
@@ -128,7 +110,7 @@ class SunViewModelTest : DescribeSpec({
                         )
                         awaitItem()
 
-                        subject.onSelectedDateChange(expectedSelectedDate)
+                        subject.onAction(SunAction.SelectDate(expectedSelectedDate))
 
                         awaitItem().selectedDate.shouldBe(expectedSelectedDate)
                     }
@@ -140,31 +122,13 @@ class SunViewModelTest : DescribeSpec({
                     val today = LocalDate(2024, Month.JANUARY, 1)
                     val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
                     val locator = TestLocator()
-                    val solarTimesRepository = TestSolarTimesRepository()
                     val subject = sut(
                         clock = clock,
                         locator = locator,
-                        solarTimesRepository = solarTimesRepository,
                     )
                     val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
                     subject.state.test {
                         awaitItem() // Ignore the current state
-                        solarTimesRepository.setAstronomicalDawn(
-                            coordinates,
-                            today,
-                            LocalTime(0, 0, 0)
-                        )
-                        solarTimesRepository.setNauticalDawn(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setCivilDawn(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setSunrise(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setSunset(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setCivilDusk(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setNauticalDusk(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setAstronomicalDusk(
-                            coordinates,
-                            today,
-                            LocalTime(0, 0, 0)
-                        )
                         locator.setLocation(
                             Location(
                                 today.atStartOfDayIn(TimeZone.currentSystemDefault()),
@@ -173,7 +137,7 @@ class SunViewModelTest : DescribeSpec({
                         )
                         awaitItem()
 
-                        subject.onSelectedDateDecrement()
+                        subject.onAction(SunAction.SelectPreviousDay)
 
                         awaitItem().selectedDate.shouldBe(today - DatePeriod(days = 1))
                     }
@@ -185,31 +149,13 @@ class SunViewModelTest : DescribeSpec({
                     val today = LocalDate(2024, Month.JANUARY, 1)
                     val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
                     val locator = TestLocator()
-                    val solarTimesRepository = TestSolarTimesRepository()
                     val subject = sut(
                         clock = clock,
                         locator = locator,
-                        solarTimesRepository = solarTimesRepository,
                     )
                     val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
                     subject.state.test {
                         awaitItem() // Ignore the current state
-                        solarTimesRepository.setAstronomicalDawn(
-                            coordinates,
-                            today,
-                            LocalTime(0, 0, 0)
-                        )
-                        solarTimesRepository.setNauticalDawn(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setCivilDawn(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setSunrise(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setSunset(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setCivilDusk(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setNauticalDusk(coordinates, today, LocalTime(0, 0, 0))
-                        solarTimesRepository.setAstronomicalDusk(
-                            coordinates,
-                            today,
-                            LocalTime(0, 0, 0)
-                        )
                         locator.setLocation(
                             Location(
                                 today.atStartOfDayIn(TimeZone.currentSystemDefault()),
@@ -218,7 +164,7 @@ class SunViewModelTest : DescribeSpec({
                         )
                         awaitItem()
 
-                        subject.onSelectedDateIncrement()
+                        subject.onAction(SunAction.SelectNextDay)
 
                         awaitItem().selectedDate.shouldBe(today + DatePeriod(days = 1))
                     }
@@ -231,31 +177,13 @@ class SunViewModelTest : DescribeSpec({
                         val today = LocalDate(2024, Month.JANUARY, 1)
                         val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
                         val locator = TestLocator()
-                        val solarTimesRepository = TestSolarTimesRepository()
                         val subject = sut(
                             clock = clock,
                             locator = locator,
-                            solarTimesRepository = solarTimesRepository,
                         )
                         val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
                         subject.state.test {
                             awaitItem() // Ignore the current state
-                            solarTimesRepository.setAstronomicalDawn(
-                                coordinates,
-                                today,
-                                LocalTime(0, 0, 0)
-                            )
-                            solarTimesRepository.setNauticalDawn(coordinates, today, LocalTime(0, 0, 0))
-                            solarTimesRepository.setCivilDawn(coordinates, today, LocalTime(0, 0, 0))
-                            solarTimesRepository.setSunrise(coordinates, today, LocalTime(0, 0, 0))
-                            solarTimesRepository.setSunset(coordinates, today, LocalTime(0, 0, 0))
-                            solarTimesRepository.setCivilDusk(coordinates, today, LocalTime(0, 0, 0))
-                            solarTimesRepository.setNauticalDusk(coordinates, today, LocalTime(0, 0, 0))
-                            solarTimesRepository.setAstronomicalDusk(
-                                coordinates,
-                                today,
-                                LocalTime(0, 0, 0)
-                            )
                             locator.setLocation(
                                 Location(
                                     today.atStartOfDayIn(TimeZone.currentSystemDefault()),
@@ -265,10 +193,10 @@ class SunViewModelTest : DescribeSpec({
                             awaitItem()
 
                             val differentDate = today + DatePeriod(days = 5)
-                            subject.onSelectedDateChange(differentDate)
+                            subject.onAction(SunAction.SelectDate(differentDate))
                             awaitItem()
 
-                            subject.onSelectedDateChangedToToday()
+                            subject.onAction(SunAction.SelectToday)
 
                             awaitItem().selectedDate.shouldBe(today)
                         }
@@ -300,147 +228,81 @@ class SunViewModelTest : DescribeSpec({
             }
         }
 
-        context("when solar times are available for today") {
-            context("when the locator emits a location") {
-                it("are the times for that location on today's date") {
-                    val today = LocalDate(2024, Month.JANUARY, 1)
-                    val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
-                    val locator = TestLocator()
-                    val solarTimesRepository = TestSolarTimesRepository()
-                    val subject = sut(
-                        clock = clock,
-                        locator = locator,
-                        solarTimesRepository = solarTimesRepository,
-                    )
-                    val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
-                    val expectedAstronomicalDawn = LocalTime(0, 0, 1)
-                    val expectedNauticalDawn = LocalTime(0, 0, 2)
-                    val expectedCivilDawn = LocalTime(0, 0, 3)
-                    val expectedSunrise = LocalTime(0, 0, 4)
-                    val expectedSunset = LocalTime(0, 0, 5)
-                    val expectedCivilDusk = LocalTime(0, 0, 6)
-                    val expectedNauticalDusk = LocalTime(0, 0, 7)
-                    val expectedAstronomicalDusk = LocalTime(0, 0, 8)
-                    subject.state.test {
-                        solarTimesRepository.setAstronomicalDawn(
-                            coordinates,
-                            today,
-                            expectedAstronomicalDawn
-                        )
-                        solarTimesRepository.setNauticalDawn(coordinates, today, expectedNauticalDawn)
-                        solarTimesRepository.setCivilDawn(coordinates, today, expectedCivilDawn)
-                        solarTimesRepository.setSunrise(coordinates, today, expectedSunrise)
-                        solarTimesRepository.setSunset(coordinates, today, expectedSunset)
-                        solarTimesRepository.setCivilDusk(coordinates, today, expectedCivilDusk)
-                        solarTimesRepository.setNauticalDusk(coordinates, today, expectedNauticalDusk)
-                        solarTimesRepository.setAstronomicalDusk(
-                            coordinates,
-                            today,
-                            expectedAstronomicalDusk
-                        )
-                        awaitItem() // Ignore the current state
+        context("when the locator emits a location") {
+            it("are the calculated times for that location on today's date") {
+                val today = LocalDate(2024, Month.JANUARY, 1)
+                val timeZone = TimeZone.currentSystemDefault()
+                val clock = FakeClock(today.atStartOfDayIn(timeZone))
+                val locator = TestLocator()
+                val subject = sut(clock = clock, locator = locator)
+                val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
+                subject.state.test {
+                    awaitItem() // Ignore the current state
 
-                        locator.setLocation(
-                            Location(
-                                today.atStartOfDayIn(TimeZone.currentSystemDefault()),
-                                coordinates
-                            )
-                        )
-                        val result = awaitItem()
+                    locator.setLocation(Location(today.atStartOfDayIn(timeZone), coordinates))
 
-                        result.astronomicalDawn.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                            .dataOrNull.shouldBe(expectedAstronomicalDawn)
-                        result.nauticalDawn.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                            .dataOrNull.shouldBe(expectedNauticalDawn)
-                        result.civilDawn.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                            .dataOrNull.shouldBe(expectedCivilDawn)
-                        result.sunrise.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                            .dataOrNull.shouldBe(expectedSunrise)
-                        result.sunset.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                            .dataOrNull.shouldBe(expectedSunset)
-                        result.civilDusk.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                            .dataOrNull.shouldBe(expectedCivilDusk)
-                        result.nauticalDusk.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                            .dataOrNull.shouldBe(expectedNauticalDusk)
-                        result.astronomicalDusk.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                            .dataOrNull.shouldBe(expectedAstronomicalDusk)
-                    }
+                    awaitItem().loadedTimes() shouldBe calculatedTimes(coordinates, today, timeZone)
                 }
             }
-        }
 
-        context("when solar times are available for another date") {
-            context("when the locator has emitted a location") {
-                context("when the user selects that date") {
-                    it("are updated for the new date") {
-                        val today = LocalDate(2024, Month.JANUARY, 1)
-                        val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
-                        val locator = TestLocator()
-                        val solarTimesRepository = TestSolarTimesRepository()
-                        val subject = sut(
-                            clock = clock,
-                            locator = locator,
-                            solarTimesRepository = solarTimesRepository,
-                        )
-                        val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
-                        val jan2nd = today + DatePeriod(days = 1)
-                        val expectedAstronomicalDawn = LocalTime(0, 0, 1)
-                        val expectedNauticalDawn = LocalTime(0, 0, 2)
-                        val expectedCivilDawn = LocalTime(0, 0, 3)
-                        val expectedSunrise = LocalTime(0, 0, 4)
-                        val expectedSunset = LocalTime(0, 0, 5)
-                        val expectedCivilDusk = LocalTime(0, 0, 6)
-                        val expectedNauticalDusk = LocalTime(0, 0, 7)
-                        val expectedAstronomicalDusk = LocalTime(0, 0, 8)
-                        subject.state.test {
-                            awaitItem() // Ignore the current state
-                            solarTimesRepository.setAstronomicalDawn(
-                                coordinates,
-                                jan2nd,
-                                expectedAstronomicalDawn
-                            )
-                            solarTimesRepository.setNauticalDawn(coordinates, jan2nd, expectedNauticalDawn)
-                            solarTimesRepository.setCivilDawn(coordinates, jan2nd, expectedCivilDawn)
-                            solarTimesRepository.setSunrise(coordinates, jan2nd, expectedSunrise)
-                            solarTimesRepository.setSunset(coordinates, jan2nd, expectedSunset)
-                            solarTimesRepository.setCivilDusk(coordinates, jan2nd, expectedCivilDusk)
-                            solarTimesRepository.setNauticalDusk(coordinates, jan2nd, expectedNauticalDusk)
-                            solarTimesRepository.setAstronomicalDusk(
-                                coordinates,
-                                jan2nd,
-                                expectedAstronomicalDusk
-                            )
-                            locator.setLocation(
-                                Location(
-                                    today.atStartOfDayIn(TimeZone.currentSystemDefault()),
-                                    coordinates
-                                )
-                            )
-                            awaitItem()
+            context("when the user selects another date") {
+                it("are the calculated times for that location on the new date") {
+                    val today = LocalDate(2024, Month.JANUARY, 1)
+                    val timeZone = TimeZone.currentSystemDefault()
+                    val clock = FakeClock(today.atStartOfDayIn(timeZone))
+                    val locator = TestLocator()
+                    val subject = sut(clock = clock, locator = locator)
+                    val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
+                    val newDate = LocalDate(2024, Month.JUNE, 21)
+                    subject.state.test {
+                        awaitItem() // Ignore the current state
+                        locator.setLocation(Location(today.atStartOfDayIn(timeZone), coordinates))
+                        awaitItem()
 
-                            subject.onSelectedDateChange(jan2nd)
-                            val result = awaitItem()
+                        subject.onAction(SunAction.SelectDate(newDate))
 
-                            result.astronomicalDawn.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                                .dataOrNull.shouldBe(expectedAstronomicalDawn)
-                            result.nauticalDawn.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                                .dataOrNull.shouldBe(expectedNauticalDawn)
-                            result.civilDawn.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                                .dataOrNull.shouldBe(expectedCivilDawn)
-                            result.sunrise.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                                .dataOrNull.shouldBe(expectedSunrise)
-                            result.sunset.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                                .dataOrNull.shouldBe(expectedSunset)
-                            result.civilDusk.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                                .dataOrNull.shouldBe(expectedCivilDusk)
-                            result.nauticalDusk.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                                .dataOrNull.shouldBe(expectedNauticalDusk)
-                            result.astronomicalDusk.shouldBeInstanceOf<State.Loaded<LocalTime?>>()
-                                .dataOrNull.shouldBe(expectedAstronomicalDusk)
-                        }
+                        awaitItem().loadedTimes() shouldBe calculatedTimes(coordinates, newDate, timeZone)
                     }
                 }
             }
         }
     }
 })
+
+/**
+ * Returns the eight solar times in this state, from astronomical dawn to astronomical dusk, failing
+ * if any of them isn't loaded.
+ */
+private fun SunState.loadedTimes(): List<LocalTime?> =
+    listOf(
+        astronomicalDawn,
+        nauticalDawn,
+        civilDawn,
+        sunrise,
+        sunset,
+        civilDusk,
+        nauticalDusk,
+        astronomicalDusk
+    ).map { it.shouldBeInstanceOf<State.Loaded<LocalTime?>>().dataOrNull }
+
+/**
+ * Returns the eight solar times that [SolarCalculator] gives for [coordinates] on [date] in
+ * [timeZone], from astronomical dawn to astronomical dusk.
+ */
+private fun calculatedTimes(
+    coordinates: Coordinates,
+    date: LocalDate,
+    timeZone: TimeZone
+): List<LocalTime?> =
+    with(SolarCalculator) {
+        listOf(
+            getAstronomicalDawn(coordinates, date, timeZone),
+            getNauticalDawn(coordinates, date, timeZone),
+            getCivilDawn(coordinates, date, timeZone),
+            getSunrise(coordinates, date, timeZone),
+            getSunset(coordinates, date, timeZone),
+            getCivilDusk(coordinates, date, timeZone),
+            getNauticalDusk(coordinates, date, timeZone),
+            getAstronomicalDusk(coordinates, date, timeZone)
+        )
+    }
