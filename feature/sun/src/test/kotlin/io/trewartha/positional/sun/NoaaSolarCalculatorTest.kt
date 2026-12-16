@@ -3,7 +3,6 @@ package io.trewartha.positional.sun
 import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.shouldContainOnlyNulls
 import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -19,6 +18,7 @@ import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.arbitrary.of
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.collection
+import io.kotest.property.exhaustive.enum
 import io.kotest.property.exhaustive.of
 import io.trewartha.positional.core.measurement.Coordinates
 import io.trewartha.positional.core.measurement.GeodeticCoordinates
@@ -142,10 +142,10 @@ class NoaaSolarCalculatorTest : DescribeSpec({
 
         context("when the time zone skipped the date") {
             it("gives no times") {
-                val apia = GeodeticCoordinates((-13.83).degrees, (-171.76).degrees)
-                val timeZone = TimeZone.of("Pacific/Apia")
-                val date = LocalDate(2011, Month.DECEMBER, 30)
-                SolarEvent.entries.map { it.calculate(sut(), apia, date, timeZone) }.shouldContainOnlyNulls()
+                val apia = Place(-13.83, -171.76, "Pacific/Apia", LocalDate(2011, Month.DECEMBER, 30))
+                checkAll(Exhaustive.enum<SolarEvent>()) { event ->
+                    apia.shouldHaveNoTime(sut(), event)
+                }
             }
         }
 
@@ -157,11 +157,10 @@ class NoaaSolarCalculatorTest : DescribeSpec({
                         Place(-77.85, 166.67, "Antarctica/McMurdo", LocalDate(2023, Month.JUNE, 21)),
                         Place(90.0, 0.0, "Etc/UTC", LocalDate(2023, Month.DECEMBER, 21)),
                         Place(-90.0, 0.0, "Etc/UTC", LocalDate(2023, Month.JUNE, 21)),
-                    )
-                ) { place ->
-                    listOf(SolarEvent.SUNRISE, SolarEvent.SUNSET)
-                        .map { it.calculate(sut(), place.coordinates, place.date, place.timeZone) }
-                        .shouldContainOnlyNulls()
+                    ),
+                    Exhaustive.of(SolarEvent.SUNRISE, SolarEvent.SUNSET),
+                ) { place, event ->
+                    place.shouldHaveNoTime(sut(), event)
                 }
             }
         }
@@ -176,11 +175,10 @@ class NoaaSolarCalculatorTest : DescribeSpec({
                         Place(-68.58, 77.97, "Antarctica/Davis", LocalDate(2023, Month.DECEMBER, 21)),
                         Place(90.0, 0.0, "Etc/UTC", LocalDate(2023, Month.JUNE, 21)),
                         Place(-90.0, 0.0, "Etc/UTC", LocalDate(2023, Month.DECEMBER, 21)),
-                    )
-                ) { place ->
-                    listOf(SolarEvent.SUNRISE, SolarEvent.SUNSET)
-                        .map { it.calculate(sut(), place.coordinates, place.date, place.timeZone) }
-                        .shouldContainOnlyNulls()
+                    ),
+                    Exhaustive.of(SolarEvent.SUNRISE, SolarEvent.SUNSET),
+                ) { place, event ->
+                    place.shouldHaveNoTime(sut(), event)
                 }
             }
         }
@@ -189,14 +187,13 @@ class NoaaSolarCalculatorTest : DescribeSpec({
             val torshavn = Place(62.01, -6.77, "Atlantic/Faroe", LocalDate(2023, Month.JUNE, 21))
 
             it("gives sunset a time") {
-                sut().getSunset(torshavn.coordinates, torshavn.date, torshavn.timeZone)
-                    .shouldNotBeNull()
+                torshavn.shouldHaveTime(sut(), SolarEvent.SUNSET)
             }
 
             it("gives civil dawn and civil dusk no time") {
-                listOf(SolarEvent.CIVIL_DAWN, SolarEvent.CIVIL_DUSK)
-                    .map { it.calculate(sut(), torshavn.coordinates, torshavn.date, torshavn.timeZone) }
-                    .shouldContainOnlyNulls()
+                checkAll(Exhaustive.of(SolarEvent.CIVIL_DAWN, SolarEvent.CIVIL_DUSK)) { event ->
+                    torshavn.shouldHaveNoTime(sut(), event)
+                }
             }
         }
 
@@ -204,18 +201,15 @@ class NoaaSolarCalculatorTest : DescribeSpec({
             val edinburgh = Place(55.95, -3.19, "Europe/London", LocalDate(2023, Month.JUNE, 21))
 
             it("gives civil dawn and civil dusk a time") {
-                assertSoftly {
-                    sut().getCivilDawn(edinburgh.coordinates, edinburgh.date, edinburgh.timeZone)
-                        .shouldNotBeNull()
-                    sut().getCivilDusk(edinburgh.coordinates, edinburgh.date, edinburgh.timeZone)
-                        .shouldNotBeNull()
+                checkAll(Exhaustive.of(SolarEvent.CIVIL_DAWN, SolarEvent.CIVIL_DUSK)) { event ->
+                    edinburgh.shouldHaveTime(sut(), event)
                 }
             }
 
             it("gives nautical dawn and nautical dusk no time") {
-                listOf(SolarEvent.NAUTICAL_DAWN, SolarEvent.NAUTICAL_DUSK)
-                    .map { it.calculate(sut(), edinburgh.coordinates, edinburgh.date, edinburgh.timeZone) }
-                    .shouldContainOnlyNulls()
+                checkAll(Exhaustive.of(SolarEvent.NAUTICAL_DAWN, SolarEvent.NAUTICAL_DUSK)) { event ->
+                    edinburgh.shouldHaveNoTime(sut(), event)
+                }
             }
         }
 
@@ -226,27 +220,22 @@ class NoaaSolarCalculatorTest : DescribeSpec({
             )
 
             it("gives civil dawn, sunrise, sunset, and civil dusk no time") {
-                checkAll(placesBelowSixDegrees) { place ->
-                    val events = listOf(
-                        SolarEvent.CIVIL_DAWN,
-                        SolarEvent.SUNRISE,
-                        SolarEvent.SUNSET,
-                        SolarEvent.CIVIL_DUSK
-                    )
-                    events.map { it.calculate(sut(), place.coordinates, place.date, place.timeZone) }
-                        .shouldContainOnlyNulls()
+                val events = Exhaustive.of(
+                    SolarEvent.CIVIL_DAWN,
+                    SolarEvent.SUNRISE,
+                    SolarEvent.SUNSET,
+                    SolarEvent.CIVIL_DUSK
+                )
+                checkAll(placesBelowSixDegrees, events) { place, event ->
+                    place.shouldHaveNoTime(sut(), event)
                 }
             }
 
             context("when the sun gets less than 12° below the horizon") {
                 it("gives nautical dawn and nautical dusk a time") {
-                    checkAll(placesBelowSixDegrees) { place ->
-                        assertSoftly {
-                            sut().getNauticalDawn(place.coordinates, place.date, place.timeZone)
-                                .shouldNotBeNull()
-                            sut().getNauticalDusk(place.coordinates, place.date, place.timeZone)
-                                .shouldNotBeNull()
-                        }
+                    val events = Exhaustive.of(SolarEvent.NAUTICAL_DAWN, SolarEvent.NAUTICAL_DUSK)
+                    checkAll(placesBelowSixDegrees, events) { place, event ->
+                        place.shouldHaveTime(sut(), event)
                     }
                 }
             }
@@ -254,26 +243,45 @@ class NoaaSolarCalculatorTest : DescribeSpec({
 
         context("when the coordinates are at 180° of longitude") {
             it("gives the same times as at -180°") {
-                checkAll(Arb.latitude(), Arb.date(), Arb.timeZone()) { latitude, date, timeZone ->
+                checkAll(
+                    Exhaustive.enum<SolarEvent>(),
+                    Arb.latitude(),
+                    Arb.date(),
+                    Arb.timeZone()
+                ) { event, latitude, date, timeZone ->
                     val east = GeodeticCoordinates(latitude.degrees, 180.degrees)
                     val west = GeodeticCoordinates(latitude.degrees, (-180).degrees)
-                    SolarEvent.entries.map { it.calculate(sut(), east, date, timeZone) } shouldBe
-                        SolarEvent.entries.map { it.calculate(sut(), west, date, timeZone) }
+                    withClue("$event at $latitude° on $date in $timeZone") {
+                        event.calculate(sut(), east, date, timeZone) shouldBe
+                            event.calculate(sut(), west, date, timeZone)
+                    }
                 }
             }
         }
 
         it("doesn't fail") {
-            checkAll(Arb.finiteCoordinates(), Arb.anyDate(), Arb.timeZone()) { coordinates, date, timeZone ->
-                for (event in SolarEvent.entries) event.calculate(sut(), coordinates, date, timeZone)
+            checkAll(
+                Exhaustive.enum<SolarEvent>(),
+                Arb.finiteCoordinates(),
+                Arb.anyDate(),
+                Arb.timeZone()
+            ) { event, coordinates, date, timeZone ->
+                event.calculate(sut(), coordinates, date, timeZone)
             }
         }
 
         it("gives the same times on every call") {
-            checkAll(Arb.coordinates(), Arb.date(), Arb.timeZone()) { coordinates, date, timeZone ->
+            checkAll(
+                Exhaustive.enum<SolarEvent>(),
+                Arb.coordinates(),
+                Arb.date(),
+                Arb.timeZone()
+            ) { event, coordinates, date, timeZone ->
                 val subject = sut()
-                SolarEvent.entries.map { it.calculate(subject, coordinates, date, timeZone) } shouldBe
-                    SolarEvent.entries.map { it.calculate(subject, coordinates, date, timeZone) }
+                withClue("$event at $coordinates on $date in $timeZone") {
+                    event.calculate(subject, coordinates, date, timeZone) shouldBe
+                        event.calculate(subject, coordinates, date, timeZone)
+                }
             }
         }
     }
@@ -317,6 +325,24 @@ private data class Place(
 ) {
     val coordinates: GeodeticCoordinates get() = GeodeticCoordinates(latitude.degrees, longitude.degrees)
     val timeZone: TimeZone get() = TimeZone.of(timeZoneId)
+}
+
+/**
+ * Asserts that [calculator] calculates a time for [event] at this place.
+ */
+private fun Place.shouldHaveTime(calculator: SolarCalculator, event: SolarEvent) {
+    withClue("$this: $event") {
+        event.calculate(calculator, coordinates, date, timeZone).shouldNotBeNull()
+    }
+}
+
+/**
+ * Asserts that [calculator] calculates no time for [event] at this place.
+ */
+private fun Place.shouldHaveNoTime(calculator: SolarCalculator, event: SolarEvent) {
+    withClue("$this: $event") {
+        event.calculate(calculator, coordinates, date, timeZone).shouldBeNull()
+    }
 }
 
 private val ReferenceTimes.latitude: Double
