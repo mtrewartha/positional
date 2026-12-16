@@ -41,10 +41,9 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.datetime.toKotlinUtcOffset
 
-// Reference times come from Skyfield with NASA JPL's DE421 ephemeris (ReferenceTimes.kt, generated
-// by feature/sun/tools/reference_times.py). The accuracy tests skip an event when the sun's lowest
-// or highest altitude that day is within 1° of the event's angle, where a time is very sensitive to
-// small errors in the sun's position.
+// Reference times come from Skyfield with NASA JPL's DE421 ephemeris (ReferenceTimes.kt). The
+// accuracy tests skip an event when the sun's lowest or highest altitude that day is within 1° of
+// the event's angle, where a time is very sensitive to small errors in the sun's position.
 class SolarCalculatorTest : DescribeSpec({
 
     describe("calculating solar times") {

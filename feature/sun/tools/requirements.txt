@@ -1,2 +1,0 @@
-numpy==2.5.5
-skyfield==1.55

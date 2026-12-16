@@ -191,7 +191,7 @@ public object SolarCalculator {
 /**
  * Sun's position at [julianCentury], from the equations of the NOAA Solar Calculator.
  */
-@Suppress("MagicNumber") // The equations' coefficients are only meaningful in place
+@Suppress("MagicNumber") // Coefficients from https://gml.noaa.gov/grad/solcalc/main.js
 private class SunPosition(julianCentury: Double) {
 
     /**
