@@ -1,6 +1,7 @@
 package io.trewartha.positional.sun
 
 import io.trewartha.positional.core.measurement.Coordinates
+import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.cos
@@ -25,8 +26,11 @@ import kotlinx.datetime.toLocalDateTime
  * to the date on which it occurs in the time zone, even when it occurs on a different date in UTC.
  * A date that the time zone skipped has no events.
  *
- * NOAA states that its equations are accurate to within 1 minute between 72°S and 72°N, and to
- * within 10 minutes beyond.
+ * Compared with NASA JPL's DE421 ephemeris, each time is within 30 seconds between 72°S and 72°N,
+ * and within 1 minute beyond, when the sun's lowest and highest altitudes that day are both more
+ * than 1° from the event's angle. Closer to that angle, a small error in the sun's position moves
+ * the time by minutes, and near the start or end of polar night or midnight sun, an event can be
+ * on a neighboring date or missing.
  */
 public object SolarCalculator {
 
@@ -128,8 +132,8 @@ public object SolarCalculator {
      * Returns the instant of the event that the equations find for the UTC day [utcEpochDay] days
      * after 1970-01-01, or `null` if there is none.
      *
-     * The sun's position changes during the day, so this evaluates the equations at the start of
-     * the UTC day, then again at the result, as the NOAA Solar Calculator does.
+     * The sun's position changes during the day, so this evaluates the equations at a guess
+     * (solar noon), then again at each result until the result moves by less than a second.
      */
     private fun getEventInstant(
         utcEpochDay: Long,
@@ -139,17 +143,23 @@ public object SolarCalculator {
         rising: Boolean
     ): Instant? {
         val utcDayStartJulianDay = utcEpochDay + UNIX_EPOCH_JULIAN_DAY
-        val estimatedMinutes =
-            getEventMinutesAfterUtcDayStart(utcDayStartJulianDay, latitude, longitude, zenith, rising)
-                ?: return null
-        return getEventMinutesAfterUtcDayStart(
-            utcDayStartJulianDay + estimatedMinutes / MINUTES_PER_DAY,
-            latitude,
-            longitude,
-            zenith,
-            rising
-        )?.let { minutes ->
-            val epochSeconds = utcEpochDay * SECONDS_PER_DAY + minutes * SECONDS_PER_MINUTE
+        var minutes: Double? = MINUTES_PER_DAY / 2 - MINUTES_PER_DEGREE * longitude
+        var change = Double.POSITIVE_INFINITY
+        var passes = 0
+        while (minutes != null && change >= CONVERGENCE_MINUTES && passes < MAX_PASSES) {
+            val nextMinutes = getEventMinutesAfterUtcDayStart(
+                utcDayStartJulianDay + minutes / MINUTES_PER_DAY,
+                latitude,
+                longitude,
+                zenith,
+                rising
+            )
+            change = nextMinutes?.let { abs(it - minutes) } ?: 0.0
+            minutes = nextMinutes
+            passes++
+        }
+        return minutes?.let {
+            val epochSeconds = utcEpochDay * SECONDS_PER_DAY + it * SECONDS_PER_MINUTE
             Instant.fromEpochSeconds(epochSeconds.roundToLong())
         }
     }
@@ -272,3 +282,14 @@ private const val MINUTES_PER_DEGREE = 4.0
  * Most UTC days before or after a local date that an event on that date can come from.
  */
 private const val MAX_UTC_DAYS_FROM_DATE = 2
+
+/**
+ * Change in an event's time, in minutes, below which another pass of the equations isn't needed.
+ */
+private const val CONVERGENCE_MINUTES = 1.0 / 60.0
+
+/**
+ * Most passes of the equations for one event. Events converge in far fewer passes; this only
+ * bounds the work if one doesn't.
+ */
+private const val MAX_PASSES = 30

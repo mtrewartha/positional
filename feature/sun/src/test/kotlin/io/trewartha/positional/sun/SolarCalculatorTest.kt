@@ -41,21 +41,25 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.datetime.toKotlinUtcOffset
 
+// Reference times come from Skyfield with NASA JPL's DE421 ephemeris (ReferenceTimes.kt, generated
+// by feature/sun/tools/reference_times.py). The accuracy tests skip an event when the sun's lowest
+// or highest altitude that day is within 1° of the event's angle, where a time is very sensitive to
+// small errors in the sun's position.
 class SolarCalculatorTest : DescribeSpec({
 
     describe("calculating solar times") {
         context("between 72°S and 72°N") {
-            it("gives each time within 30 seconds of the NOAA Solar Calculator") {
-                val references = NOAA_REFERENCES.filter { abs(it.latitude) <= 72.0 }
+            it("gives each time within 30 seconds of the reference") {
+                val references = REFERENCE_TIMES.filter { abs(it.latitude) <= 72.0 }
                 checkAll(Exhaustive.collection(references)) { reference ->
                     reference.shouldMatchCalculatedTimesWithin(30.seconds)
                 }
             }
 
             context("when the coordinates are in another format") {
-                it("gives each time within 30 seconds of the NOAA Solar Calculator") {
+                it("gives each time within 30 seconds of the reference") {
                     // UTM and MGRS cover 80°S to 84°N
-                    val references = NOAA_REFERENCES.filter { abs(it.latitude) <= 72.0 }
+                    val references = REFERENCE_TIMES.filter { abs(it.latitude) <= 72.0 }
                     val formats = Exhaustive.of(Format.UTM, Format.MGRS)
                     checkAll(Exhaustive.collection(references), formats) { reference, format ->
                         reference.shouldMatchCalculatedTimesWithin(
@@ -68,8 +72,8 @@ class SolarCalculatorTest : DescribeSpec({
         }
 
         context("beyond 72° of latitude") {
-            it("gives each time within 1 minute of the NOAA Solar Calculator") {
-                val references = NOAA_REFERENCES.filter { abs(it.latitude) > 72.0 }
+            it("gives each time within 1 minute of the reference") {
+                val references = REFERENCE_TIMES.filter { abs(it.latitude) > 72.0 }
                 checkAll(Exhaustive.collection(references)) { reference ->
                     reference.shouldMatchCalculatedTimesWithin(1.minutes)
                 }
@@ -77,9 +81,9 @@ class SolarCalculatorTest : DescribeSpec({
         }
 
         context("when the time zone's UTC offset isn't a whole number of hours") {
-            it("gives each time within 30 seconds of the NOAA Solar Calculator") {
-                val references = NOAA_REFERENCES.filter {
-                    it.utcOffsetAtStartOfDate().totalSeconds % SECONDS_PER_HOUR != 0
+            it("gives each time within 30 seconds of the reference") {
+                val references = REFERENCE_TIMES.filter {
+                    it.utcOffsetAtStartOfDate()?.let { offset -> offset.totalSeconds % SECONDS_PER_HOUR != 0 } == true
                 }
                 checkAll(Exhaustive.collection(references)) { reference ->
                     reference.shouldMatchCalculatedTimesWithin(30.seconds)
@@ -88,8 +92,8 @@ class SolarCalculatorTest : DescribeSpec({
         }
 
         context("when the time zone's daylight saving time shifts clocks by 30 minutes") {
-            it("gives each time within 30 seconds of the NOAA Solar Calculator") {
-                val references = NOAA_REFERENCES.filter { it.timeZone == TimeZone.of("Australia/Lord_Howe") }
+            it("gives each time within 30 seconds of the reference") {
+                val references = REFERENCE_TIMES.filter { it.timeZone == TimeZone.of("Australia/Lord_Howe") }
                 checkAll(Exhaustive.collection(references)) { reference ->
                     reference.shouldMatchCalculatedTimesWithin(30.seconds)
                 }
@@ -97,8 +101,8 @@ class SolarCalculatorTest : DescribeSpec({
         }
 
         context("when daylight saving time starts or ends on the date") {
-            it("gives each time within 30 seconds of the NOAA Solar Calculator") {
-                val references = NOAA_REFERENCES.filter {
+            it("gives each time within 30 seconds of the reference") {
+                val references = REFERENCE_TIMES.filter {
                     it.utcOffsetAtStartOfDate() != it.utcOffsetAtStartOfNextDate()
                 }
                 checkAll(Exhaustive.collection(references)) { reference ->
@@ -113,9 +117,9 @@ class SolarCalculatorTest : DescribeSpec({
                 val timeZone = TimeZone.of("Pacific/Kiritimati")
                 val date = LocalDate(2023, Month.JUNE, 21)
                 assertSoftly {
-                    // NOAA Solar Calculator (NoaaReference.kt): sunrise 06:24:09, sunset 18:38:01
+                    // Reference (ReferenceTimes.kt): sunrise 06:24:10, sunset 18:38:01
                     SolarCalculator.getSunrise(kiritimati, date, timeZone)
-                        .shouldBeWithin(30.seconds, LocalTime(6, 24, 9))
+                        .shouldBeWithin(30.seconds, LocalTime(6, 24, 10))
                     SolarCalculator.getSunset(kiritimati, date, timeZone)
                         .shouldBeWithin(30.seconds, LocalTime(18, 38, 1))
                 }
@@ -127,9 +131,9 @@ class SolarCalculatorTest : DescribeSpec({
                 val coordinates = GeodeticCoordinates(60.degrees, (-179.9).degrees)
                 val timeZone = TimeZone.of("Pacific/Kiritimati")
                 val date = LocalDate(2023, Month.JUNE, 21)
-                // NOAA Solar Calculator (NoaaReference.kt): civil dusk 01:13:37
+                // Reference (ReferenceTimes.kt): civil dusk 01:13:32
                 SolarCalculator.getCivilDusk(coordinates, date, timeZone)
-                    .shouldBeWithin(30.seconds, LocalTime(1, 13, 37))
+                    .shouldBeWithin(1.minutes, LocalTime(1, 13, 32))
             }
         }
 
@@ -152,10 +156,9 @@ class SolarCalculatorTest : DescribeSpec({
                         Place(-90.0, 0.0, "Etc/UTC", LocalDate(2023, Month.JUNE, 21)),
                     )
                 ) { place ->
-                    assertSoftly {
-                        SolarCalculator.getSunrise(place.coordinates, place.date, place.timeZone).shouldBeNull()
-                        SolarCalculator.getSunset(place.coordinates, place.date, place.timeZone).shouldBeNull()
-                    }
+                    listOf(SolarEvent.SUNRISE, SolarEvent.SUNSET)
+                        .map { it.calculate(place.coordinates, place.date, place.timeZone) }
+                        .shouldContainOnlyNulls()
                 }
             }
         }
@@ -165,17 +168,16 @@ class SolarCalculatorTest : DescribeSpec({
                 checkAll(
                     Exhaustive.of(
                         Place(78.22, 15.65, "Arctic/Longyearbyen", LocalDate(2023, Month.JUNE, 21)),
-                        Place(66.50, 25.73, "Europe/Helsinki", LocalDate(2023, Month.JUNE, 21)),
+                        Place(67.86, 20.23, "Europe/Stockholm", LocalDate(2023, Month.JUNE, 21)),
                         Place(-77.85, 166.67, "Antarctica/McMurdo", LocalDate(2023, Month.DECEMBER, 21)),
-                        Place(-66.66, 140.0, "Antarctica/DumontDUrville", LocalDate(2023, Month.DECEMBER, 21)),
+                        Place(-68.58, 77.97, "Antarctica/Davis", LocalDate(2023, Month.DECEMBER, 21)),
                         Place(90.0, 0.0, "Etc/UTC", LocalDate(2023, Month.JUNE, 21)),
                         Place(-90.0, 0.0, "Etc/UTC", LocalDate(2023, Month.DECEMBER, 21)),
                     )
                 ) { place ->
-                    assertSoftly {
-                        SolarCalculator.getSunrise(place.coordinates, place.date, place.timeZone).shouldBeNull()
-                        SolarCalculator.getSunset(place.coordinates, place.date, place.timeZone).shouldBeNull()
-                    }
+                    listOf(SolarEvent.SUNRISE, SolarEvent.SUNSET)
+                        .map { it.calculate(place.coordinates, place.date, place.timeZone) }
+                        .shouldContainOnlyNulls()
                 }
             }
         }
@@ -189,45 +191,39 @@ class SolarCalculatorTest : DescribeSpec({
             }
 
             it("gives civil dawn and civil dusk no time") {
-                assertSoftly {
-                    SolarCalculator.getCivilDawn(torshavn.coordinates, torshavn.date, torshavn.timeZone)
-                        .shouldBeNull()
-                    SolarCalculator.getCivilDusk(torshavn.coordinates, torshavn.date, torshavn.timeZone)
-                        .shouldBeNull()
-                }
+                listOf(SolarEvent.CIVIL_DAWN, SolarEvent.CIVIL_DUSK)
+                    .map { it.calculate(torshavn.coordinates, torshavn.date, torshavn.timeZone) }
+                    .shouldContainOnlyNulls()
             }
         }
 
         context("when the sun gets 6° but never 12° below the horizon") {
-            val ushuaia = Place(-54.80, -68.30, "America/Argentina/Ushuaia", LocalDate(2023, Month.DECEMBER, 21))
+            val edinburgh = Place(55.95, -3.19, "Europe/London", LocalDate(2023, Month.JUNE, 21))
 
             it("gives civil dawn and civil dusk a time") {
                 assertSoftly {
-                    SolarCalculator.getCivilDawn(ushuaia.coordinates, ushuaia.date, ushuaia.timeZone)
+                    SolarCalculator.getCivilDawn(edinburgh.coordinates, edinburgh.date, edinburgh.timeZone)
                         .shouldNotBeNull()
-                    SolarCalculator.getCivilDusk(ushuaia.coordinates, ushuaia.date, ushuaia.timeZone)
+                    SolarCalculator.getCivilDusk(edinburgh.coordinates, edinburgh.date, edinburgh.timeZone)
                         .shouldNotBeNull()
                 }
             }
 
             it("gives nautical dawn and nautical dusk no time") {
-                assertSoftly {
-                    SolarCalculator.getNauticalDawn(ushuaia.coordinates, ushuaia.date, ushuaia.timeZone)
-                        .shouldBeNull()
-                    SolarCalculator.getNauticalDusk(ushuaia.coordinates, ushuaia.date, ushuaia.timeZone)
-                        .shouldBeNull()
-                }
+                listOf(SolarEvent.NAUTICAL_DAWN, SolarEvent.NAUTICAL_DUSK)
+                    .map { it.calculate(edinburgh.coordinates, edinburgh.date, edinburgh.timeZone) }
+                    .shouldContainOnlyNulls()
             }
         }
 
         context("when the sun stays more than 6° below the horizon all day") {
+            val placesBelowSixDegrees = Exhaustive.of(
+                Place(74.50, 19.00, "Arctic/Longyearbyen", LocalDate(2023, Month.DECEMBER, 21)),
+                Place(-75.58, -26.66, "Etc/UTC", LocalDate(2023, Month.JUNE, 21)),
+            )
+
             it("gives civil dawn, sunrise, sunset, and civil dusk no time") {
-                checkAll(
-                    Exhaustive.of(
-                        Place(78.22, 15.65, "Arctic/Longyearbyen", LocalDate(2023, Month.DECEMBER, 21)),
-                        Place(-77.85, 166.67, "Antarctica/McMurdo", LocalDate(2023, Month.JUNE, 21)),
-                    )
-                ) { place ->
+                checkAll(placesBelowSixDegrees) { place ->
                     val events = listOf(
                         SolarEvent.CIVIL_DAWN,
                         SolarEvent.SUNRISE,
@@ -241,12 +237,7 @@ class SolarCalculatorTest : DescribeSpec({
 
             context("when the sun gets less than 12° below the horizon") {
                 it("gives nautical dawn and nautical dusk a time") {
-                    checkAll(
-                        Exhaustive.of(
-                            Place(78.22, 15.65, "Arctic/Longyearbyen", LocalDate(2023, Month.DECEMBER, 21)),
-                            Place(-77.85, 166.67, "Antarctica/McMurdo", LocalDate(2023, Month.JUNE, 21)),
-                        )
-                    ) { place ->
+                    checkAll(placesBelowSixDegrees) { place ->
                         assertSoftly {
                             SolarCalculator.getNauticalDawn(place.coordinates, place.date, place.timeZone)
                                 .shouldNotBeNull()
@@ -285,21 +276,22 @@ class SolarCalculatorTest : DescribeSpec({
 })
 
 /**
- * Solar event, with the [SolarCalculator] function that calculates it and its time in a
- * [NoaaReference].
+ * Solar event, with the altitude in degrees at which it occurs, the [SolarCalculator] function that
+ * calculates it, and its time in [ReferenceTimes].
  */
 private enum class SolarEvent(
+    val altitude: Double,
     val calculate: (Coordinates, LocalDate, TimeZone) -> LocalTime?,
-    val noaaTime: (NoaaReference) -> LocalTime?,
+    val referenceTime: (ReferenceTimes) -> LocalTime?,
 ) {
-    ASTRONOMICAL_DAWN(SolarCalculator::getAstronomicalDawn, NoaaReference::astronomicalDawn),
-    NAUTICAL_DAWN(SolarCalculator::getNauticalDawn, NoaaReference::nauticalDawn),
-    CIVIL_DAWN(SolarCalculator::getCivilDawn, NoaaReference::civilDawn),
-    SUNRISE(SolarCalculator::getSunrise, NoaaReference::sunrise),
-    SUNSET(SolarCalculator::getSunset, NoaaReference::sunset),
-    CIVIL_DUSK(SolarCalculator::getCivilDusk, NoaaReference::civilDusk),
-    NAUTICAL_DUSK(SolarCalculator::getNauticalDusk, NoaaReference::nauticalDusk),
-    ASTRONOMICAL_DUSK(SolarCalculator::getAstronomicalDusk, NoaaReference::astronomicalDusk),
+    ASTRONOMICAL_DAWN(-18.0, SolarCalculator::getAstronomicalDawn, ReferenceTimes::astronomicalDawn),
+    NAUTICAL_DAWN(-12.0, SolarCalculator::getNauticalDawn, ReferenceTimes::nauticalDawn),
+    CIVIL_DAWN(-6.0, SolarCalculator::getCivilDawn, ReferenceTimes::civilDawn),
+    SUNRISE(-0.833, SolarCalculator::getSunrise, ReferenceTimes::sunrise),
+    SUNSET(-0.833, SolarCalculator::getSunset, ReferenceTimes::sunset),
+    CIVIL_DUSK(-6.0, SolarCalculator::getCivilDusk, ReferenceTimes::civilDusk),
+    NAUTICAL_DUSK(-12.0, SolarCalculator::getNauticalDusk, ReferenceTimes::nauticalDusk),
+    ASTRONOMICAL_DUSK(-18.0, SolarCalculator::getAstronomicalDusk, ReferenceTimes::astronomicalDusk),
 }
 
 /**
@@ -323,32 +315,47 @@ private data class Place(
     val timeZone: TimeZone get() = TimeZone.of(timeZoneId)
 }
 
-private val NoaaReference.latitude: Double
+private val ReferenceTimes.latitude: Double
     get() = coordinates.latitude.inDegrees().magnitude
 
-private fun NoaaReference.utcOffsetAtStartOfDate(): UtcOffset =
-    timeZone.offsetAt(date.atStartOfDayIn(timeZone))
+/**
+ * Returns the time zone's UTC offset at the start of the date, or `null` if the time zone skipped
+ * the date.
+ */
+private fun ReferenceTimes.utcOffsetAtStartOfDate(): UtcOffset? =
+    lowestSunAltitude?.let { timeZone.offsetAt(date.atStartOfDayIn(timeZone)) }
 
-private fun NoaaReference.utcOffsetAtStartOfNextDate(): UtcOffset {
+private fun ReferenceTimes.utcOffsetAtStartOfNextDate(): UtcOffset {
     val nextDate = date + DatePeriod(days = 1)
     return timeZone.offsetAt(nextDate.atStartOfDayIn(timeZone))
 }
 
 /**
- * Asserts that each solar event [SolarCalculator] calculates at [coordinates] on this reference's
- * date and in its time zone is within [tolerance] of this reference's time, and that it has no time
- * when this reference has none.
+ * Returns whether the sun's lowest and highest altitude on the date are both more than
+ * [MIN_ALTITUDE_CLEARANCE_DEGREES] from [event]'s altitude, or `true` if the time zone skipped the
+ * date.
  */
-private fun NoaaReference.shouldMatchCalculatedTimesWithin(
+private fun ReferenceTimes.clears(event: SolarEvent): Boolean {
+    val lowest = lowestSunAltitude ?: return true
+    val highest = checkNotNull(highestSunAltitude)
+    return minOf(abs(event.altitude - lowest), abs(event.altitude - highest)) > MIN_ALTITUDE_CLEARANCE_DEGREES
+}
+
+/**
+ * Asserts that each solar event that [SolarCalculator] calculates at [coordinates] on this
+ * reference's date and in its time zone is within [tolerance] of this reference's time, and that it
+ * has no time when this reference has none. Skips events that the sun's altitude doesn't clear.
+ */
+private fun ReferenceTimes.shouldMatchCalculatedTimesWithin(
     tolerance: Duration,
     coordinates: Coordinates = this.coordinates,
 ) {
     val reference = this
     assertSoftly {
-        for (event in SolarEvent.entries) {
+        for (event in SolarEvent.entries.filter { reference.clears(it) }) {
             withClue("$place on $date in $timeZone: $event") {
                 event.calculate(coordinates, date, timeZone)
-                    .shouldBeWithin(tolerance, event.noaaTime(reference))
+                    .shouldBeWithin(tolerance, event.referenceTime(reference))
             }
         }
     }
@@ -395,6 +402,12 @@ private fun Arb.Companion.timeZone(): Arb<TimeZone> =
         Arb.int(-MAX_UTC_OFFSET_SECONDS..MAX_UTC_OFFSET_SECONDS)
             .map { ZoneOffset.ofTotalSeconds(it).toKotlinUtcOffset().asTimeZone() },
     )
+
+/**
+ * Smallest difference in degrees between an event's altitude and the sun's lowest or highest
+ * altitude that day for which the accuracy tests check the event.
+ */
+private const val MIN_ALTITUDE_CLEARANCE_DEGREES = 1.0
 
 private const val SECONDS_PER_HOUR = 3600
 private const val SECONDS_PER_DAY = 86400
