@@ -112,7 +112,7 @@ class SunViewModelTest : DescribeSpec({
                         )
                         awaitItem()
 
-                        subject.onAction(SunAction.SelectDate(expectedSelectedDate))
+                        subject.onSelectedDateChange(expectedSelectedDate)
 
                         awaitItem().selectedDate.shouldBe(expectedSelectedDate)
                     }
@@ -139,7 +139,7 @@ class SunViewModelTest : DescribeSpec({
                         )
                         awaitItem()
 
-                        subject.onAction(SunAction.SelectPreviousDay)
+                        subject.onSelectedDateDecrement()
 
                         awaitItem().selectedDate.shouldBe(today - DatePeriod(days = 1))
                     }
@@ -166,7 +166,7 @@ class SunViewModelTest : DescribeSpec({
                         )
                         awaitItem()
 
-                        subject.onAction(SunAction.SelectNextDay)
+                        subject.onSelectedDateIncrement()
 
                         awaitItem().selectedDate.shouldBe(today + DatePeriod(days = 1))
                     }
@@ -195,10 +195,10 @@ class SunViewModelTest : DescribeSpec({
                             awaitItem()
 
                             val differentDate = today + DatePeriod(days = 5)
-                            subject.onAction(SunAction.SelectDate(differentDate))
+                            subject.onSelectedDateChange(differentDate)
                             awaitItem()
 
-                            subject.onAction(SunAction.SelectToday)
+                            subject.onSelectedDateChangedToToday()
 
                             awaitItem().selectedDate.shouldBe(today)
                         }
@@ -265,7 +265,7 @@ class SunViewModelTest : DescribeSpec({
                         locator.setLocation(Location(today.atStartOfDayIn(timeZone), coordinates))
                         awaitItem()
 
-                        subject.onAction(SunAction.SelectDate(newDate))
+                        subject.onSelectedDateChange(newDate)
 
                         awaitItem().loadedTimes() shouldBe expectedTimes
                     }
