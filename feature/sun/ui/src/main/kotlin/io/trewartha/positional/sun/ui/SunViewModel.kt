@@ -96,19 +96,12 @@ internal class SunViewModel(
             )
         )
 
-    public fun onSelectedDateChange(date: LocalDate) {
-        selectedDate.update { date }
-    }
-
-    public fun onSelectedDateChangedToToday() {
-        selectedDate.update { today }
-    }
-
-    public fun onSelectedDateDecrement() {
-        selectedDate.update { it - DatePeriod(days = 1) }
-    }
-
-    public fun onSelectedDateIncrement() {
-        selectedDate.update { it + DatePeriod(days = 1) }
+    public fun onAction(action: SunAction) {
+        when (action) {
+            is SunAction.SelectDate -> selectedDate.update { action.date }
+            SunAction.SelectPreviousDay -> selectedDate.update { it - DatePeriod(days = 1) }
+            SunAction.SelectNextDay -> selectedDate.update { it + DatePeriod(days = 1) }
+            SunAction.SelectToday -> selectedDate.update { today }
+        }
     }
 }
