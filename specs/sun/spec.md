@@ -21,8 +21,8 @@ Behavior marked _(pending POS-n)_ is intended but not yet implemented; the marke
 - **Behavior:**
   - Calculating:
     - The calculator gives a time of day for each of the eight solar events at coordinates on a requested date, in the given time zone.
-    - Between 72°S and 72°N, each time is within 1 minute of the NOAA Solar Calculator's value for the same place, date, and time zone. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
-    - Beyond 72° of latitude, each time is within 10 minutes of it. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
+    - Between 72°S and 72°N, each time is within 30 seconds of the NOAA Solar Calculator's value for the same place, date, and time zone. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
+    - Beyond 72° of latitude, each time is within 1 minute of it. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
     - The calculator accepts coordinates in any supported format.
   - Time zones:
     - Times use the time zone's UTC offset at the moment of each event, including offsets that aren't a whole number of hours. _(pending [POS-112](https://linear.app/trewartha/issue/POS-112))_
@@ -49,11 +49,11 @@ Behavior marked _(pending POS-n)_ is intended but not yet implemented; the marke
 - [ ] Sunrise and sunset get no time during polar night.
 - [ ] Sunrise and sunset get no time during midnight sun.
 - [ ] A twilight event gets no time when the sun sets but never gets as low as that twilight's depth.
-- [ ] Times between 72°S and 72°N are within 1 minute of the NOAA Solar Calculator. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
-- [ ] Times beyond 72° of latitude are within 10 minutes of the NOAA Solar Calculator. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
-- [ ] Times in time zones with a UTC offset that isn't a whole number of hours are within 1 minute of the NOAA Solar Calculator. _(pending [POS-112](https://linear.app/trewartha/issue/POS-112))_
-- [ ] Times in a time zone whose daylight saving shift isn't one hour are within 1 minute of the NOAA Solar Calculator. _(pending [POS-113](https://linear.app/trewartha/issue/POS-113))_
-- [ ] Times on a day when daylight saving time starts or ends are within 1 minute of the NOAA Solar Calculator. _(pending [POS-111](https://linear.app/trewartha/issue/POS-111))_
+- [ ] Times between 72°S and 72°N are within 30 seconds of the NOAA Solar Calculator. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
+- [ ] Times beyond 72° of latitude are within 1 minute of the NOAA Solar Calculator. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
+- [ ] Times in time zones with a UTC offset that isn't a whole number of hours are within 30 seconds of the NOAA Solar Calculator. _(pending [POS-112](https://linear.app/trewartha/issue/POS-112))_
+- [ ] Times in a time zone whose daylight saving shift isn't one hour are within 30 seconds of the NOAA Solar Calculator. _(pending [POS-113](https://linear.app/trewartha/issue/POS-113))_
+- [ ] Times on a day when daylight saving time starts or ends are within 30 seconds of the NOAA Solar Calculator. _(pending [POS-111](https://linear.app/trewartha/issue/POS-111))_
 - [ ] An event whose UTC date differs from its local date gets a time on its local date. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
 - [ ] A date a time zone skipped has no times. _(pending [POS-115](https://linear.app/trewartha/issue/POS-115))_
 - [ ] A calculation doesn't fail for any finite coordinates, date, and time zone. _(pending [POS-114](https://linear.app/trewartha/issue/POS-114))_
@@ -91,7 +91,7 @@ Scenario: Twilight that never ends
 Scenario Outline: Accuracy between 72°S and 72°N
   Given a place at <latitude>, <longitude> in the time zone <time zone>
   When the solar times are calculated for <date>
-  Then each time is within 1 minute of the NOAA Solar Calculator's value for the same place, date, and time zone
+  Then each time is within 30 seconds of the NOAA Solar Calculator's value for the same place, date, and time zone
 
   Examples:
     | place    | latitude | longitude | time zone           | date       |
@@ -104,7 +104,7 @@ Scenario Outline: Accuracy between 72°S and 72°N
 Scenario Outline: Accuracy beyond 72° of latitude
   Given a place at <latitude>, <longitude> in the time zone <time zone>
   When the solar times are calculated for <date>
-  Then each time is within 10 minutes of the NOAA Solar Calculator's value for the same place, date, and time zone
+  Then each time is within 1 minute of the NOAA Solar Calculator's value for the same place, date, and time zone
 
   Examples:
     | place        | latitude | longitude | time zone           | date       |
@@ -115,7 +115,7 @@ Scenario Outline: Accuracy beyond 72° of latitude
 Scenario Outline: Time zone with a UTC offset that isn't a whole number of hours
   Given a place at <latitude>, <longitude> in the time zone <time zone>
   When the solar times are calculated for <date>
-  Then each time is within 1 minute of the NOAA Solar Calculator's value for the same place, date, and time zone
+  Then each time is within 30 seconds of the NOAA Solar Calculator's value for the same place, date, and time zone
 
   Examples:
     | place            | latitude | longitude | time zone           | date       |
@@ -129,13 +129,13 @@ Scenario Outline: Time zone with a UTC offset that isn't a whole number of hours
 Scenario: Daylight saving time that shifts clocks by 30 minutes
   Given Lord Howe Island, whose daylight saving time shifts clocks by 30 minutes
   When the solar times are calculated for 2023-12-21
-  Then each time is within 1 minute of the NOAA Solar Calculator's value for the same place, date, and time zone
+  Then each time is within 30 seconds of the NOAA Solar Calculator's value for the same place, date, and time zone
 
 @pending @POS-111
 Scenario Outline: Day when daylight saving time starts or ends
   Given a place at <latitude>, <longitude> in the time zone <time zone>
   When the solar times are calculated for <date>, whatever time of day the calculation runs
-  Then each time is within 1 minute of the NOAA Solar Calculator's value for the same place, date, and time zone
+  Then each time is within 30 seconds of the NOAA Solar Calculator's value for the same place, date, and time zone
 
   Examples:
     | place  | latitude | longitude | time zone        | date       |
