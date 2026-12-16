@@ -45,6 +45,7 @@ dependencies {
 
     testImplementation(projects.core.test)
     testImplementation(testFixtures(projects.feature.location))
+    testImplementation(testFixtures(projects.feature.sun))
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)

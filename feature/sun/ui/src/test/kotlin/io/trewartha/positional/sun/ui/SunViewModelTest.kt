@@ -12,6 +12,7 @@ import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.location.Location
 import io.trewartha.positional.location.TestLocator
 import io.trewartha.positional.sun.SolarCalculator
+import io.trewartha.positional.sun.TestSolarCalculator
 import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -27,7 +28,8 @@ class SunViewModelTest : DescribeSpec({
     fun sut(
         clock: Clock,
         locator: TestLocator = TestLocator(),
-    ): SunViewModel = SunViewModel(clock, locator)
+        solarCalculator: SolarCalculator = TestSolarCalculator(),
+    ): SunViewModel = SunViewModel(clock, locator, solarCalculator)
 
     describe("today's date") {
         context("just after initialization") {
@@ -234,14 +236,16 @@ class SunViewModelTest : DescribeSpec({
                 val timeZone = TimeZone.currentSystemDefault()
                 val clock = FakeClock(today.atStartOfDayIn(timeZone))
                 val locator = TestLocator()
-                val subject = sut(clock = clock, locator = locator)
+                val solarCalculator = TestSolarCalculator()
+                val subject = sut(clock = clock, locator = locator, solarCalculator = solarCalculator)
                 val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
+                val expectedTimes = solarCalculator.setDistinctTimes(coordinates, today, timeZone)
                 subject.state.test {
                     awaitItem() // Ignore the current state
 
                     locator.setLocation(Location(today.atStartOfDayIn(timeZone), coordinates))
 
-                    awaitItem().loadedTimes() shouldBe calculatedTimes(coordinates, today, timeZone)
+                    awaitItem().loadedTimes() shouldBe expectedTimes
                 }
             }
 
@@ -251,9 +255,11 @@ class SunViewModelTest : DescribeSpec({
                     val timeZone = TimeZone.currentSystemDefault()
                     val clock = FakeClock(today.atStartOfDayIn(timeZone))
                     val locator = TestLocator()
-                    val subject = sut(clock = clock, locator = locator)
+                    val solarCalculator = TestSolarCalculator()
+                    val subject = sut(clock = clock, locator = locator, solarCalculator = solarCalculator)
                     val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
                     val newDate = LocalDate(2024, Month.JUNE, 21)
+                    val expectedTimes = solarCalculator.setDistinctTimes(coordinates, newDate, timeZone)
                     subject.state.test {
                         awaitItem() // Ignore the current state
                         locator.setLocation(Location(today.atStartOfDayIn(timeZone), coordinates))
@@ -261,7 +267,7 @@ class SunViewModelTest : DescribeSpec({
 
                         subject.onAction(SunAction.SelectDate(newDate))
 
-                        awaitItem().loadedTimes() shouldBe calculatedTimes(coordinates, newDate, timeZone)
+                        awaitItem().loadedTimes() shouldBe expectedTimes
                     }
                 }
             }
@@ -286,23 +292,14 @@ private fun SunState.loadedTimes(): List<LocalTime?> =
     ).map { it.shouldBeInstanceOf<State.Loaded<LocalTime?>>().dataOrNull }
 
 /**
- * Returns the eight solar times that [SolarCalculator] gives for [coordinates] on [date] in
- * [timeZone], from astronomical dawn to astronomical dusk.
+ * Sets a different time for each event at [coordinates] on [date] in [timeZone], and returns the
+ * times from astronomical dawn to astronomical dusk.
  */
-private fun calculatedTimes(
+private fun TestSolarCalculator.setDistinctTimes(
     coordinates: Coordinates,
     date: LocalDate,
     timeZone: TimeZone
-): List<LocalTime?> =
-    with(SolarCalculator) {
-        listOf(
-            getAstronomicalDawn(coordinates, date, timeZone),
-            getNauticalDawn(coordinates, date, timeZone),
-            getCivilDawn(coordinates, date, timeZone),
-            getSunrise(coordinates, date, timeZone),
-            getSunset(coordinates, date, timeZone),
-            getCivilDusk(coordinates, date, timeZone),
-            getNauticalDusk(coordinates, date, timeZone),
-            getAstronomicalDusk(coordinates, date, timeZone)
-        )
+): List<LocalTime> =
+    TestSolarCalculator.Event.entries.mapIndexed { index, event ->
+        LocalTime(hour = index + 1, minute = 0).also { setTime(event, coordinates, date, timeZone, it) }
     }

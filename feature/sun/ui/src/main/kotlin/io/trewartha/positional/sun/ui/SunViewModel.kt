@@ -39,6 +39,7 @@ import kotlinx.datetime.toLocalDateTime
 internal class SunViewModel(
     private val clock: Clock,
     locator: Locator,
+    solarCalculator: SolarCalculator,
 ) : ViewModel() {
 
     private val coordinates: Flow<Coordinates> =
@@ -61,7 +62,7 @@ internal class SunViewModel(
     public val state: StateFlow<SunState> =
         combine(todaysDate, selectedDate, coordinates) { todaysDate, selectedDate, coordinates ->
             val timeZone = TimeZone.currentSystemDefault()
-            with(SolarCalculator) {
+            with(solarCalculator) {
                 SunState(
                     todaysDate = todaysDate,
                     selectedDate = selectedDate,
