@@ -83,15 +83,17 @@ jobs:
           disable_search: true
 
   instrumented-tests:
-    name: 'Instrumented Tests (${{ matrix.flavor }})'
+    name: 'Unit Tests (Instrumented, ${{ matrix.label }})'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
           - flavor: 'aosp'
+            label: 'AOSP'
             task: 'aospGroupAospDebugAndroidTest'
           - flavor: 'gms'
+            label: 'GMS'
             task: 'gmsGroupGmsDebugAndroidTest'
     steps:
       - uses: actions/checkout@v7
