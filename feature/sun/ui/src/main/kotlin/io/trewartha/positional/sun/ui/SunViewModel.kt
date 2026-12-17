@@ -40,6 +40,7 @@ internal class SunViewModel(
     private val clock: Clock,
     locator: Locator,
     solarTimesRepository: SolarTimesRepository,
+    private val timeZoneProvider: () -> TimeZone,
 ) : ViewModel() {
 
     private val coordinates: Flow<Coordinates> =
@@ -47,7 +48,7 @@ internal class SunViewModel(
             .shareIn(viewModelScope, SharingStarted.ForViewModel, replay = 1)
 
     private val today: LocalDate
-        get() = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        get() = clock.now().toLocalDateTime(timeZoneProvider()).date
 
     private val todaysDate: StateFlow<LocalDate> =
         flow {
@@ -61,7 +62,7 @@ internal class SunViewModel(
 
     public val state: StateFlow<SunState> =
         combine(todaysDate, selectedDate, coordinates) { todaysDate, selectedDate, coordinates ->
-            val timeZone = TimeZone.currentSystemDefault()
+            val timeZone = timeZoneProvider()
             with(solarTimesRepository) {
                 SunState(
                     todaysDate = todaysDate,

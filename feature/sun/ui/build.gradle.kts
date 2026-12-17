@@ -44,9 +44,11 @@ dependencies {
     implementation(libs.metro.viewModel.compose)
 
     testImplementation(projects.core.test)
+    testImplementation(testFixtures(projects.core.measurement))
     testImplementation(testFixtures(projects.feature.location))
     testImplementation(testFixtures(projects.feature.sun))
     testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.kotest.property)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
 }

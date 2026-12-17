@@ -13,7 +13,6 @@ import io.kotest.property.arbitrary.bind
 import io.kotest.property.arbitrary.localDate
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.numericDouble
-import io.kotest.property.arbitrary.zoneId
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.collection
 import io.kotest.property.exhaustive.enum
@@ -23,6 +22,8 @@ import io.trewartha.positional.core.measurement.GeodeticCoordinates
 import io.trewartha.positional.core.measurement.degrees
 import io.trewartha.positional.core.measurement.geodeticCoordinates
 import io.trewartha.positional.core.measurement.latitude
+import io.trewartha.positional.core.test.date
+import io.trewartha.positional.core.test.timeZone
 import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -37,7 +38,6 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.offsetAt
 import kotlinx.datetime.plus
 import kotlinx.datetime.toKotlinLocalDate
-import kotlinx.datetime.toKotlinTimeZone
 
 // Reference times come from Skyfield with NASA JPL's DE421 ephemeris (ReferenceTimes.kt). The
 // accuracy tests skip an event when the sun's lowest or highest altitude that day is within 1° of
@@ -403,14 +403,9 @@ private fun Arb.Companion.finiteCoordinates(): Arb<GeodeticCoordinates> =
         GeodeticCoordinates(latitude.degrees, longitude.degrees)
     }
 
-private fun Arb.Companion.date(): Arb<LocalDate> =
-    Arb.localDate(java.time.LocalDate.of(1900, 1, 1), java.time.LocalDate.of(2100, 12, 31))
-        .map { it.toKotlinLocalDate() }
-
 private fun Arb.Companion.anyDate(): Arb<LocalDate> =
     Arb.localDate(java.time.LocalDate.MIN, java.time.LocalDate.MAX).map { it.toKotlinLocalDate() }
 
-private fun Arb.Companion.timeZone(): Arb<TimeZone> = Arb.zoneId().map { it.toKotlinTimeZone() }
 
 /**
  * Smallest difference in degrees between an event's altitude and the sun's lowest or highest

@@ -3,204 +3,190 @@ package io.trewartha.positional.sun.ui
 import app.cash.turbine.test
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.property.Arb
+import io.kotest.property.Exhaustive
+import io.kotest.property.PropertyContext
+import io.kotest.property.arbitrary.bind
+import io.kotest.property.arbitrary.constant
+import io.kotest.property.arbitrary.kotlinInstant
+import io.kotest.property.arbitrary.localTime
+import io.kotest.property.arbitrary.map
+import io.kotest.property.assume
+import io.kotest.property.checkAll
+import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Coordinates
-import io.trewartha.positional.core.measurement.GeodeticCoordinates
-import io.trewartha.positional.core.measurement.degrees
+import io.trewartha.positional.core.measurement.geodeticCoordinates
 import io.trewartha.positional.core.test.FakeClock
+import io.trewartha.positional.core.test.date
+import io.trewartha.positional.core.test.timeZone
 import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.location.Location
+import io.trewartha.positional.location.Locator
 import io.trewartha.positional.location.TestLocator
 import io.trewartha.positional.sun.SolarTimesRepository
 import io.trewartha.positional.sun.TestSolarTimesRepository
+import io.trewartha.positional.sun.TestSolarTimesRepository.Event
 import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toKotlinLocalTime
+import kotlinx.datetime.toLocalDateTime
 
 class SunViewModelTest : DescribeSpec({
 
-    fun sut(
-        clock: Clock,
-        locator: TestLocator = TestLocator(),
+    fun PropertyContext.sut(
+        clock: Clock = FakeClock(Arb.kotlinInstant().bind()),
+        locator: Locator = TestLocator(),
         solarTimesRepository: SolarTimesRepository = TestSolarTimesRepository(),
-    ): SunViewModel = SunViewModel(clock, locator, solarTimesRepository)
+        timeZone: TimeZone = Arb.timeZone().bind(),
+    ): SunViewModel = SunViewModel(clock, locator, solarTimesRepository) { timeZone }
 
     describe("today's date") {
-        context("just after initialization") {
-            it("is the current date") {
-                val today = LocalDate(2024, Month.JANUARY, 1)
-                val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
-                sut(clock = clock).state.value.todaysDate.shouldBe(today)
+        context("when the locator hasn't emitted a location") {
+            it("is the clock's date in the time zone") {
+                checkAll(ITERATIONS, Arb.kotlinInstant(), Arb.timeZone()) { now, timeZone ->
+                    val subject = sut(clock = FakeClock(now), timeZone = timeZone)
+
+                    subject.state.value.todaysDate shouldBe now.toLocalDateTime(timeZone).date
+                }
             }
         }
 
         context("when the locator has emitted a location") {
-            it("is the current date") {
-                val today = LocalDate(2024, Month.JANUARY, 1)
-                val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
-                val locator = TestLocator()
-                val subject = sut(clock = clock, locator = locator)
-                subject.state.test {
-                    awaitItem() // Ignore the current state
-                    locator.setLocation(
-                        Location(
-                            today.atStartOfDayIn(TimeZone.currentSystemDefault()),
-                            GeodeticCoordinates(0.degrees, 0.degrees)
-                        )
-                    )
+            it("is the clock's date in the time zone") {
+                checkAll(ITERATIONS, Arb.kotlinInstant(), Arb.timeZone()) { now, timeZone ->
+                    val locator = TestLocator()
+                    val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
+                    subject.state.test {
+                        awaitItem() // Before the location
 
-                    awaitItem().todaysDate.shouldBe(today)
+                        locator.setLocation(Arb.location().bind())
+
+                        awaitItem().todaysDate shouldBe now.toLocalDateTime(timeZone).date
+                    }
                 }
             }
         }
     }
 
     describe("the selected date") {
-        context("just after initialization") {
-            it("matches today's date") {
-                val today = LocalDate(2024, Month.JANUARY, 1)
-                val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
-                val subject = sut(clock = clock)
-                subject.state.value.selectedDate.shouldBe(subject.state.value.todaysDate)
-            }
-        }
+        context("when no date has been selected") {
+            context("when the locator hasn't emitted a location") {
+                it("is today's date") {
+                    checkAll(ITERATIONS, Arb.kotlinInstant(), Arb.timeZone()) { now, timeZone ->
+                        val subject = sut(clock = FakeClock(now), timeZone = timeZone)
 
-        context("when the locator has emitted a location") {
-            it("matches today's date") {
-                val today = LocalDate(2024, Month.JANUARY, 1)
-                val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
-                val locator = TestLocator()
-                val subject = sut(clock = clock, locator = locator)
-                subject.state.test {
-                    awaitItem() // Ignore the current state
-                    locator.setLocation(
-                        Location(
-                            today.atStartOfDayIn(TimeZone.currentSystemDefault()),
-                            GeodeticCoordinates(0.degrees, 0.degrees)
-                        )
-                    )
-
-                    val result = awaitItem()
-                    result.selectedDate.shouldBe(result.todaysDate)
-                }
-            }
-
-            context("when the user selects a new date") {
-                it("is updated to the new date") {
-                    val today = LocalDate(2024, Month.JANUARY, 1)
-                    val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
-                    val locator = TestLocator()
-                    val subject = sut(
-                        clock = clock,
-                        locator = locator,
-                    )
-                    val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
-                    val expectedSelectedDate = today + DatePeriod(days = 1)
-                    subject.state.test {
-                        awaitItem() // Ignore the current state
-                        locator.setLocation(
-                            Location(
-                                today.atStartOfDayIn(TimeZone.currentSystemDefault()),
-                                coordinates
-                            )
-                        )
-                        awaitItem()
-
-                        subject.onSelectedDateChange(expectedSelectedDate)
-
-                        awaitItem().selectedDate.shouldBe(expectedSelectedDate)
+                        subject.state.value.selectedDate shouldBe now.toLocalDateTime(timeZone).date
                     }
                 }
             }
 
-            context("when the user decrements the date") {
-                it("moves back by one day") {
-                    val today = LocalDate(2024, Month.JANUARY, 1)
-                    val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
+            context("when the locator has emitted a location") {
+                it("is today's date") {
+                    checkAll(ITERATIONS, Arb.kotlinInstant(), Arb.timeZone()) { now, timeZone ->
+                        val locator = TestLocator()
+                        val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
+                        subject.state.test {
+                            awaitItem() // Before the location
+
+                            locator.setLocation(Arb.location().bind())
+
+                            awaitItem().selectedDate shouldBe now.toLocalDateTime(timeZone).date
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    describe("selecting a date") {
+        context("when the locator has emitted a location") {
+            it("makes it the selected date") {
+                checkAll(ITERATIONS, Arb.date()) { date ->
+                    val now = Arb.kotlinInstant().bind()
+                    val timeZone = Arb.timeZone().bind()
+                    assume(date != now.toLocalDateTime(timeZone).date)
                     val locator = TestLocator()
-                    val subject = sut(
-                        clock = clock,
-                        locator = locator,
-                    )
-                    val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
+                    val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
                     subject.state.test {
-                        awaitItem() // Ignore the current state
-                        locator.setLocation(
-                            Location(
-                                today.atStartOfDayIn(TimeZone.currentSystemDefault()),
-                                coordinates
-                            )
-                        )
-                        awaitItem()
+                        awaitItem() // Before the location
+                        locator.setLocation(Arb.location().bind())
+                        awaitItem() // Today's state
+
+                        subject.onSelectedDateChange(date)
+
+                        awaitItem().selectedDate shouldBe date
+                    }
+                }
+            }
+        }
+    }
+
+    describe("selecting the previous day") {
+        context("when the locator has emitted a location") {
+            it("moves the selected date back one day") {
+                checkAll(ITERATIONS, Arb.kotlinInstant(), Arb.timeZone()) { now, timeZone ->
+                    val locator = TestLocator()
+                    val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
+                    subject.state.test {
+                        awaitItem() // Before the location
+                        locator.setLocation(Arb.location().bind())
+                        awaitItem() // Today's state
 
                         subject.onSelectedDateDecrement()
 
-                        awaitItem().selectedDate.shouldBe(today - DatePeriod(days = 1))
+                        awaitItem().selectedDate shouldBe now.toLocalDateTime(timeZone).date - DatePeriod(days = 1)
                     }
                 }
             }
+        }
+    }
 
-            context("when the user increments the date") {
-                it("moves forward by one day") {
-                    val today = LocalDate(2024, Month.JANUARY, 1)
-                    val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
+    describe("selecting the next day") {
+        context("when the locator has emitted a location") {
+            it("moves the selected date forward one day") {
+                checkAll(ITERATIONS, Arb.kotlinInstant(), Arb.timeZone()) { now, timeZone ->
                     val locator = TestLocator()
-                    val subject = sut(
-                        clock = clock,
-                        locator = locator,
-                    )
-                    val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
+                    val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
                     subject.state.test {
-                        awaitItem() // Ignore the current state
-                        locator.setLocation(
-                            Location(
-                                today.atStartOfDayIn(TimeZone.currentSystemDefault()),
-                                coordinates
-                            )
-                        )
-                        awaitItem()
+                        awaitItem() // Before the location
+                        locator.setLocation(Arb.location().bind())
+                        awaitItem() // Today's state
 
                         subject.onSelectedDateIncrement()
 
-                        awaitItem().selectedDate.shouldBe(today + DatePeriod(days = 1))
+                        awaitItem().selectedDate shouldBe now.toLocalDateTime(timeZone).date + DatePeriod(days = 1)
                     }
                 }
             }
+        }
+    }
 
-            context("when the user has selected a different date") {
-                context("when the user resets to today") {
-                    it("is updated to today") {
-                        val today = LocalDate(2024, Month.JANUARY, 1)
-                        val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
+    describe("selecting today") {
+        context("when the locator has emitted a location") {
+            context("when another date is selected") {
+                it("makes today the selected date") {
+                    checkAll(ITERATIONS, Arb.date()) { otherDate ->
+                        val now = Arb.kotlinInstant().bind()
+                        val timeZone = Arb.timeZone().bind()
+                        val today = now.toLocalDateTime(timeZone).date
+                        assume(otherDate != today)
                         val locator = TestLocator()
-                        val subject = sut(
-                            clock = clock,
-                            locator = locator,
-                        )
-                        val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
+                        val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
                         subject.state.test {
-                            awaitItem() // Ignore the current state
-                            locator.setLocation(
-                                Location(
-                                    today.atStartOfDayIn(TimeZone.currentSystemDefault()),
-                                    coordinates
-                                )
-                            )
-                            awaitItem()
-
-                            val differentDate = today + DatePeriod(days = 5)
-                            subject.onSelectedDateChange(differentDate)
-                            awaitItem()
+                            awaitItem() // Before the location
+                            locator.setLocation(Arb.location().bind())
+                            awaitItem() // Today's state
+                            subject.onSelectedDateChange(otherDate)
+                            awaitItem() // The other date's state
 
                             subject.onSelectedDateChangedToToday()
 
-                            awaitItem().selectedDate.shouldBe(today)
+                            awaitItem().selectedDate shouldBe today
                         }
                     }
                 }
@@ -209,65 +195,85 @@ class SunViewModelTest : DescribeSpec({
     }
 
     describe("the solar times") {
-        context("just after initialization") {
-            it("each time is in the loading state") {
-                val today = LocalDate(2024, Month.JANUARY, 1)
-                val clock = FakeClock(today.atStartOfDayIn(TimeZone.currentSystemDefault()))
-                val subject = sut(clock = clock)
-                val times = with(subject.state.value) {
-                    listOf(
-                        astronomicalDawn,
-                        nauticalDawn,
-                        civilDawn,
-                        sunrise,
-                        sunset,
-                        civilDusk,
-                        nauticalDusk,
-                        astronomicalDusk
-                    )
+        context("when the locator hasn't emitted a location") {
+            it("are loading") {
+                checkAll(Exhaustive.enum<Event>()) { event ->
+                    sut().state.value.time(event) shouldBe State.Loading
                 }
-                for (time in times) time.shouldBeInstanceOf<State.Loading>()
             }
         }
 
-        context("when the locator emits a location") {
-            it("are the calculated times for that location on today's date") {
-                val today = LocalDate(2024, Month.JANUARY, 1)
-                val timeZone = TimeZone.currentSystemDefault()
-                val clock = FakeClock(today.atStartOfDayIn(timeZone))
-                val locator = TestLocator()
-                val solarTimesRepository = TestSolarTimesRepository()
-                val subject = sut(clock = clock, locator = locator, solarTimesRepository = solarTimesRepository)
-                val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
-                val expectedTimes = solarTimesRepository.setDistinctTimes(coordinates, today, timeZone)
-                subject.state.test {
-                    awaitItem() // Ignore the current state
+        context("when the locator has emitted a location") {
+            it("are the repository's times at the location on today's date in the time zone") {
+                checkAll(
+                    ITERATIONS,
+                    Exhaustive.enum<Event>(),
+                    Arb.geodeticCoordinates(),
+                    Arb.timeZone()
+                ) { event, coordinates, timeZone ->
+                    val now = Arb.kotlinInstant().bind()
+                    val time = Arb.time().bind()
+                    val repository = TestSolarTimesRepository()
+                    repository.setTime(event, coordinates, now.toLocalDateTime(timeZone).date, timeZone, time)
+                    val locator = TestLocator()
+                    val subject = sut(
+                        clock = FakeClock(now),
+                        locator = locator,
+                        solarTimesRepository = repository,
+                        timeZone = timeZone
+                    )
+                    subject.state.test {
+                        awaitItem() // Before the location
 
-                    locator.setLocation(Location(today.atStartOfDayIn(timeZone), coordinates))
+                        locator.setLocation(Arb.location(Arb.constant(coordinates)).bind())
 
-                    awaitItem().loadedTimes() shouldBe expectedTimes
+                        awaitItem().time(event) shouldBe State.Loaded(time)
+                    }
                 }
             }
 
-            context("when the user selects another date") {
-                it("are the calculated times for that location on the new date") {
-                    val today = LocalDate(2024, Month.JANUARY, 1)
-                    val timeZone = TimeZone.currentSystemDefault()
-                    val clock = FakeClock(today.atStartOfDayIn(timeZone))
-                    val locator = TestLocator()
-                    val solarTimesRepository = TestSolarTimesRepository()
-                    val subject = sut(clock = clock, locator = locator, solarTimesRepository = solarTimesRepository)
-                    val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
-                    val newDate = LocalDate(2024, Month.JUNE, 21)
-                    val expectedTimes = solarTimesRepository.setDistinctTimes(coordinates, newDate, timeZone)
-                    subject.state.test {
-                        awaitItem() // Ignore the current state
-                        locator.setLocation(Location(today.atStartOfDayIn(timeZone), coordinates))
-                        awaitItem()
+            context("when the repository has no time for an event") {
+                it("is loaded without a time") {
+                    checkAll(Exhaustive.enum<Event>()) { event ->
+                        val locator = TestLocator()
+                        val subject = sut(locator = locator)
+                        subject.state.test {
+                            awaitItem() // Before the location
 
-                        subject.onSelectedDateChange(newDate)
+                            locator.setLocation(Arb.location().bind())
 
-                        awaitItem().loadedTimes() shouldBe expectedTimes
+                            awaitItem().time(event) shouldBe State.Loaded(null)
+                        }
+                    }
+                }
+            }
+
+            context("when another date is selected") {
+                it("are the repository's times at the location on that date in the time zone") {
+                    checkAll(ITERATIONS, Exhaustive.enum<Event>(), Arb.date()) { event, date ->
+                        val now = Arb.kotlinInstant().bind()
+                        val timeZone = Arb.timeZone().bind()
+                        assume(date != now.toLocalDateTime(timeZone).date)
+                        val coordinates = Arb.geodeticCoordinates().bind()
+                        val time = Arb.time().bind()
+                        val repository = TestSolarTimesRepository()
+                        repository.setTime(event, coordinates, date, timeZone, time)
+                        val locator = TestLocator()
+                        val subject = sut(
+                            clock = FakeClock(now),
+                            locator = locator,
+                            solarTimesRepository = repository,
+                            timeZone = timeZone
+                        )
+                        subject.state.test {
+                            awaitItem() // Before the location
+                            locator.setLocation(Arb.location(Arb.constant(coordinates)).bind())
+                            awaitItem() // Today's state
+
+                            subject.onSelectedDateChange(date)
+
+                            awaitItem().time(event) shouldBe State.Loaded(time)
+                        }
                     }
                 }
             }
@@ -276,30 +282,30 @@ class SunViewModelTest : DescribeSpec({
 })
 
 /**
- * Returns the eight solar times in this state, from astronomical dawn to astronomical dusk, failing
- * if any of them isn't loaded.
+ * Returns this state's time of [event].
  */
-private fun SunState.loadedTimes(): List<LocalTime?> =
-    listOf(
-        astronomicalDawn,
-        nauticalDawn,
-        civilDawn,
-        sunrise,
-        sunset,
-        civilDusk,
-        nauticalDusk,
-        astronomicalDusk
-    ).map { it.shouldBeInstanceOf<State.Loaded<LocalTime?>>().dataOrNull }
+private fun SunState.time(event: Event): State<LocalTime?, Nothing> =
+    when (event) {
+        Event.ASTRONOMICAL_DAWN -> astronomicalDawn
+        Event.NAUTICAL_DAWN -> nauticalDawn
+        Event.CIVIL_DAWN -> civilDawn
+        Event.SUNRISE -> sunrise
+        Event.SUNSET -> sunset
+        Event.CIVIL_DUSK -> civilDusk
+        Event.NAUTICAL_DUSK -> nauticalDusk
+        Event.ASTRONOMICAL_DUSK -> astronomicalDusk
+    }
 
 /**
- * Sets a different time for each event at [coordinates] on [date] in [timeZone], and returns the
- * times from astronomical dawn to astronomical dusk.
+ * Returns an [Arb] of locations with any timestamp and coordinates from [coordinates].
  */
-private fun TestSolarTimesRepository.setDistinctTimes(
-    coordinates: Coordinates,
-    date: LocalDate,
-    timeZone: TimeZone
-): List<LocalTime> =
-    TestSolarTimesRepository.Event.entries.mapIndexed { index, event ->
-        LocalTime(hour = index + 1, minute = 0).also { setTime(event, coordinates, date, timeZone, it) }
-    }
+private fun Arb.Companion.location(coordinates: Arb<Coordinates> = Arb.geodeticCoordinates()): Arb<Location> =
+    Arb.bind(Arb.kotlinInstant(), coordinates, ::Location)
+
+private fun Arb.Companion.time(): Arb<LocalTime> = Arb.localTime().map { it.toKotlinLocalTime() }
+
+/**
+ * Iterations of each property test. Each one creates a ViewModel and collects its state, so the
+ * default of 1,000 would make the spec slow.
+ */
+private const val ITERATIONS = 100
