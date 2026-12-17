@@ -4,14 +4,17 @@ import io.kotest.property.Arb
 import io.kotest.property.arbitrary.boolean
 import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.localDate
+import io.kotest.property.arbitrary.localTime
 import io.kotest.property.arbitrary.long
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.zoneId
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toKotlinLocalTime
 import kotlinx.datetime.toKotlinTimeZone
 
 /**
@@ -20,6 +23,11 @@ import kotlinx.datetime.toKotlinTimeZone
 public fun Arb.Companion.date(): Arb<LocalDate> =
     Arb.localDate(java.time.LocalDate.of(1900, 1, 1), java.time.LocalDate.of(2100, 12, 31))
         .map { it.toKotlinLocalDate() }
+
+/**
+ * Returns an [Arb] of times of day.
+ */
+public fun Arb.Companion.time(): Arb<LocalTime> = Arb.localTime().map { it.toKotlinLocalTime() }
 
 /**
  * Returns an [Arb] of time zones: regions, such as `America/Chicago`, and fixed UTC offsets from

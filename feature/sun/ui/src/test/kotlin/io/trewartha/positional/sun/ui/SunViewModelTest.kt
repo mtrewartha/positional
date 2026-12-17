@@ -6,23 +6,19 @@ import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
 import io.kotest.property.PropertyContext
-import io.kotest.property.arbitrary.bind
-import io.kotest.property.arbitrary.constant
 import io.kotest.property.arbitrary.kotlinInstant
-import io.kotest.property.arbitrary.localTime
-import io.kotest.property.arbitrary.map
 import io.kotest.property.assume
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.enum
-import io.trewartha.positional.core.measurement.Coordinates
-import io.trewartha.positional.core.measurement.geodeticCoordinates
+import io.trewartha.positional.core.measurement.coordinates
 import io.trewartha.positional.core.test.FakeClock
 import io.trewartha.positional.core.test.date
+import io.trewartha.positional.core.test.time
 import io.trewartha.positional.core.test.timeZone
 import io.trewartha.positional.core.ui.State
-import io.trewartha.positional.location.Location
 import io.trewartha.positional.location.Locator
 import io.trewartha.positional.location.TestLocator
+import io.trewartha.positional.location.location
 import io.trewartha.positional.sun.SolarTimesRepository
 import io.trewartha.positional.sun.TestSolarTimesRepository
 import io.trewartha.positional.sun.TestSolarTimesRepository.Event
@@ -33,7 +29,6 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import kotlinx.datetime.toKotlinLocalTime
 import kotlinx.datetime.toLocalDateTime
 
 class SunViewModelTest : DescribeSpec({
@@ -208,7 +203,7 @@ class SunViewModelTest : DescribeSpec({
                 checkAll(
                     ITERATIONS,
                     Exhaustive.enum<Event>(),
-                    Arb.geodeticCoordinates(),
+                    Arb.coordinates(),
                     Arb.timeZone()
                 ) { event, coordinates, timeZone ->
                     val now = Arb.kotlinInstant().bind()
@@ -225,7 +220,7 @@ class SunViewModelTest : DescribeSpec({
                     subject.state.test {
                         awaitItem() // Before the location
 
-                        locator.setLocation(Arb.location(Arb.constant(coordinates)).bind())
+                        locator.setLocation(Arb.location().bind().copy(coordinates = coordinates))
 
                         awaitItem().time(event) shouldBe State.Loaded(time)
                     }
@@ -254,7 +249,7 @@ class SunViewModelTest : DescribeSpec({
                         val now = Arb.kotlinInstant().bind()
                         val timeZone = Arb.timeZone().bind()
                         assume(date != now.toLocalDateTime(timeZone).date)
-                        val coordinates = Arb.geodeticCoordinates().bind()
+                        val coordinates = Arb.coordinates().bind()
                         val time = Arb.time().bind()
                         val repository = TestSolarTimesRepository()
                         repository.setTime(event, coordinates, date, timeZone, time)
@@ -267,7 +262,7 @@ class SunViewModelTest : DescribeSpec({
                         )
                         subject.state.test {
                             awaitItem() // Before the location
-                            locator.setLocation(Arb.location(Arb.constant(coordinates)).bind())
+                            locator.setLocation(Arb.location().bind().copy(coordinates = coordinates))
                             awaitItem() // Today's state
 
                             subject.onSelectedDateChange(date)
@@ -295,14 +290,6 @@ private fun SunState.time(event: Event): State<LocalTime?, Nothing> =
         Event.NAUTICAL_DUSK -> nauticalDusk
         Event.ASTRONOMICAL_DUSK -> astronomicalDusk
     }
-
-/**
- * Returns an [Arb] of locations with any timestamp and coordinates from [coordinates].
- */
-private fun Arb.Companion.location(coordinates: Arb<Coordinates> = Arb.geodeticCoordinates()): Arb<Location> =
-    Arb.bind(Arb.kotlinInstant(), coordinates, ::Location)
-
-private fun Arb.Companion.time(): Arb<LocalTime> = Arb.localTime().map { it.toKotlinLocalTime() }
 
 /**
  * Iterations of each property test. Each one creates a ViewModel and collects its state, so the
