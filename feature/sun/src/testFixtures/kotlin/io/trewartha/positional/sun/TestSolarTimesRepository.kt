@@ -6,11 +6,11 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 
 /**
- * [SolarCalculator] whose times are set by [setTime].
+ * [SolarTimesRepository] whose times are set by [setTime].
  *
  * Each time is `null` until set for its event, coordinates, date, and time zone.
  */
-public class TestSolarCalculator : SolarCalculator {
+public class TestSolarTimesRepository : SolarTimesRepository {
 
     private val times = mutableMapOf<Key, LocalTime?>()
 
@@ -47,31 +47,31 @@ public class TestSolarCalculator : SolarCalculator {
     }
 
     /**
-     * Solar event that [SolarCalculator] calculates a time for, in the order the events occur.
+     * Solar event that [SolarTimesRepository] gives a time for, in the order the events occur.
      */
     public enum class Event {
-        /** [SolarCalculator.getAstronomicalDawn] */
+        /** [SolarTimesRepository.getAstronomicalDawn] */
         ASTRONOMICAL_DAWN,
 
-        /** [SolarCalculator.getNauticalDawn] */
+        /** [SolarTimesRepository.getNauticalDawn] */
         NAUTICAL_DAWN,
 
-        /** [SolarCalculator.getCivilDawn] */
+        /** [SolarTimesRepository.getCivilDawn] */
         CIVIL_DAWN,
 
-        /** [SolarCalculator.getSunrise] */
+        /** [SolarTimesRepository.getSunrise] */
         SUNRISE,
 
-        /** [SolarCalculator.getSunset] */
+        /** [SolarTimesRepository.getSunset] */
         SUNSET,
 
-        /** [SolarCalculator.getCivilDusk] */
+        /** [SolarTimesRepository.getCivilDusk] */
         CIVIL_DUSK,
 
-        /** [SolarCalculator.getNauticalDusk] */
+        /** [SolarTimesRepository.getNauticalDusk] */
         NAUTICAL_DUSK,
 
-        /** [SolarCalculator.getAstronomicalDusk] */
+        /** [SolarTimesRepository.getAstronomicalDusk] */
         ASTRONOMICAL_DUSK,
     }
 

@@ -20,7 +20,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 /**
- * [SolarCalculator] that uses the equations of the
+ * [SolarTimesRepository] that uses the equations of the
  * [NOAA Solar Calculator](https://gml.noaa.gov/grad/solcalc/).
  *
  * Compared with NASA JPL's DE421 ephemeris, each time is within 30 seconds between 72°S and 72°N,
@@ -31,7 +31,7 @@ import kotlinx.datetime.toLocalDateTime
  */
 @ContributesBinding(AppScope::class)
 @Inject
-internal class NoaaSolarCalculator : SolarCalculator {
+internal class NoaaSolarTimesRepository : SolarTimesRepository {
 
     override fun getAstronomicalDawn(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
         getTime(coordinates, date, timeZone, ASTRONOMICAL_TWILIGHT_ZENITH, RISING)

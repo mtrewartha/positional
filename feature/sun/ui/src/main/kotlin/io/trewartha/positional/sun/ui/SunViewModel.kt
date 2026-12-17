@@ -10,7 +10,7 @@ import io.trewartha.positional.core.measurement.Coordinates
 import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.core.ui.flow.ForViewModel
 import io.trewartha.positional.location.Locator
-import io.trewartha.positional.sun.SolarCalculator
+import io.trewartha.positional.sun.SolarTimesRepository
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -39,7 +39,7 @@ import kotlinx.datetime.toLocalDateTime
 internal class SunViewModel(
     private val clock: Clock,
     locator: Locator,
-    solarCalculator: SolarCalculator,
+    solarTimesRepository: SolarTimesRepository,
 ) : ViewModel() {
 
     private val coordinates: Flow<Coordinates> =
@@ -62,7 +62,7 @@ internal class SunViewModel(
     public val state: StateFlow<SunState> =
         combine(todaysDate, selectedDate, coordinates) { todaysDate, selectedDate, coordinates ->
             val timeZone = TimeZone.currentSystemDefault()
-            with(solarCalculator) {
+            with(solarTimesRepository) {
                 SunState(
                     todaysDate = todaysDate,
                     selectedDate = selectedDate,

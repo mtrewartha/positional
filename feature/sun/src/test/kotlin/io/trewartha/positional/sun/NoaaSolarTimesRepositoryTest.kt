@@ -42,9 +42,9 @@ import kotlinx.datetime.toKotlinTimeZone
 // Reference times come from Skyfield with NASA JPL's DE421 ephemeris (ReferenceTimes.kt). The
 // accuracy tests skip an event when the sun's lowest or highest altitude that day is within 1° of
 // the event's angle, where a time is very sensitive to small errors in the sun's position.
-class NoaaSolarCalculatorTest : DescribeSpec({
+class NoaaSolarTimesRepositoryTest : DescribeSpec({
 
-    fun sut(): SolarCalculator = NoaaSolarCalculator()
+    fun sut(): SolarTimesRepository = NoaaSolarTimesRepository()
 
     describe("calculating solar times") {
         context("between 72°S and 72°N") {
@@ -282,26 +282,26 @@ class NoaaSolarCalculatorTest : DescribeSpec({
 })
 
 /**
- * Solar event, with the altitude in degrees at which it occurs, the [SolarCalculator] function that
- * calculates it, and its time in [ReferenceTimes].
+ * Solar event, with the altitude in degrees at which it occurs, the [SolarTimesRepository]
+ * function that gives its time, and its time in [ReferenceTimes].
  */
 private enum class SolarEvent(
     val altitude: Double,
-    val calculate: SolarCalculator.(Coordinates, LocalDate, TimeZone) -> LocalTime?,
+    val calculate: SolarTimesRepository.(Coordinates, LocalDate, TimeZone) -> LocalTime?,
     val referenceTime: (ReferenceTimes) -> LocalTime?,
 ) {
-    ASTRONOMICAL_DAWN(-18.0, SolarCalculator::getAstronomicalDawn, ReferenceTimes::astronomicalDawn),
-    NAUTICAL_DAWN(-12.0, SolarCalculator::getNauticalDawn, ReferenceTimes::nauticalDawn),
-    CIVIL_DAWN(-6.0, SolarCalculator::getCivilDawn, ReferenceTimes::civilDawn),
-    SUNRISE(-0.833, SolarCalculator::getSunrise, ReferenceTimes::sunrise),
-    SUNSET(-0.833, SolarCalculator::getSunset, ReferenceTimes::sunset),
-    CIVIL_DUSK(-6.0, SolarCalculator::getCivilDusk, ReferenceTimes::civilDusk),
-    NAUTICAL_DUSK(-12.0, SolarCalculator::getNauticalDusk, ReferenceTimes::nauticalDusk),
-    ASTRONOMICAL_DUSK(-18.0, SolarCalculator::getAstronomicalDusk, ReferenceTimes::astronomicalDusk),
+    ASTRONOMICAL_DAWN(-18.0, SolarTimesRepository::getAstronomicalDawn, ReferenceTimes::astronomicalDawn),
+    NAUTICAL_DAWN(-12.0, SolarTimesRepository::getNauticalDawn, ReferenceTimes::nauticalDawn),
+    CIVIL_DAWN(-6.0, SolarTimesRepository::getCivilDawn, ReferenceTimes::civilDawn),
+    SUNRISE(-0.833, SolarTimesRepository::getSunrise, ReferenceTimes::sunrise),
+    SUNSET(-0.833, SolarTimesRepository::getSunset, ReferenceTimes::sunset),
+    CIVIL_DUSK(-6.0, SolarTimesRepository::getCivilDusk, ReferenceTimes::civilDusk),
+    NAUTICAL_DUSK(-12.0, SolarTimesRepository::getNauticalDusk, ReferenceTimes::nauticalDusk),
+    ASTRONOMICAL_DUSK(-18.0, SolarTimesRepository::getAstronomicalDusk, ReferenceTimes::astronomicalDusk),
 }
 
 /**
- * Coordinate format that [SolarCalculator] accepts besides geodetic coordinates.
+ * Coordinate format that [SolarTimesRepository] accepts besides geodetic coordinates.
  */
 private enum class Format(val convert: (GeodeticCoordinates) -> Coordinates) {
     UTM({ checkNotNull(it.asUtmCoordinates()) }),
@@ -322,17 +322,17 @@ private data class Place(
 }
 
 /**
- * Asserts that [calculator] calculates a time for [event] at this place.
+ * Asserts that [repository] gives a time for [event] at this place.
  */
-private fun Place.shouldHaveTime(calculator: SolarCalculator, event: SolarEvent) {
-    event.calculate(calculator, coordinates, date, timeZone).shouldNotBeNull()
+private fun Place.shouldHaveTime(repository: SolarTimesRepository, event: SolarEvent) {
+    event.calculate(repository, coordinates, date, timeZone).shouldNotBeNull()
 }
 
 /**
- * Asserts that [calculator] calculates no time for [event] at this place.
+ * Asserts that [repository] gives no time for [event] at this place.
  */
-private fun Place.shouldHaveNoTime(calculator: SolarCalculator, event: SolarEvent) {
-    event.calculate(calculator, coordinates, date, timeZone).shouldBeNull()
+private fun Place.shouldHaveNoTime(repository: SolarTimesRepository, event: SolarEvent) {
+    event.calculate(repository, coordinates, date, timeZone).shouldBeNull()
 }
 
 private val ReferenceTimes.latitude: Double
@@ -369,17 +369,17 @@ private fun List<ReferenceTimes>.clearEvents(): List<Pair<ReferenceTimes, SolarE
     flatMap { reference -> SolarEvent.entries.filter { reference.clears(it) }.map { reference to it } }
 
 /**
- * Asserts that the time of [event] that [calculator] calculates at [coordinates] on this
+ * Asserts that the time of [event] that [repository] gives at [coordinates] on this
  * reference's date and in its time zone is within [tolerance] of this reference's time, or that
  * both are `null`.
  */
 private fun ReferenceTimes.shouldMatchCalculatedTimeWithin(
-    calculator: SolarCalculator,
+    repository: SolarTimesRepository,
     event: SolarEvent,
     tolerance: Duration,
     coordinates: Coordinates = this.coordinates,
 ) {
-    event.calculate(calculator, coordinates, date, timeZone).shouldBeWithin(tolerance, event.referenceTime(this))
+    event.calculate(repository, coordinates, date, timeZone).shouldBeWithin(tolerance, event.referenceTime(this))
 }
 
 /**

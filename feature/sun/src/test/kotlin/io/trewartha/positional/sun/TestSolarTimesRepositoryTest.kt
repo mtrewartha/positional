@@ -8,15 +8,15 @@ import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Coordinates
 import io.trewartha.positional.core.measurement.randomGeodeticCoordinates
-import io.trewartha.positional.sun.TestSolarCalculator.Event
+import io.trewartha.positional.sun.TestSolarTimesRepository.Event
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
 
-class TestSolarCalculatorTest : DescribeSpec({
+class TestSolarTimesRepositoryTest : DescribeSpec({
 
-    fun sut() = TestSolarCalculator()
+    fun sut() = TestSolarTimesRepository()
 
     describe("getting an event's time") {
         context("when no time has been set") {
@@ -93,9 +93,9 @@ class TestSolarCalculatorTest : DescribeSpec({
 private val DATE = LocalDate(2000, Month.JANUARY, 1)
 
 /**
- * Returns the time that the [SolarCalculator] function for [event] gives.
+ * Returns the time that the [SolarTimesRepository] function for [event] gives.
  */
-private fun SolarCalculator.getTime(
+private fun SolarTimesRepository.getTime(
     event: Event,
     coordinates: Coordinates,
     date: LocalDate,

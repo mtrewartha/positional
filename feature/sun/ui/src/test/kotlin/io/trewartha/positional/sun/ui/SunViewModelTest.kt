@@ -11,8 +11,8 @@ import io.trewartha.positional.core.test.FakeClock
 import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.location.Location
 import io.trewartha.positional.location.TestLocator
-import io.trewartha.positional.sun.SolarCalculator
-import io.trewartha.positional.sun.TestSolarCalculator
+import io.trewartha.positional.sun.SolarTimesRepository
+import io.trewartha.positional.sun.TestSolarTimesRepository
 import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -28,8 +28,8 @@ class SunViewModelTest : DescribeSpec({
     fun sut(
         clock: Clock,
         locator: TestLocator = TestLocator(),
-        solarCalculator: SolarCalculator = TestSolarCalculator(),
-    ): SunViewModel = SunViewModel(clock, locator, solarCalculator)
+        solarTimesRepository: SolarTimesRepository = TestSolarTimesRepository(),
+    ): SunViewModel = SunViewModel(clock, locator, solarTimesRepository)
 
     describe("today's date") {
         context("just after initialization") {
@@ -236,10 +236,10 @@ class SunViewModelTest : DescribeSpec({
                 val timeZone = TimeZone.currentSystemDefault()
                 val clock = FakeClock(today.atStartOfDayIn(timeZone))
                 val locator = TestLocator()
-                val solarCalculator = TestSolarCalculator()
-                val subject = sut(clock = clock, locator = locator, solarCalculator = solarCalculator)
+                val solarTimesRepository = TestSolarTimesRepository()
+                val subject = sut(clock = clock, locator = locator, solarTimesRepository = solarTimesRepository)
                 val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
-                val expectedTimes = solarCalculator.setDistinctTimes(coordinates, today, timeZone)
+                val expectedTimes = solarTimesRepository.setDistinctTimes(coordinates, today, timeZone)
                 subject.state.test {
                     awaitItem() // Ignore the current state
 
@@ -255,11 +255,11 @@ class SunViewModelTest : DescribeSpec({
                     val timeZone = TimeZone.currentSystemDefault()
                     val clock = FakeClock(today.atStartOfDayIn(timeZone))
                     val locator = TestLocator()
-                    val solarCalculator = TestSolarCalculator()
-                    val subject = sut(clock = clock, locator = locator, solarCalculator = solarCalculator)
+                    val solarTimesRepository = TestSolarTimesRepository()
+                    val subject = sut(clock = clock, locator = locator, solarTimesRepository = solarTimesRepository)
                     val coordinates = GeodeticCoordinates(0.degrees, 0.degrees)
                     val newDate = LocalDate(2024, Month.JUNE, 21)
-                    val expectedTimes = solarCalculator.setDistinctTimes(coordinates, newDate, timeZone)
+                    val expectedTimes = solarTimesRepository.setDistinctTimes(coordinates, newDate, timeZone)
                     subject.state.test {
                         awaitItem() // Ignore the current state
                         locator.setLocation(Location(today.atStartOfDayIn(timeZone), coordinates))
@@ -295,11 +295,11 @@ private fun SunState.loadedTimes(): List<LocalTime?> =
  * Sets a different time for each event at [coordinates] on [date] in [timeZone], and returns the
  * times from astronomical dawn to astronomical dusk.
  */
-private fun TestSolarCalculator.setDistinctTimes(
+private fun TestSolarTimesRepository.setDistinctTimes(
     coordinates: Coordinates,
     date: LocalDate,
     timeZone: TimeZone
 ): List<LocalTime> =
-    TestSolarCalculator.Event.entries.mapIndexed { index, event ->
+    TestSolarTimesRepository.Event.entries.mapIndexed { index, event ->
         LocalTime(hour = index + 1, minute = 0).also { setTime(event, coordinates, date, timeZone, it) }
     }

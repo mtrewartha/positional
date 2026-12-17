@@ -6,7 +6,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 
 /**
- * Calculates the times of solar events.
+ * Provides the times of solar events.
  *
  * Each function returns the time of one solar event at some coordinates on a date in a time zone,
  * or `null` if the event doesn't occur on that date. The date is the calendar date in the time
@@ -14,7 +14,7 @@ import kotlinx.datetime.TimeZone
  * to the date on which it occurs in the time zone, even when it occurs on a different date in UTC.
  * A date that the time zone skipped has no events.
  */
-public interface SolarCalculator {
+public interface SolarTimesRepository {
 
     /**
      * Returns the time at which the center of the sun rises to 18° below the horizon at
