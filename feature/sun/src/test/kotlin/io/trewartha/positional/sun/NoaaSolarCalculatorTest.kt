@@ -251,10 +251,8 @@ class NoaaSolarCalculatorTest : DescribeSpec({
                 ) { event, latitude, date, timeZone ->
                     val east = GeodeticCoordinates(latitude.degrees, 180.degrees)
                     val west = GeodeticCoordinates(latitude.degrees, (-180).degrees)
-                    withClue("$event at $latitude° on $date in $timeZone") {
-                        event.calculate(sut(), east, date, timeZone) shouldBe
-                            event.calculate(sut(), west, date, timeZone)
-                    }
+                    event.calculate(sut(), east, date, timeZone) shouldBe
+                        event.calculate(sut(), west, date, timeZone)
                 }
             }
         }
@@ -278,10 +276,8 @@ class NoaaSolarCalculatorTest : DescribeSpec({
                 Arb.timeZone()
             ) { event, coordinates, date, timeZone ->
                 val subject = sut()
-                withClue("$event at $coordinates on $date in $timeZone") {
-                    event.calculate(subject, coordinates, date, timeZone) shouldBe
-                        event.calculate(subject, coordinates, date, timeZone)
-                }
+                event.calculate(subject, coordinates, date, timeZone) shouldBe
+                    event.calculate(subject, coordinates, date, timeZone)
             }
         }
     }
@@ -331,18 +327,14 @@ private data class Place(
  * Asserts that [calculator] calculates a time for [event] at this place.
  */
 private fun Place.shouldHaveTime(calculator: SolarCalculator, event: SolarEvent) {
-    withClue("$this: $event") {
-        event.calculate(calculator, coordinates, date, timeZone).shouldNotBeNull()
-    }
+    event.calculate(calculator, coordinates, date, timeZone).shouldNotBeNull()
 }
 
 /**
  * Asserts that [calculator] calculates no time for [event] at this place.
  */
 private fun Place.shouldHaveNoTime(calculator: SolarCalculator, event: SolarEvent) {
-    withClue("$this: $event") {
-        event.calculate(calculator, coordinates, date, timeZone).shouldBeNull()
-    }
+    event.calculate(calculator, coordinates, date, timeZone).shouldBeNull()
 }
 
 private val ReferenceTimes.latitude: Double
@@ -389,9 +381,7 @@ private fun ReferenceTimes.shouldMatchCalculatedTimeWithin(
     tolerance: Duration,
     coordinates: Coordinates = this.coordinates,
 ) {
-    withClue("$place on $date in $timeZone: $event") {
-        event.calculate(calculator, coordinates, date, timeZone).shouldBeWithin(tolerance, event.referenceTime(this))
-    }
+    event.calculate(calculator, coordinates, date, timeZone).shouldBeWithin(tolerance, event.referenceTime(this))
 }
 
 /**
