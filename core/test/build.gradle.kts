@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api(libs.kotest.property)
+    api(libs.kotlinx.datetime)
 }
 
 kotlin {

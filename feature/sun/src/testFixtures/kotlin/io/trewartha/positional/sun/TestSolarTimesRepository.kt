@@ -3,129 +3,82 @@ package io.trewartha.positional.sun
 import io.trewartha.positional.core.measurement.Coordinates
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 
 /**
- * In-memory [SolarTimesRepository] for tests.
+ * [SolarTimesRepository] whose times are set by [setTime].
  *
- * Each time is `null` until set for its coordinates and date.
+ * Each time is `null` until set for its event, coordinates, date, and time zone.
  */
 public class TestSolarTimesRepository : SolarTimesRepository {
 
-    private val sunrises = mutableMapOf<Pair<Coordinates, LocalDate>, LocalTime?>()
-    private val sunsets = mutableMapOf<Pair<Coordinates, LocalDate>, LocalTime?>()
-    private val astronomicalDawns = mutableMapOf<Pair<Coordinates, LocalDate>, LocalTime?>()
-    private val astronomicalDusks = mutableMapOf<Pair<Coordinates, LocalDate>, LocalTime?>()
-    private val nauticalDawns = mutableMapOf<Pair<Coordinates, LocalDate>, LocalTime?>()
-    private val nauticalDusks = mutableMapOf<Pair<Coordinates, LocalDate>, LocalTime?>()
-    private val civilDawns = mutableMapOf<Pair<Coordinates, LocalDate>, LocalTime?>()
-    private val civilDusks = mutableMapOf<Pair<Coordinates, LocalDate>, LocalTime?>()
+    private val times = mutableMapOf<Key, LocalTime?>()
 
-    override fun getSunrise(coordinates: Coordinates, date: LocalDate): LocalTime? =
-        sunrises.getTimeOrNull(coordinates, date)
+    override fun getAstronomicalDawn(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
+        times[Key(Event.ASTRONOMICAL_DAWN, coordinates, date, timeZone)]
 
-    override fun getSunset(coordinates: Coordinates, date: LocalDate): LocalTime? =
-        sunsets.getTimeOrNull(coordinates, date)
+    override fun getAstronomicalDusk(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
+        times[Key(Event.ASTRONOMICAL_DUSK, coordinates, date, timeZone)]
 
-    override fun getCivilDawn(coordinates: Coordinates, date: LocalDate): LocalTime? =
-        civilDawns.getTimeOrNull(coordinates, date)
+    override fun getCivilDawn(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
+        times[Key(Event.CIVIL_DAWN, coordinates, date, timeZone)]
 
-    override fun getCivilDusk(coordinates: Coordinates, date: LocalDate): LocalTime? =
-        civilDusks.getTimeOrNull(coordinates, date)
+    override fun getCivilDusk(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
+        times[Key(Event.CIVIL_DUSK, coordinates, date, timeZone)]
 
-    override fun getNauticalDawn(coordinates: Coordinates, date: LocalDate): LocalTime? =
-        nauticalDawns.getTimeOrNull(coordinates, date)
+    override fun getNauticalDawn(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
+        times[Key(Event.NAUTICAL_DAWN, coordinates, date, timeZone)]
 
-    override fun getNauticalDusk(coordinates: Coordinates, date: LocalDate): LocalTime? =
-        nauticalDusks.getTimeOrNull(coordinates, date)
+    override fun getNauticalDusk(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
+        times[Key(Event.NAUTICAL_DUSK, coordinates, date, timeZone)]
 
-    override fun getAstronomicalDawn(coordinates: Coordinates, date: LocalDate): LocalTime? =
-        astronomicalDawns.getTimeOrNull(coordinates, date)
+    override fun getSunrise(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
+        times[Key(Event.SUNRISE, coordinates, date, timeZone)]
 
-    override fun getAstronomicalDusk(coordinates: Coordinates, date: LocalDate): LocalTime? =
-        astronomicalDusks.getTimeOrNull(coordinates, date)
+    override fun getSunset(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
+        times[Key(Event.SUNSET, coordinates, date, timeZone)]
 
     /**
-     * Sets the astronomical dawn at [coordinates] on [date] to [astronomicalDawn],
-     * where `null` means there is none.
+     * Sets the time of [event] at [coordinates] on [date] in [timeZone] to [time], where `null`
+     * means the event doesn't occur.
      */
-    public fun setAstronomicalDawn(
-        coordinates: Coordinates,
-        date: LocalDate,
-        astronomicalDawn: LocalTime?
-    ) {
-        astronomicalDawns[Pair(coordinates, date)] = astronomicalDawn
+    public fun setTime(event: Event, coordinates: Coordinates, date: LocalDate, timeZone: TimeZone, time: LocalTime?) {
+        times[Key(event, coordinates, date, timeZone)] = time
     }
 
     /**
-     * Sets the astronomical dusk at [coordinates] on [date] to [astronomicalDusk],
-     * where `null` means there is none.
+     * Solar event that [SolarTimesRepository] gives a time for, in the order the events occur.
      */
-    public fun setAstronomicalDusk(
-        coordinates: Coordinates,
-        date: LocalDate,
-        astronomicalDusk: LocalTime?
-    ) {
-        astronomicalDusks[Pair(coordinates, date)] = astronomicalDusk
+    public enum class Event {
+        /** [SolarTimesRepository.getAstronomicalDawn] */
+        ASTRONOMICAL_DAWN,
+
+        /** [SolarTimesRepository.getNauticalDawn] */
+        NAUTICAL_DAWN,
+
+        /** [SolarTimesRepository.getCivilDawn] */
+        CIVIL_DAWN,
+
+        /** [SolarTimesRepository.getSunrise] */
+        SUNRISE,
+
+        /** [SolarTimesRepository.getSunset] */
+        SUNSET,
+
+        /** [SolarTimesRepository.getCivilDusk] */
+        CIVIL_DUSK,
+
+        /** [SolarTimesRepository.getNauticalDusk] */
+        NAUTICAL_DUSK,
+
+        /** [SolarTimesRepository.getAstronomicalDusk] */
+        ASTRONOMICAL_DUSK,
     }
 
-    /**
-     * Sets the civil dawn at [coordinates] on [date] to [civilDawn],
-     * where `null` means there is none.
-     */
-    public fun setCivilDawn(coordinates: Coordinates, date: LocalDate, civilDawn: LocalTime?) {
-        civilDawns[Pair(coordinates, date)] = civilDawn
-    }
-
-    /**
-     * Sets the civil dusk at [coordinates] on [date] to [civilDusk],
-     * where `null` means there is none.
-     */
-    public fun setCivilDusk(coordinates: Coordinates, date: LocalDate, civilDusk: LocalTime?) {
-        civilDusks[Pair(coordinates, date)] = civilDusk
-    }
-
-    /**
-     * Sets the nautical dawn at [coordinates] on [date] to [nauticalDawn],
-     * where `null` means there is none.
-     */
-    public fun setNauticalDawn(
-        coordinates: Coordinates,
-        date: LocalDate,
-        nauticalDawn: LocalTime?
-    ) {
-        nauticalDawns[Pair(coordinates, date)] = nauticalDawn
-    }
-
-    /**
-     * Sets the nautical dusk at [coordinates] on [date] to [nauticalDusk],
-     * where `null` means there is none.
-     */
-    public fun setNauticalDusk(
-        coordinates: Coordinates,
-        date: LocalDate,
-        nauticalDusk: LocalTime?
-    ) {
-        nauticalDusks[Pair(coordinates, date)] = nauticalDusk
-    }
-
-    /**
-     * Sets the sunrise at [coordinates] on [date] to [sunrise],
-     * where `null` means there is none.
-     */
-    public fun setSunrise(coordinates: Coordinates, date: LocalDate, sunrise: LocalTime?) {
-        sunrises[Pair(coordinates, date)] = sunrise
-    }
-
-    /**
-     * Sets the sunset at [coordinates] on [date] to [sunset],
-     * where `null` means there is none.
-     */
-    public fun setSunset(coordinates: Coordinates, date: LocalDate, sunset: LocalTime?) {
-        sunsets[Pair(coordinates, date)] = sunset
-    }
+    private data class Key(
+        val event: Event,
+        val coordinates: Coordinates,
+        val date: LocalDate,
+        val timeZone: TimeZone,
+    )
 }
-
-private fun Map<Pair<Coordinates, LocalDate>, LocalTime?>.getTimeOrNull(
-    coordinates: Coordinates,
-    date: LocalDate
-): LocalTime? = get(Pair(coordinates, date))

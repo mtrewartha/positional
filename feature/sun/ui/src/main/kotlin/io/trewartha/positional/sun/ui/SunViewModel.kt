@@ -39,7 +39,8 @@ import kotlinx.datetime.toLocalDateTime
 internal class SunViewModel(
     private val clock: Clock,
     locator: Locator,
-    private val solarTimesRepository: SolarTimesRepository
+    solarTimesRepository: SolarTimesRepository,
+    private val timeZoneProvider: () -> TimeZone,
 ) : ViewModel() {
 
     private val coordinates: Flow<Coordinates> =
@@ -47,7 +48,7 @@ internal class SunViewModel(
             .shareIn(viewModelScope, SharingStarted.ForViewModel, replay = 1)
 
     private val today: LocalDate
-        get() = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        get() = clock.now().toLocalDateTime(timeZoneProvider()).date
 
     private val todaysDate: StateFlow<LocalDate> =
         flow {
@@ -61,18 +62,21 @@ internal class SunViewModel(
 
     public val state: StateFlow<SunState> =
         combine(todaysDate, selectedDate, coordinates) { todaysDate, selectedDate, coordinates ->
+            val timeZone = timeZoneProvider()
             with(solarTimesRepository) {
                 SunState(
                     todaysDate = todaysDate,
                     selectedDate = selectedDate,
-                    astronomicalDawn = State.Loaded(getAstronomicalDawn(coordinates, selectedDate)),
-                    nauticalDawn = State.Loaded(getNauticalDawn(coordinates, selectedDate)),
-                    civilDawn = State.Loaded(getCivilDawn(coordinates, selectedDate)),
-                    sunrise = State.Loaded(getSunrise(coordinates, selectedDate)),
-                    sunset = State.Loaded(getSunset(coordinates, selectedDate)),
-                    civilDusk = State.Loaded(getCivilDusk(coordinates, selectedDate)),
-                    nauticalDusk = State.Loaded(getNauticalDusk(coordinates, selectedDate)),
-                    astronomicalDusk = State.Loaded(getAstronomicalDusk(coordinates, selectedDate))
+                    astronomicalDawn =
+                        State.Loaded(getAstronomicalDawn(coordinates, selectedDate, timeZone)),
+                    nauticalDawn = State.Loaded(getNauticalDawn(coordinates, selectedDate, timeZone)),
+                    civilDawn = State.Loaded(getCivilDawn(coordinates, selectedDate, timeZone)),
+                    sunrise = State.Loaded(getSunrise(coordinates, selectedDate, timeZone)),
+                    sunset = State.Loaded(getSunset(coordinates, selectedDate, timeZone)),
+                    civilDusk = State.Loaded(getCivilDusk(coordinates, selectedDate, timeZone)),
+                    nauticalDusk = State.Loaded(getNauticalDusk(coordinates, selectedDate, timeZone)),
+                    astronomicalDusk =
+                        State.Loaded(getAstronomicalDusk(coordinates, selectedDate, timeZone))
                 )
             }
         }.stateIn(

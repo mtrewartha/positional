@@ -45,7 +45,6 @@ markwon = "4.6.2"
 metro = "1.5.2"
 okio = "3.18.2"
 robolectric = "4.18.1"
-sunrise-sunset = "1.2"
 timber = "5.0.1"
 turbine = "1.2.1"
 wire = "7.2.2"
@@ -148,7 +147,6 @@ okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 robolectric-core = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 robolectric-shadows-framework = { group = "org.robolectric", name = "shadows-framework", version.ref = "robolectric" }
 wire-runtime = { group = "com.squareup.wire", name = "wire-runtime", version.ref = "wire" }
-sunriseSunset = { group = "com.luckycatlabs", name = "SunriseSunsetCalculator", version.ref = "sunrise-sunset" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 worldwind = { group = "earth.worldwind", name = "worldwind", version.ref = "worldwind" }
