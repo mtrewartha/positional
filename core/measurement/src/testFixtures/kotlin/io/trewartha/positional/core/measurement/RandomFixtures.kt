@@ -1,9 +1,11 @@
 package io.trewartha.positional.core.measurement
 
 import io.kotest.property.Arb
+import io.kotest.property.arbitrary.bind
 import io.kotest.property.arbitrary.double
 import io.kotest.property.arbitrary.enum
 import io.kotest.property.arbitrary.int
+import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.arbitrary.of
@@ -22,6 +24,23 @@ private val GZD_BAND_LETTERS = ('C'..'X').filter { it != 'I' && it != 'O' }
 private val MGRS_COLUMN_LETTERS = ('A'..'H').toList()
 
 private val MGRS_ROW_LETTERS = ('A'..'V').filter { it != 'I' && it != 'O' }
+
+/**
+ * Returns an [Arb] of geodetic coordinates with a latitude from -90 to 90 degrees and a longitude
+ * from -180 to 180 degrees, inclusive.
+ */
+public fun Arb.Companion.geodeticCoordinates(): Arb<GeodeticCoordinates> =
+    Arb.bind(Arb.latitude(), Arb.longitude(), ::GeodeticCoordinates)
+
+/**
+ * Returns an [Arb] of latitudes from -90 to 90 degrees, inclusive.
+ */
+public fun Arb.Companion.latitude(): Arb<Angle> = Arb.numericDouble(-90.0, 90.0).map { it.degrees }
+
+/**
+ * Returns an [Arb] of longitudes from -180 to 180 degrees, inclusive.
+ */
+public fun Arb.Companion.longitude(): Arb<Angle> = Arb.numericDouble(-180.0, 180.0).map { it.degrees }
 
 /**
  * Returns a random angle with a magnitude from the start of [range] up to, but excluding, its end.
@@ -79,12 +98,12 @@ public fun randomHemisphere(): Hemisphere = Arb.enum<Hemisphere>().next(TEST_RAN
 /**
  * Returns a random latitude from -90 to 90 degrees, inclusive.
  */
-public fun randomLatitude(): Angle = randomDouble(-90.0, 90.0).degrees
+public fun randomLatitude(): Angle = Arb.latitude().generate(TEST_RANDOM_SOURCE).first().value
 
 /**
  * Returns a random longitude from -180 to 180 degrees, inclusive.
  */
-public fun randomLongitude(): Angle = randomDouble(-180.0, 180.0).degrees
+public fun randomLongitude(): Angle = Arb.longitude().generate(TEST_RANDOM_SOURCE).first().value
 
 /**
  * Returns valid MGRS coordinates of a random position, including polar positions.

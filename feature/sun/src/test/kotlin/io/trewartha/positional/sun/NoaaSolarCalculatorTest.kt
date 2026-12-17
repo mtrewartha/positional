@@ -10,12 +10,10 @@ import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
 import io.kotest.property.arbitrary.bind
-import io.kotest.property.arbitrary.choice
-import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.localDate
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.numericDouble
-import io.kotest.property.arbitrary.of
+import io.kotest.property.arbitrary.zoneId
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.collection
 import io.kotest.property.exhaustive.enum
@@ -23,7 +21,8 @@ import io.kotest.property.exhaustive.of
 import io.trewartha.positional.core.measurement.Coordinates
 import io.trewartha.positional.core.measurement.GeodeticCoordinates
 import io.trewartha.positional.core.measurement.degrees
-import java.time.ZoneOffset
+import io.trewartha.positional.core.measurement.geodeticCoordinates
+import io.trewartha.positional.core.measurement.latitude
 import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -34,12 +33,11 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
-import kotlinx.datetime.asTimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.offsetAt
 import kotlinx.datetime.plus
 import kotlinx.datetime.toKotlinLocalDate
-import kotlinx.datetime.toKotlinUtcOffset
+import kotlinx.datetime.toKotlinTimeZone
 
 // Reference times come from Skyfield with NASA JPL's DE421 ephemeris (ReferenceTimes.kt). The
 // accuracy tests skip an event when the sun's lowest or highest altitude that day is within 1° of
@@ -249,8 +247,8 @@ class NoaaSolarCalculatorTest : DescribeSpec({
                     Arb.date(),
                     Arb.timeZone()
                 ) { event, latitude, date, timeZone ->
-                    val east = GeodeticCoordinates(latitude.degrees, 180.degrees)
-                    val west = GeodeticCoordinates(latitude.degrees, (-180).degrees)
+                    val east = GeodeticCoordinates(latitude, 180.degrees)
+                    val west = GeodeticCoordinates(latitude, (-180).degrees)
                     event.calculate(sut(), east, date, timeZone) shouldBe
                         event.calculate(sut(), west, date, timeZone)
                 }
@@ -271,7 +269,7 @@ class NoaaSolarCalculatorTest : DescribeSpec({
         it("gives the same times on every call") {
             checkAll(
                 Exhaustive.enum<SolarEvent>(),
-                Arb.coordinates(),
+                Arb.geodeticCoordinates(),
                 Arb.date(),
                 Arb.timeZone()
             ) { event, coordinates, date, timeZone ->
@@ -400,13 +398,6 @@ private fun LocalTime?.shouldBeWithin(tolerance: Duration, expected: LocalTime?)
     }
 }
 
-private fun Arb.Companion.latitude(): Arb<Double> = Arb.numericDouble(-90.0, 90.0)
-
-private fun Arb.Companion.coordinates(): Arb<GeodeticCoordinates> =
-    Arb.bind(Arb.latitude(), Arb.numericDouble(-180.0, 180.0)) { latitude, longitude ->
-        GeodeticCoordinates(latitude.degrees, longitude.degrees)
-    }
-
 private fun Arb.Companion.finiteCoordinates(): Arb<GeodeticCoordinates> =
     Arb.bind(Arb.numericDouble(), Arb.numericDouble()) { latitude, longitude ->
         GeodeticCoordinates(latitude.degrees, longitude.degrees)
@@ -419,12 +410,7 @@ private fun Arb.Companion.date(): Arb<LocalDate> =
 private fun Arb.Companion.anyDate(): Arb<LocalDate> =
     Arb.localDate(java.time.LocalDate.MIN, java.time.LocalDate.MAX).map { it.toKotlinLocalDate() }
 
-private fun Arb.Companion.timeZone(): Arb<TimeZone> =
-    Arb.choice(
-        Arb.of(TimeZone.availableZoneIds.sorted()).map { TimeZone.of(it) },
-        Arb.int(-MAX_UTC_OFFSET_SECONDS..MAX_UTC_OFFSET_SECONDS)
-            .map { ZoneOffset.ofTotalSeconds(it).toKotlinUtcOffset().asTimeZone() },
-    )
+private fun Arb.Companion.timeZone(): Arb<TimeZone> = Arb.zoneId().map { it.toKotlinTimeZone() }
 
 /**
  * Smallest difference in degrees between an event's altitude and the sun's lowest or highest
@@ -434,8 +420,3 @@ private const val MIN_ALTITUDE_CLEARANCE_DEGREES = 1.0
 
 private const val SECONDS_PER_HOUR = 3600
 private const val SECONDS_PER_DAY = 86400
-
-/**
- * Largest UTC offset that a time zone can have.
- */
-private const val MAX_UTC_OFFSET_SECONDS = 18 * SECONDS_PER_HOUR
