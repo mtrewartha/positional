@@ -10,6 +10,7 @@ import io.trewartha.positional.core.measurement.Coordinates
 import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.core.ui.flow.ForViewModel
 import io.trewartha.positional.location.Locator
+import io.trewartha.positional.sun.SolarEvent
 import io.trewartha.positional.sun.SolarTimesRepository
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -63,22 +64,20 @@ internal class SunViewModel(
     public val state: StateFlow<SunState> =
         combine(todaysDate, selectedDate, coordinates) { todaysDate, selectedDate, coordinates ->
             val timeZone = timeZoneProvider()
-            with(solarTimesRepository) {
-                SunState(
-                    todaysDate = todaysDate,
-                    selectedDate = selectedDate,
-                    astronomicalDawn =
-                        State.Loaded(getAstronomicalDawn(coordinates, selectedDate, timeZone)),
-                    nauticalDawn = State.Loaded(getNauticalDawn(coordinates, selectedDate, timeZone)),
-                    civilDawn = State.Loaded(getCivilDawn(coordinates, selectedDate, timeZone)),
-                    sunrise = State.Loaded(getSunrise(coordinates, selectedDate, timeZone)),
-                    sunset = State.Loaded(getSunset(coordinates, selectedDate, timeZone)),
-                    civilDusk = State.Loaded(getCivilDusk(coordinates, selectedDate, timeZone)),
-                    nauticalDusk = State.Loaded(getNauticalDusk(coordinates, selectedDate, timeZone)),
-                    astronomicalDusk =
-                        State.Loaded(getAstronomicalDusk(coordinates, selectedDate, timeZone))
-                )
-            }
+            fun loadedTime(event: SolarEvent) =
+                State.Loaded(solarTimesRepository.getTime(event, coordinates, selectedDate, timeZone))
+            SunState(
+                todaysDate = todaysDate,
+                selectedDate = selectedDate,
+                astronomicalDawn = loadedTime(SolarEvent.ASTRONOMICAL_DAWN),
+                nauticalDawn = loadedTime(SolarEvent.NAUTICAL_DAWN),
+                civilDawn = loadedTime(SolarEvent.CIVIL_DAWN),
+                sunrise = loadedTime(SolarEvent.SUNRISE),
+                sunset = loadedTime(SolarEvent.SUNSET),
+                civilDusk = loadedTime(SolarEvent.CIVIL_DUSK),
+                nauticalDusk = loadedTime(SolarEvent.NAUTICAL_DUSK),
+                astronomicalDusk = loadedTime(SolarEvent.ASTRONOMICAL_DUSK)
+            )
         }.stateIn(
             viewModelScope,
             SharingStarted.ForViewModel,

@@ -114,9 +114,9 @@ class NoaaSolarTimesRepositoryTest : DescribeSpec({
                 val timeZone = TimeZone.of("Pacific/Kiritimati")
                 val date = LocalDate(2023, Month.JUNE, 21)
                 assertSoftly {
-                    sut().getSunrise(kiritimati, date, timeZone)
+                    sut().getTime(SolarEvent.SUNRISE, kiritimati, date, timeZone)
                         .shouldBeWithin(30.seconds, LocalTime(6, 24, 10))
-                    sut().getSunset(kiritimati, date, timeZone)
+                    sut().getTime(SolarEvent.SUNSET, kiritimati, date, timeZone)
                         .shouldBeWithin(30.seconds, LocalTime(18, 38, 1))
                 }
             }
@@ -127,7 +127,7 @@ class NoaaSolarTimesRepositoryTest : DescribeSpec({
                 val coordinates = GeodeticCoordinates(60.degrees, (-179.9).degrees)
                 val timeZone = TimeZone.of("Pacific/Kiritimati")
                 val date = LocalDate(2023, Month.JUNE, 21)
-                sut().getCivilDusk(coordinates, date, timeZone)
+                sut().getTime(SolarEvent.CIVIL_DUSK, coordinates, date, timeZone)
                     .shouldBeWithin(1.minutes, LocalTime(1, 13, 32))
             }
         }
@@ -243,8 +243,8 @@ class NoaaSolarTimesRepositoryTest : DescribeSpec({
                 ) { event, latitude, date, timeZone ->
                     val east = GeodeticCoordinates(latitude, 180.degrees)
                     val west = GeodeticCoordinates(latitude, (-180).degrees)
-                    event.calculate(sut(), east, date, timeZone) shouldBe
-                        event.calculate(sut(), west, date, timeZone)
+                    sut().getTime(event, east, date, timeZone) shouldBe
+                        sut().getTime(event, west, date, timeZone)
                 }
             }
         }
@@ -256,7 +256,7 @@ class NoaaSolarTimesRepositoryTest : DescribeSpec({
                 Arb.anyDate(),
                 Arb.timeZone()
             ) { event, coordinates, date, timeZone ->
-                event.calculate(sut(), coordinates, date, timeZone)
+                sut().getTime(event, coordinates, date, timeZone)
             }
         }
 
@@ -268,27 +268,32 @@ class NoaaSolarTimesRepositoryTest : DescribeSpec({
                 Arb.timeZone()
             ) { event, coordinates, date, timeZone ->
                 val subject = sut()
-                event.calculate(subject, coordinates, date, timeZone) shouldBe
-                    event.calculate(subject, coordinates, date, timeZone)
+                subject.getTime(event, coordinates, date, timeZone) shouldBe
+                    subject.getTime(event, coordinates, date, timeZone)
             }
         }
     }
 })
 
-private enum class SolarEvent(
-    val altitude: Double,
-    val calculate: SolarTimesRepository.(Coordinates, LocalDate, TimeZone) -> LocalTime?,
-    val referenceTime: (ReferenceTimes) -> LocalTime?,
-) {
-    ASTRONOMICAL_DAWN(-18.0, SolarTimesRepository::getAstronomicalDawn, ReferenceTimes::astronomicalDawn),
-    NAUTICAL_DAWN(-12.0, SolarTimesRepository::getNauticalDawn, ReferenceTimes::nauticalDawn),
-    CIVIL_DAWN(-6.0, SolarTimesRepository::getCivilDawn, ReferenceTimes::civilDawn),
-    SUNRISE(-0.833, SolarTimesRepository::getSunrise, ReferenceTimes::sunrise),
-    SUNSET(-0.833, SolarTimesRepository::getSunset, ReferenceTimes::sunset),
-    CIVIL_DUSK(-6.0, SolarTimesRepository::getCivilDusk, ReferenceTimes::civilDusk),
-    NAUTICAL_DUSK(-12.0, SolarTimesRepository::getNauticalDusk, ReferenceTimes::nauticalDusk),
-    ASTRONOMICAL_DUSK(-18.0, SolarTimesRepository::getAstronomicalDusk, ReferenceTimes::astronomicalDusk),
-}
+private val SolarEvent.altitude: Double
+    get() = when (this) {
+        SolarEvent.ASTRONOMICAL_DAWN, SolarEvent.ASTRONOMICAL_DUSK -> -18.0
+        SolarEvent.NAUTICAL_DAWN, SolarEvent.NAUTICAL_DUSK -> -12.0
+        SolarEvent.CIVIL_DAWN, SolarEvent.CIVIL_DUSK -> -6.0
+        SolarEvent.SUNRISE, SolarEvent.SUNSET -> -0.833
+    }
+
+private fun SolarEvent.referenceTime(referenceTimes: ReferenceTimes): LocalTime? =
+    when (this) {
+        SolarEvent.ASTRONOMICAL_DAWN -> referenceTimes.astronomicalDawn
+        SolarEvent.NAUTICAL_DAWN -> referenceTimes.nauticalDawn
+        SolarEvent.CIVIL_DAWN -> referenceTimes.civilDawn
+        SolarEvent.SUNRISE -> referenceTimes.sunrise
+        SolarEvent.SUNSET -> referenceTimes.sunset
+        SolarEvent.CIVIL_DUSK -> referenceTimes.civilDusk
+        SolarEvent.NAUTICAL_DUSK -> referenceTimes.nauticalDusk
+        SolarEvent.ASTRONOMICAL_DUSK -> referenceTimes.astronomicalDusk
+    }
 
 private enum class Format(val convert: (GeodeticCoordinates) -> Coordinates) {
     UTM({ checkNotNull(it.asUtmCoordinates()) }),
@@ -306,11 +311,11 @@ private data class Place(
 }
 
 private fun Place.shouldHaveTime(repository: SolarTimesRepository, event: SolarEvent) {
-    event.calculate(repository, coordinates, date, timeZone).shouldNotBeNull()
+    repository.getTime(event, coordinates, date, timeZone).shouldNotBeNull()
 }
 
 private fun Place.shouldHaveNoTime(repository: SolarTimesRepository, event: SolarEvent) {
-    event.calculate(repository, coordinates, date, timeZone).shouldBeNull()
+    repository.getTime(event, coordinates, date, timeZone).shouldBeNull()
 }
 
 private val ReferenceTimes.latitude: Double
@@ -339,7 +344,7 @@ private fun ReferenceTimes.shouldMatchCalculatedTimeWithin(
     tolerance: Duration,
     coordinates: Coordinates = this.coordinates,
 ) {
-    event.calculate(repository, coordinates, date, timeZone).shouldBeWithin(tolerance, event.referenceTime(this))
+    repository.getTime(event, coordinates, date, timeZone).shouldBeWithin(tolerance, event.referenceTime(this))
 }
 
 private fun LocalTime?.shouldBeWithin(tolerance: Duration, expected: LocalTime?) {
