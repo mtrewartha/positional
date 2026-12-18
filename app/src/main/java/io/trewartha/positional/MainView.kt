@@ -81,7 +81,7 @@ internal fun MainView(
     viewModel: SettingsViewModel = metroViewModel(),
     windowWidthSizeClass: WindowWidthSizeClass
 ) {
-    val theme by viewModel.theme.collectAsStateWithLifecycle()
+    val theme = viewModel.state.collectAsStateWithLifecycle().value.theme
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val useDarkTheme by remember(theme) {
         derivedStateOf {

@@ -38,6 +38,13 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewModel.compose)
     implementation(libs.metro.viewModel.compose)
+
+    testImplementation(projects.core.test)
+    testImplementation(testFixtures(projects.feature.settings))
+    testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.kotest.property)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 }
 
 kotlin {
