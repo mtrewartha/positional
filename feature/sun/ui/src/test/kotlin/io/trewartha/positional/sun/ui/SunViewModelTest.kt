@@ -112,7 +112,7 @@ class SunViewModelTest : DescribeSpec({
                         locator.setLocation(Arb.location().bind())
                         awaitItem() // Today's state
 
-                        subject.onSelectedDateChange(date)
+                        subject.onAction(SunAction.SelectDate(date))
 
                         awaitItem().selectedDate shouldBe date
                     }
@@ -132,7 +132,7 @@ class SunViewModelTest : DescribeSpec({
                         locator.setLocation(Arb.location().bind())
                         awaitItem() // Today's state
 
-                        subject.onSelectedDateDecrement()
+                        subject.onAction(SunAction.SelectPreviousDay)
 
                         awaitItem().selectedDate shouldBe now.toLocalDateTime(timeZone).date - DatePeriod(days = 1)
                     }
@@ -152,7 +152,7 @@ class SunViewModelTest : DescribeSpec({
                         locator.setLocation(Arb.location().bind())
                         awaitItem() // Today's state
 
-                        subject.onSelectedDateIncrement()
+                        subject.onAction(SunAction.SelectNextDay)
 
                         awaitItem().selectedDate shouldBe now.toLocalDateTime(timeZone).date + DatePeriod(days = 1)
                     }
@@ -176,10 +176,10 @@ class SunViewModelTest : DescribeSpec({
                             awaitItem() // Before the location
                             locator.setLocation(Arb.location().bind())
                             awaitItem() // Today's state
-                            subject.onSelectedDateChange(otherDate)
+                            subject.onAction(SunAction.SelectDate(otherDate))
                             awaitItem() // The other date's state
 
-                            subject.onSelectedDateChangedToToday()
+                            subject.onAction(SunAction.SelectToday)
 
                             awaitItem().selectedDate shouldBe today
                         }
@@ -265,7 +265,7 @@ class SunViewModelTest : DescribeSpec({
                             locator.setLocation(Arb.location().bind().copy(coordinates = coordinates))
                             awaitItem() // Today's state
 
-                            subject.onSelectedDateChange(date)
+                            subject.onAction(SunAction.SelectDate(date))
 
                             awaitItem().time(event) shouldBe State.Loaded(time)
                         }
