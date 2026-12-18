@@ -145,9 +145,6 @@ private fun Double.toDegrees(): Double = Math.toDegrees(this)
 
 private fun Double.toRadians(): Double = Math.toRadians(this)
 
-private const val RISING = true
-private const val SETTING = false
-
 private val SolarEvent.zenith: Double
     get() = when (this) {
         SolarEvent.ASTRONOMICAL_DAWN, SolarEvent.ASTRONOMICAL_DUSK -> ASTRONOMICAL_TWILIGHT_ZENITH
@@ -161,6 +158,9 @@ private val SolarEvent.rising: Boolean
         SolarEvent.ASTRONOMICAL_DAWN, SolarEvent.NAUTICAL_DAWN, SolarEvent.CIVIL_DAWN, SolarEvent.SUNRISE -> RISING
         SolarEvent.SUNSET, SolarEvent.CIVIL_DUSK, SolarEvent.NAUTICAL_DUSK, SolarEvent.ASTRONOMICAL_DUSK -> SETTING
     }
+
+private const val RISING = true
+private const val SETTING = false
 
 private const val SUNRISE_SUNSET_ZENITH = 90.833
 private const val CIVIL_TWILIGHT_ZENITH = 96.0
