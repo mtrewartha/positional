@@ -159,7 +159,7 @@ public fun randomMgrsCoordinates(): MgrsCoordinates =
 /**
  * Returns a random MGRS easting from 0 to 99,999 meters, inclusive.
  */
-public fun randomMgrsEasting(): Distance = randomDoubleIncludingEdgeCases(0.0, 99999.0).meters
+public fun randomMgrsEasting(): Distance = randomDouble(0.0, 99999.0).meters
 
 /**
  * Returns a random 100 km grid square ID: a column letter from A to H followed by a row letter
@@ -186,7 +186,7 @@ public fun randomMgrsGridZoneDesignator(): String {
 /**
  * Returns a random MGRS northing from 0 to 99,999 meters, inclusive.
  */
-public fun randomMgrsNorthing(): Distance = randomDoubleIncludingEdgeCases(0.0, 99999.0).meters
+public fun randomMgrsNorthing(): Distance = randomDouble(0.0, 99999.0).meters
 
 /**
  * Returns a random speed with a magnitude from 0 up to, but excluding, 1,000, in a random unit.
@@ -211,7 +211,7 @@ public fun randomUnits(): Units = Arb.enum<Units>().next(TEST_RANDOM_SOURCE)
  * inclusive.
  */
 public fun randomUtmCoordinates(): UtmCoordinates {
-    val latitude = randomDoubleIncludingEdgeCases(MIN_UTM_LATITUDE, MAX_UTM_LATITUDE).degrees
+    val latitude = randomDouble(MIN_UTM_LATITUDE, MAX_UTM_LATITUDE).degrees
     val longitude = randomLongitude()
     return requireNotNull(GeodeticCoordinates(latitude, longitude).asUtmCoordinates())
 }
@@ -219,17 +219,17 @@ public fun randomUtmCoordinates(): UtmCoordinates {
 /**
  * Returns a random UTM easting from 100,000 to 899,999 meters, inclusive.
  */
-public fun randomUtmEasting(): Distance = randomDoubleIncludingEdgeCases(100000.0, 899999.0).meters
+public fun randomUtmEasting(): Distance = randomDouble(100000.0, 899999.0).meters
 
 /**
  * Returns a random UTM northing from 0 to 9,999,999 meters, inclusive.
  */
-public fun randomUtmNorthing(): Distance = randomDoubleIncludingEdgeCases(0.0, 9999999.0).meters
+public fun randomUtmNorthing(): Distance = randomDouble(0.0, 9999999.0).meters
 
 /**
  * Returns a random UTM zone from 1 to 60.
  */
 public fun randomUtmZone(): Int = Arb.int(1..60).next(TEST_RANDOM_SOURCE)
 
-private fun randomDoubleIncludingEdgeCases(min: Double, max: Double): Double =
+private fun randomDouble(min: Double, max: Double): Double =
     Arb.numericDouble(min = min, max = max).generate(TEST_RANDOM_SOURCE).first().value
