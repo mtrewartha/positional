@@ -57,7 +57,7 @@ class SunViewModelTest : DescribeSpec({
                     val locator = TestLocator()
                     val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
                     subject.state.test {
-                        awaitItem() // Before the location
+                        awaitItem()
 
                         locator.setLocation(Arb.location().bind())
 
@@ -86,7 +86,7 @@ class SunViewModelTest : DescribeSpec({
                         val locator = TestLocator()
                         val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
                         subject.state.test {
-                            awaitItem() // Before the location
+                            awaitItem()
 
                             locator.setLocation(Arb.location().bind())
 
@@ -108,9 +108,9 @@ class SunViewModelTest : DescribeSpec({
                     val locator = TestLocator()
                     val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
                     subject.state.test {
-                        awaitItem() // Before the location
+                        awaitItem()
                         locator.setLocation(Arb.location().bind())
-                        awaitItem() // Today's state
+                        awaitItem()
 
                         subject.onAction(SunAction.SelectDate(date))
 
@@ -128,9 +128,9 @@ class SunViewModelTest : DescribeSpec({
                     val locator = TestLocator()
                     val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
                     subject.state.test {
-                        awaitItem() // Before the location
+                        awaitItem()
                         locator.setLocation(Arb.location().bind())
-                        awaitItem() // Today's state
+                        awaitItem()
 
                         subject.onAction(SunAction.SelectPreviousDay)
 
@@ -148,9 +148,9 @@ class SunViewModelTest : DescribeSpec({
                     val locator = TestLocator()
                     val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
                     subject.state.test {
-                        awaitItem() // Before the location
+                        awaitItem()
                         locator.setLocation(Arb.location().bind())
-                        awaitItem() // Today's state
+                        awaitItem()
 
                         subject.onAction(SunAction.SelectNextDay)
 
@@ -173,11 +173,11 @@ class SunViewModelTest : DescribeSpec({
                         val locator = TestLocator()
                         val subject = sut(clock = FakeClock(now), locator = locator, timeZone = timeZone)
                         subject.state.test {
-                            awaitItem() // Before the location
+                            awaitItem()
                             locator.setLocation(Arb.location().bind())
-                            awaitItem() // Today's state
+                            awaitItem()
                             subject.onAction(SunAction.SelectDate(otherDate))
-                            awaitItem() // The other date's state
+                            awaitItem()
 
                             subject.onAction(SunAction.SelectToday)
 
@@ -218,7 +218,7 @@ class SunViewModelTest : DescribeSpec({
                         timeZone = timeZone
                     )
                     subject.state.test {
-                        awaitItem() // Before the location
+                        awaitItem()
 
                         locator.setLocation(Arb.location().bind().copy(coordinates = coordinates))
 
@@ -233,7 +233,7 @@ class SunViewModelTest : DescribeSpec({
                         val locator = TestLocator()
                         val subject = sut(locator = locator)
                         subject.state.test {
-                            awaitItem() // Before the location
+                            awaitItem()
 
                             locator.setLocation(Arb.location().bind())
 
@@ -261,9 +261,9 @@ class SunViewModelTest : DescribeSpec({
                             timeZone = timeZone
                         )
                         subject.state.test {
-                            awaitItem() // Before the location
+                            awaitItem()
                             locator.setLocation(Arb.location().bind().copy(coordinates = coordinates))
-                            awaitItem() // Today's state
+                            awaitItem()
 
                             subject.onAction(SunAction.SelectDate(date))
 

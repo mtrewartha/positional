@@ -138,8 +138,6 @@ class AzimuthTest : DescribeSpec({
     }
 })
 
-// Half of the samples fall within a turn of the valid range, where a bug is likeliest. The rest
-// cover the whole domain.
 private fun Arb.Companion.negativeDegrees() = choice(
     numericDouble(-360.0, -Double.MIN_VALUE),
     numericDouble(max = -360.0),

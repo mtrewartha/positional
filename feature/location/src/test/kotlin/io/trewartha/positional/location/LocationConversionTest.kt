@@ -138,7 +138,6 @@ class LocationConversionTest {
 
     @Test
     fun `Converting to a location when the altitude is unreported computes the magnetic declination at 0 meters`() {
-        // A removed altitude leaves its old value behind, which must not reach the calculation
         val androidLocation = androidLocation {
             latitude = 64.0
             longitude = -122.0

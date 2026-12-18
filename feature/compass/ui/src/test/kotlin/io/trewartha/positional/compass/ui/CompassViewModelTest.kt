@@ -48,7 +48,7 @@ class CompassViewModelTest : DescribeSpec({
                     val expectedCompassMode = CompassMode.MAGNETIC_NORTH
                     val expectedCompassNorthVibration = CompassNorthVibration.NONE
                     subject.state.test {
-                        awaitItem() // Loading state
+                        awaitItem().shouldBe(State.Loading)
                         settings.setCompassMode(expectedCompassMode)
                         settings.setCompassNorthVibration(expectedCompassNorthVibration)
                         compass.setAzimuth(expectedAzimuth)
@@ -68,7 +68,7 @@ class CompassViewModelTest : DescribeSpec({
                         val settings = TestSettingsRepository()
                         val subject = sut(compass = compass, settings = settings)
                         subject.state.test {
-                            awaitItem() // Loading state
+                            awaitItem().shouldBe(State.Loading)
                             settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
                             settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                             compass.setAzimuth(Azimuth(angle = 1.degrees))
@@ -88,11 +88,11 @@ class CompassViewModelTest : DescribeSpec({
                         val initialAzimuth = Azimuth(angle = 1.degrees)
                         val expectedAzimuth = Azimuth(angle = 2.degrees)
                         subject.state.test {
-                            awaitItem() // Loading state
+                            awaitItem().shouldBe(State.Loading)
                             settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
                             settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                             compass.setAzimuth(initialAzimuth)
-                            awaitItem() // Initial data state
+                            awaitItem()
 
                             compass.setAzimuth(expectedAzimuth)
 
@@ -111,11 +111,11 @@ class CompassViewModelTest : DescribeSpec({
                         val subject = sut(compass = compass, locator = locator, settings = settings)
                         val expectedDeclination = 1.degrees
                         subject.state.test {
-                            awaitItem() // Loading state
+                            awaitItem().shouldBe(State.Loading)
                             settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
                             settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                             compass.setAzimuth(randomAzimuth())
-                            awaitItem() // Initial data state
+                            awaitItem()
 
                             locator.setLocation(randomLocation().copy(magneticDeclination = expectedDeclination))
 
@@ -133,11 +133,11 @@ class CompassViewModelTest : DescribeSpec({
                         val subject = sut(compass = compass, settings = settings)
                         val expectedMode = CompassMode.TRUE_NORTH
                         subject.state.test {
-                            awaitItem() // Loading state
+                            awaitItem().shouldBe(State.Loading)
                             settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
                             settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                             compass.setAzimuth(randomAzimuth())
-                            awaitItem() // Initial data state
+                            awaitItem()
 
                             settings.setCompassMode(expectedMode)
 
@@ -155,11 +155,11 @@ class CompassViewModelTest : DescribeSpec({
                         val subject = sut(compass = compass, settings = settings)
                         val expectedVibration = CompassNorthVibration.SHORT
                         subject.state.test {
-                            awaitItem() // Loading state
+                            awaitItem().shouldBe(State.Loading)
                             settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
                             settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                             compass.setAzimuth(randomAzimuth())
-                            awaitItem() // Initial data state
+                            awaitItem()
 
                             settings.setCompassNorthVibration(expectedVibration)
 
@@ -178,14 +178,14 @@ class CompassViewModelTest : DescribeSpec({
                             val settings = TestSettingsRepository()
                             val subject = sut(compass = compass, locator = locator, settings = settings)
                             subject.state.test {
-                                awaitItem() // Loading state
+                                awaitItem().shouldBe(State.Loading)
                                 settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
                                 settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                                 compass.setAzimuth(randomAzimuth())
-                                awaitItem() // Initial data state (no location yet, declination null)
+                                awaitItem()
 
                                 locator.setLocation(randomLocation().copy(magneticDeclination = 5.degrees))
-                                awaitItem() // Data state with non-null declination
+                                awaitItem()
 
                                 locator.setLocation(randomLocation().copy(magneticDeclination = null))
 

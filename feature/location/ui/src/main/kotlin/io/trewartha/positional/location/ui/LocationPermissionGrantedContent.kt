@@ -255,9 +255,7 @@ private fun ScreenLockToggleButton(snackbarHostState: SnackbarHostState) {
     val window = LocalContext.current.activity?.window ?: return
     var screenLockedOn by rememberSaveable { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
-    val screenLockMessage = stringResource(
-        // This might look backwards, but it's not. We're setting the message to show *when the
-        // state changes from the current value*, not the message to show *for* the current value.
+    val messageAfterToggle = stringResource(
         if (screenLockedOn) {
             R.string.feature_location_ui_snackbar_screen_unlocked
         } else {
@@ -278,7 +276,7 @@ private fun ScreenLockToggleButton(snackbarHostState: SnackbarHostState) {
             screenLockedOn = it
             coroutineScope.launch {
                 snackbarHostState.currentSnackbarData?.dismiss()
-                snackbarHostState.showSnackbar(screenLockMessage)
+                snackbarHostState.showSnackbar(messageAfterToggle)
             }
         }
     ) {
@@ -400,6 +398,4 @@ private fun DataPreview() {
     }
 }
 
-// This helps us show a reasonably sized placeholder that's adaptable to various text scales. This
-// text is not actually visible to the user because a placeholder is shown over it.
 private const val PLACEHOLDER_SIZING_TEXT = "-179.99999"

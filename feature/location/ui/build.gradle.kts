@@ -11,8 +11,6 @@ android {
 
 dependencies {
     constraints {
-        // Older core-ktx releases repeat classes that androidx.core:core contains.
-        // Remove when buildHealth reports no duplicate classes without this.
         implementation(libs.androidx.core.ktx)
     }
 

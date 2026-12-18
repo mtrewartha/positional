@@ -41,7 +41,7 @@ class TestLocatorTest : DescribeSpec({
                 val location = randomLocation()
                 subject.location.test {
                     subject.setLocation(location)
-                    awaitItem() // consume first emission
+                    skipItems(1)
                     subject.setLocation(location)
                     expectNoEvents()
                 }

@@ -65,7 +65,7 @@ Read the matching standard before the task. Each one is loaded only when its tas
   `lint<Variant>` for every variant of each touched Android module. Modules with product flavors
   (e.g. `app`: `lintAospDebug`, `lintAospRelease`, `lintGmsDebug`, `lintGmsRelease`) need all of
   them, not just `lint`.
-- Keep comments evergreen: describe the code as it is, not the change that produced it.
+- Write no code comments (`//` or `/* */`) in Kotlin sources or Gradle `.kts` scripts. The only exception is a comment whose purpose is a link to an external source, such as a bug in a dependency, a spec, or the source of a formula's coefficients. When code seems to need a comment, rename or restructure it instead. This doesn't cover KDoc on public declarations. Non-Kotlin files (YAML, TOML, proto, ProGuard rules) can keep comments.
 - Skip backward-compatibility shims unless asked; all modules ship together in one app.
 - Structure each ViewModel as MVI: one `val state: StateFlow<State>` and one
   `fun onAction(action: Action)` taking a sealed `Action`; reduce one-shot events into `state`.

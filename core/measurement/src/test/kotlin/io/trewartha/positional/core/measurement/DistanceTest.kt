@@ -14,7 +14,6 @@ import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.enum
 import io.kotest.property.exhaustive.of
-import kotlin.math.abs
 
 class DistanceTest : DescribeSpec({
 
@@ -149,16 +148,13 @@ class DistanceTest : DescribeSpec({
 
             context("when the magnitude is within ±1e100") {
                 it("is reversible") {
-                    // Bounded: full-range inputs overflow to Infinity when multiplied by the
-                    // conversion factor (3.28084). Tolerance floor 1e-290 prevents the relative
-                    // tolerance from rounding down to 0.0 for subnormal magnitudes.
-                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                    checkAll(Arb.roundTripMagnitude()) { magnitude ->
                         val roundTripped = sut(magnitude, Distance.Unit.METERS)
                             .inFeet()
                             .inMeters()
                             .magnitude
                         roundTripped.shouldBe(
-                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                            magnitude plusOrMinus roundTripTolerance(magnitude)
                         )
                     }
                 }
@@ -178,16 +174,13 @@ class DistanceTest : DescribeSpec({
 
             context("when the magnitude is within ±1e100") {
                 it("is reversible") {
-                    // Bounded for consistency with the meters→feet round-trip test. Tolerance
-                    // floor 1e-290 prevents the relative tolerance from rounding down to 0.0
-                    // for subnormal magnitudes.
-                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                    checkAll(Arb.roundTripMagnitude()) { magnitude ->
                         val roundTripped = sut(magnitude, Distance.Unit.FEET)
                             .inMeters()
                             .inFeet()
                             .magnitude
                         roundTripped.shouldBe(
-                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                            magnitude plusOrMinus roundTripTolerance(magnitude)
                         )
                     }
                 }

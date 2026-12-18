@@ -38,7 +38,7 @@ class TestCompassTest : DescribeSpec({
                 val azimuth = randomAzimuth()
                 subject.azimuth.test {
                     subject.setAzimuth(azimuth)
-                    awaitItem() // consume first emission
+                    skipItems(1)
                     subject.setAzimuth(azimuth)
                     expectNoEvents()
                 }
