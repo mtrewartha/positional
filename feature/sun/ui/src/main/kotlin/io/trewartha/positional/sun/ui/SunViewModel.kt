@@ -64,19 +64,19 @@ internal class SunViewModel(
     public val state: StateFlow<SunState> =
         combine(todaysDate, selectedDate, coordinates) { todaysDate, selectedDate, coordinates ->
             val timeZone = timeZoneProvider()
-            fun time(event: SolarEvent) =
+            fun loadedTime(event: SolarEvent) =
                 State.Loaded(solarTimesRepository.getTime(event, coordinates, selectedDate, timeZone))
             SunState(
                 todaysDate = todaysDate,
                 selectedDate = selectedDate,
-                astronomicalDawn = time(SolarEvent.ASTRONOMICAL_DAWN),
-                nauticalDawn = time(SolarEvent.NAUTICAL_DAWN),
-                civilDawn = time(SolarEvent.CIVIL_DAWN),
-                sunrise = time(SolarEvent.SUNRISE),
-                sunset = time(SolarEvent.SUNSET),
-                civilDusk = time(SolarEvent.CIVIL_DUSK),
-                nauticalDusk = time(SolarEvent.NAUTICAL_DUSK),
-                astronomicalDusk = time(SolarEvent.ASTRONOMICAL_DUSK)
+                astronomicalDawn = loadedTime(SolarEvent.ASTRONOMICAL_DAWN),
+                nauticalDawn = loadedTime(SolarEvent.NAUTICAL_DAWN),
+                civilDawn = loadedTime(SolarEvent.CIVIL_DAWN),
+                sunrise = loadedTime(SolarEvent.SUNRISE),
+                sunset = loadedTime(SolarEvent.SUNSET),
+                civilDusk = loadedTime(SolarEvent.CIVIL_DUSK),
+                nauticalDusk = loadedTime(SolarEvent.NAUTICAL_DUSK),
+                astronomicalDusk = loadedTime(SolarEvent.ASTRONOMICAL_DUSK)
             )
         }.stateIn(
             viewModelScope,
