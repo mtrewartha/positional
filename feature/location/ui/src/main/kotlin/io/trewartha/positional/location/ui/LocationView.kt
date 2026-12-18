@@ -123,7 +123,6 @@ internal fun LocationView(
     onShareClick: (Coordinates?) -> Unit,
     onHelpClick: () -> Unit,
 ) {
-    // Snackbars
     val coroutineScope = rememberCoroutineScope()
     val coordinatesCopiedMessage =
         stringResource(R.string.feature_location_ui_snackbar_coordinates_copied)

@@ -14,23 +14,16 @@ import io.kotest.property.arbitrary.of
 import io.trewartha.positional.core.test.TEST_RANDOM
 import io.trewartha.positional.core.test.TEST_RANDOM_SOURCE
 
-// Speeds from randomSpeed() and Arb.speed() are less than this.
 private const val MAX_SPEED_MAGNITUDE = 1000.0
 
-// UTM covers latitudes from 80°S to 84°N.
 private const val MIN_UTM_LATITUDE = -80.0
 private const val MAX_UTM_LATITUDE = 84.0
 
-// Odd-numbered UTM zones only — MGRS column letters A–H (used in randomGridSquareID) are
-// only valid for odd zones; even zones use J–R instead.
 private val GZD_ODD_ZONE_NUMBERS = (1..59 step 2).toList()
 
-// MGRS latitude band letters C–X (80°S to 84°N), excluding I and O.
 private val GZD_BAND_LETTERS = ('C'..'X').filter { it != 'I' && it != 'O' }
 
-// Column letters A–H are valid for odd-numbered UTM zones (see GZD_ODD_ZONE_NUMBERS).
-// Row letters are A–V per the MGRS spec, excluding I and O.
-private val MGRS_COLUMN_LETTERS = ('A'..'H').toList()
+private val MGRS_ODD_ZONE_COLUMN_LETTERS = ('A'..'H').toList()
 
 private val MGRS_ROW_LETTERS = ('A'..'V').filter { it != 'I' && it != 'O' }
 
@@ -161,8 +154,6 @@ public fun randomLongitude(): Angle = Arb.longitude().generate(TEST_RANDOM_SOURC
  * Returns valid MGRS coordinates of a random position, including polar positions.
  */
 public fun randomMgrsCoordinates(): MgrsCoordinates =
-    // MGRS parts are interdependent (e.g. the grid square's row letter must fit the zone's latitude
-    // band), so assembling one from independently random parts often yields invalid coordinates.
     randomGeodeticCoordinates().asMgrsCoordinates()
 
 /**
@@ -177,7 +168,7 @@ public fun randomMgrsEasting(): Distance = randomDouble(0.0, 99999.0).meters
  * The ID isn't necessarily valid for any particular grid zone designator.
  */
 public fun randomMgrsGridSquareID(): String {
-    val randomColumn = Arb.of(MGRS_COLUMN_LETTERS).next(TEST_RANDOM_SOURCE)
+    val randomColumn = Arb.of(MGRS_ODD_ZONE_COLUMN_LETTERS).next(TEST_RANDOM_SOURCE)
     val randomRow = Arb.of(MGRS_ROW_LETTERS).next(TEST_RANDOM_SOURCE)
     return "$randomColumn$randomRow"
 }
@@ -240,7 +231,5 @@ public fun randomUtmNorthing(): Distance = randomDouble(0.0, 9999999.0).meters
  */
 public fun randomUtmZone(): Int = Arb.int(1..60).next(TEST_RANDOM_SOURCE)
 
-// Arb.next() never returns an Arb's edge cases, and its random samples leave out the upper bound.
-// generate() mixes the edge cases, which include both bounds, in with the random samples.
 private fun randomDouble(min: Double, max: Double): Double =
     Arb.numericDouble(min = min, max = max).generate(TEST_RANDOM_SOURCE).first().value

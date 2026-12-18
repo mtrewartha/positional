@@ -93,8 +93,6 @@ internal fun MainView(
             }
         }
     }
-    // Don't use SystemBarStyle.auto here: it leaves system bar contrast enforcement on, which makes
-    // the system draw an opaque scrim over our navigation bar when 3-button navigation is in use.
     val systemBarStyle = remember(useDarkTheme) {
         if (useDarkTheme) {
             SystemBarStyle.dark(Color.Transparent.toArgb())
@@ -320,7 +318,6 @@ private const val PRIVACY_POLICY_URI =
     "https://github.com/mtrewartha/positional/blob/main/PRIVACY.md"
 private const val OFFSET_FACTOR = 0.4f
 
-// Metadata map for help screens: slide in from right on enter, slide out to right on pop.
 private val helpScreenTransitions: Map<String, Any> =
     NavDisplay.transitionSpec {
         (fadeIn() + slideIntoContainer(

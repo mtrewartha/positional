@@ -52,7 +52,6 @@ public class AospLocator(
                         Timber.w(result.exceptionOrNull(), "Unable to send location")
                     }
                 } catch (exception: IllegalArgumentException) {
-                    // Drop any Android locations that can't be converted
                     Timber.w(exception, "Dropping Android location that can't be converted")
                 }
             }
@@ -64,11 +63,7 @@ public class AospLocator(
                 Timber.d("Stopping location updates")
                 try {
                     removeUpdates(locationManager, callback)
-                } catch (_: SecurityException) {
-                    // If we don't have permissions to remove updates, we're probably closing
-                    // because of that lack of permission in the first place, which means we don't
-                    // need to remove updates. Just silently ignore this situation.
-                }
+                } catch (_: SecurityException) {}
             }
         }.onStart {
             Timber.d("Starting location flow")

@@ -103,7 +103,6 @@ class UtmCoordinatesTest : DescribeSpec({
     }
 
     describe("converting to geodetic coordinates") {
-        // Expected values: the CN Tower, from the worked example in
         // https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system
         it("returns the equivalent geodetic coordinates") {
             checkExample {
@@ -130,7 +129,6 @@ class UtmCoordinatesTest : DescribeSpec({
                     val longitude = sut(zone, hemisphere, easting = (500_000 + offset).meters)
                         .asGeodeticCoordinates().longitude.inDegrees().magnitude
 
-                    // Zone 60 reaches past 180 degrees, so the difference has to wrap.
                     (longitude - centralMeridianDegrees(zone)).mod(360.0)
                         .shouldBeGreaterThan(TOLERANCE_DEGREES)
                         .shouldBeLessThan(180.0)
@@ -191,8 +189,6 @@ class UtmCoordinatesTest : DescribeSpec({
     }
 
     describe("converting to MGRS coordinates") {
-        // Expected values: the CN Tower's UTM coordinates, rewritten by hand in MGRS: zone 17,
-        // latitude band T, 100 km square PJ, and the easting and northing within that square.
         it("returns the equivalent MGRS coordinates") {
             checkExample {
                 sut(17, Hemisphere.NORTH, 630084.meters, 4833438.meters)
@@ -201,8 +197,6 @@ class UtmCoordinatesTest : DescribeSpec({
             }
         }
 
-        // Stops short of 80°S, where rounding can tip a position into the polar grid, and of 56°N,
-        // where the Norway and Svalbard zone exceptions start.
         context("when the latitude is from 79.9°S to 55.9°N") {
             it("keeps the zone number") {
                 checkAll(Arb.latitudeWithRegularZones(), Arb.int(1..60), Arb.degreesFromCentralMeridian()) {
@@ -283,10 +277,8 @@ class UtmCoordinatesTest : DescribeSpec({
     }
 })
 
-// About a meter of latitude, since the reference UTM coordinates are rounded to whole meters.
 private const val REFERENCE_TOLERANCE_DEGREES = 0.00001
 
-// About 10 centimeters of latitude.
 private const val TOLERANCE_DEGREES = 0.000001
 
 private const val GRID_SQUARE_METERS = 100_000.0
@@ -296,10 +288,8 @@ private fun GeodeticCoordinates.shouldBeNear(latitude: Double, longitude: Double
     this.longitude.inDegrees().magnitude.shouldBe(longitude plusOrMinus tolerance)
 }
 
-// UTM zones are 6 degrees wide, and zone 1 starts at 180 degrees west.
 private fun centralMeridianDegrees(zone: Int): Double = zone * 6.0 - 183.0
 
-// MGRS drops the 100 km digits, so values on either side of a grid square edge are also close.
 private fun Distance.shouldBeWithinOneMeterInGridSquare(utmDistance: Distance) {
     val difference = (inMeters().magnitude - utmDistance.inMeters().magnitude).mod(GRID_SQUARE_METERS)
     minOf(difference, GRID_SQUARE_METERS - difference).shouldBeLessThanOrEqual(1.0)
@@ -309,39 +299,31 @@ private fun Int.padded() = toString().padStart(7, '0')
 
 private fun Arb.Companion.eastingWithinZone() = numericDouble(200_000.0, 800_000.0)
 
-// Leaves room to round up within the range of eastingWithinZone.
 private fun Arb.Companion.wholeEastingMeters() = int(200_000..799_999)
 
-// Leaves room to round up within the range of northingWithinUtm.
 private fun Arb.Companion.wholeNorthingMeters(hemisphere: Hemisphere) = when (hemisphere) {
     Hemisphere.NORTH -> int(0..9_299_999)
     Hemisphere.SOUTH -> int(1_200_000..9_999_999)
 }
 
-// Excludes exactly half a meter, where the direction of rounding is unspecified.
 private fun Arb.Companion.fractionOfAMeter() = numericDouble(0.0, 1.0).filter { it < 1.0 && it != 0.5 }
 
-// Northings from about 80°S to 84°N.
 private fun Arb.Companion.northingWithinUtm(hemisphere: Hemisphere) = when (hemisphere) {
     Hemisphere.NORTH -> numericDouble(0.0, 9_300_000.0)
     Hemisphere.SOUTH -> numericDouble(1_200_000.0, 10_000_000.0)
 }
 
-// Distances that are valid northings in both hemispheres, measured from the equator.
 private fun Arb.Companion.metersFromEquator() = numericDouble(0.0, 8_800_000.0)
 
 private fun Arb.Companion.latitudeWithinUtm() = numericDouble(-80.0, 84.0)
 
 private fun Arb.Companion.latitudeWithRegularZones() = numericDouble(-79.9, 55.9)
 
-// Stays clear of the zone edges, where the neighboring zone takes over.
 private fun Arb.Companion.degreesFromCentralMeridian() = numericDouble(-2.9, 2.9)
 
 private fun Exhaustive.Companion.nonFiniteDoubles() =
     Exhaustive.of(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.NaN)
 
-// Half of the samples fall near the valid range, where a bug is likeliest. The rest cover the whole
-// domain.
 private fun Arb.Companion.zonesBelowOne() = choice(int(-60..0), int(max = -60))
 
 private fun Arb.Companion.zonesAboveSixty() = choice(int(61..120), int(min = 120))

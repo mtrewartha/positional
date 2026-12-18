@@ -4,7 +4,6 @@ dependencyResolutionManagement {
         gradlePluginPortal()
         mavenCentral()
     }
-    // Use the same version catalog as the root project
     versionCatalogs {
         create("libs") {
             from(files("../gradle/libs.versions.toml"))

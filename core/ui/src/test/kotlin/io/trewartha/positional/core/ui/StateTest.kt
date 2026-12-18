@@ -139,7 +139,7 @@ class StateTest : DescribeSpec({
                     flow<Int> {
                         throw error
                     }.asStates().test {
-                        awaitItem() // State.Loading emitted by onStart before upstream throws
+                        awaitItem().shouldBe(State.Loading)
                         awaitError().shouldBe(error)
                     }
                 }

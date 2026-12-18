@@ -39,9 +39,6 @@ import kotlinx.datetime.offsetAt
 import kotlinx.datetime.plus
 import kotlinx.datetime.toKotlinLocalDate
 
-// Reference times come from Skyfield with NASA JPL's DE421 ephemeris (ReferenceTimes.kt). The
-// accuracy tests skip an event when the sun's lowest or highest altitude that day is within 1° of
-// the event's angle, where a time is very sensitive to small errors in the sun's position.
 class NoaaSolarTimesRepositoryTest : DescribeSpec({
 
     fun sut(): SolarTimesRepository = NoaaSolarTimesRepository()
@@ -57,7 +54,6 @@ class NoaaSolarTimesRepositoryTest : DescribeSpec({
 
             context("when the coordinates are in another format") {
                 it("gives each time within 30 seconds of the reference") {
-                    // UTM and MGRS cover 80°S to 84°N
                     val references = REFERENCE_TIMES.filter { abs(it.latitude) <= 72.0 }
                     val formats = Exhaustive.of(Format.UTM, Format.MGRS)
                     checkAll(Exhaustive.collection(references.clearEvents()), formats) { (reference, event), format ->
@@ -118,7 +114,6 @@ class NoaaSolarTimesRepositoryTest : DescribeSpec({
                 val timeZone = TimeZone.of("Pacific/Kiritimati")
                 val date = LocalDate(2023, Month.JUNE, 21)
                 assertSoftly {
-                    // Reference (ReferenceTimes.kt): sunrise 06:24:10, sunset 18:38:01
                     sut().getSunrise(kiritimati, date, timeZone)
                         .shouldBeWithin(30.seconds, LocalTime(6, 24, 10))
                     sut().getSunset(kiritimati, date, timeZone)
@@ -132,7 +127,6 @@ class NoaaSolarTimesRepositoryTest : DescribeSpec({
                 val coordinates = GeodeticCoordinates(60.degrees, (-179.9).degrees)
                 val timeZone = TimeZone.of("Pacific/Kiritimati")
                 val date = LocalDate(2023, Month.JUNE, 21)
-                // Reference (ReferenceTimes.kt): civil dusk 01:13:32
                 sut().getCivilDusk(coordinates, date, timeZone)
                     .shouldBeWithin(1.minutes, LocalTime(1, 13, 32))
             }
@@ -367,7 +361,6 @@ private fun Arb.Companion.finiteCoordinates(): Arb<GeodeticCoordinates> =
 
 private fun Arb.Companion.anyDate(): Arb<LocalDate> =
     Arb.localDate(java.time.LocalDate.MIN, java.time.LocalDate.MAX).map { it.toKotlinLocalDate() }
-
 
 private const val MIN_ALTITUDE_CLEARANCE_DEGREES = 1.0
 

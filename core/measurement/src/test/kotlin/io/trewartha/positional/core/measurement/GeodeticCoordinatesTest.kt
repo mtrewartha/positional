@@ -28,13 +28,8 @@ import io.kotest.property.exhaustive.ints
 import io.trewartha.positional.core.test.checkExample
 import java.util.Locale
 
-@Isolate // Some tests change the JVM default locale, which specs running concurrently would observe
+@Isolate
 class GeodeticCoordinatesTest : DescribeSpec({
-
-    // Many complicated tests would be required to properly verify conversion between coordinates
-    // formats. These tests would be difficult to make comprehensive for every location on Earth
-    // since there are so many nuances in the various formats. They would also be very error-prone.
-    // WorldWind's coordinates conversions are highly trusted, so we verify against them instead.
 
     fun sut(latitude: Angle, longitude: Angle) = GeodeticCoordinates(latitude, longitude)
 
@@ -228,7 +223,6 @@ private fun Arb.Companion.degreesWithSixDecimalPlaces(limit: Int): Arb<Double> =
 
 private fun String.shouldBeRoundedToFiveDecimalPlaces(original: Double) {
     shouldMatch("""-?\d+\.\d{5}""")
-    // Half of the fifth decimal place, plus slack for floating-point error
     toDouble().shouldBe(original plusOrMinus 0.000005 + 1e-12)
 }
 

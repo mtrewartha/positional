@@ -57,9 +57,6 @@ internal class NoaaSolarTimesRepository : SolarTimesRepository {
         val geodeticCoordinates = coordinates.asGeodeticCoordinates()
         val latitude = geodeticCoordinates.latitude.inDegrees().magnitude
         val longitude = geodeticCoordinates.longitude.inDegrees().magnitude.normalizedLongitude()
-        // The equations find an event near the UTC day, offset by the longitude. With UTC offsets
-        // from -12 to +14 hours, an event on a local date can come from two UTC days before it to
-        // two UTC days after it.
         val epochDay = date.toEpochDays()
         return (-MAX_UTC_DAYS_FROM_DATE..MAX_UTC_DAYS_FROM_DATE)
             .mapNotNull { days ->
@@ -113,8 +110,7 @@ internal class NoaaSolarTimesRepository : SolarTimesRepository {
         val hourAngleCosine = cos(zenith.toRadians()) /
             (cos(latitudeRadians) * cos(declinationRadians)) -
             tan(latitudeRadians) * tan(declinationRadians)
-        // NaN fails both comparisons, so it also means there's no event.
-        if (!(hourAngleCosine >= -1.0 && hourAngleCosine <= 1.0)) return null
+        if (hourAngleCosine !in -1.0..1.0) return null
         val hourAngle = acos(hourAngleCosine).toDegrees().let { if (rising) it else -it }
         return MINUTES_PER_DAY / 2 - EARTH_ROTATION_MINUTES_PER_DEGREE * (longitude + hourAngle) - sun.equationOfTime
     }

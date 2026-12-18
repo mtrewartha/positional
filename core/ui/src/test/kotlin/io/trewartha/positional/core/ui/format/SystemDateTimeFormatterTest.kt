@@ -16,8 +16,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 
-// Java 21 CLDR data uses U+202F (narrow no-break space) before AM/PM indicators in en-US locale,
-// so expected en-US times contain \u202F.
 class SystemDateTimeFormatterTest : DescribeSpec({
 
     fun sut(
@@ -149,7 +147,6 @@ class SystemDateTimeFormatterTest : DescribeSpec({
             context("when seconds are requested") {
                 it("includes seconds in the result") {
                     checkAll(Exhaustive.timeZones()) { timeZone ->
-                        // From 1970 up to 2100
                         val now = Arb.long(0L..<4_102_444_800_000L).bind()
                         sut(
                             clock = FakeClock(Instant.fromEpochMilliseconds(now)),
@@ -242,8 +239,6 @@ class SystemDateTimeFormatterTest : DescribeSpec({
 
         context("when the time zone changes after the formatter is created") {
             it("applies the new time zone") {
-                // 2:30 doesn't exist in New York on this date, so only a formatter that reads the
-                // new time zone shifts it to 3:30.
                 var timeZone: TimeZone = TimeZone.UTC
                 val subject = sut(
                     clock = FakeClock(Instant.parse("2024-03-10T12:00:00Z")),
