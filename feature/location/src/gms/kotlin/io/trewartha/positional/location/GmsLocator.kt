@@ -27,10 +27,6 @@ import timber.log.Timber
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 
-/**
- * [Locator] that reads locations through Google Play services, falling back to the Android platform
- * when those are unavailable.
- */
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)
 @Inject

@@ -92,9 +92,6 @@ class TestSolarTimesRepositoryTest : DescribeSpec({
 
 private val DATE = LocalDate(2000, Month.JANUARY, 1)
 
-/**
- * Returns the time that the [SolarTimesRepository] function for [event] gives.
- */
 private fun SolarTimesRepository.getTime(
     event: Event,
     coordinates: Coordinates,

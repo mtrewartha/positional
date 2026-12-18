@@ -28,19 +28,12 @@ private val Context.settingsDataStore: DataStore<WireSettings> by dataStore(
     serializer = SettingsSerializer
 )
 
-/**
- * [SettingsRepository] that persists settings in [dataStore].
- */
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)
 internal class DataStoreSettingsRepository(
     private val dataStore: DataStore<WireSettings>
 ) : SettingsRepository {
 
-    /**
-     * Creates a repository that persists settings on the device, using the application context of
-     * [context]. All repositories created this way share the same settings.
-     */
     @Inject
     constructor(context: Context) : this(context.applicationContext.settingsDataStore)
 
@@ -99,9 +92,6 @@ internal class DataStoreSettingsRepository(
     }
 }
 
-/**
- * Serializes settings as protobuf.
- */
 internal object SettingsSerializer : Serializer<WireSettings> {
 
     override val defaultValue: WireSettings = WireSettings()

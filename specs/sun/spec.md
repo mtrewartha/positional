@@ -67,6 +67,10 @@ Behavior marked _(pending POS-n)_ is intended but not yet implemented; the marke
 ### Regression Guardrails
 - Coordinates are used only for the calculation. Enforced in review by two checks: `feature/sun`'s build file adds no storage, database, or networking libraries; and no log message or logged exception in `feature/sun` includes coordinates.
 - Reference times in calculator tests come from NASA JPL's DE421 ephemeris, through Skyfield, with the source recorded next to each value, so a test never checks the calculator against itself.
+  - Skyfield version 1.55 (https://rhodesmill.org/skyfield/) generated the reference times. The generator isn't committed.
+  - Each reference time is the moment the center of the sun's apparent position, without atmospheric refraction, crosses the event's altitude on the date in the time zone, rounded to the second. The altitudes are -0.833° for sunrise and sunset, which allows for refraction and the sun's radius, and -6°, -12°, and -18° for civil, nautical, and astronomical dawn and dusk. When an event occurs twice on the date, the reference time is the earlier one. An event that doesn't occur on the date has no reference time.
+  - Each reference place and date also records the sun's lowest and highest altitude of the date, in degrees, which decide whether the sun's altitude clears each event's angle. When the time zone skipped the date, there are no altitudes.
+  - The reference places and dates cover both hemispheres, both sides of the prime meridian and the antimeridian, solstices and equinoxes, UTC offsets that aren't whole hours, daylight saving transitions, time zones far from their longitude, a skipped date, polar night, midnight sun, and the poles.
 
 ### Scenarios
 ```gherkin
