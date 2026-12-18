@@ -23,29 +23,8 @@ import kotlinx.datetime.toLocalDateTime
 @Inject
 internal class NoaaSolarTimesRepository : SolarTimesRepository {
 
-    override fun getAstronomicalDawn(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
-        getTime(coordinates, date, timeZone, ASTRONOMICAL_TWILIGHT_ZENITH, RISING)
-
-    override fun getAstronomicalDusk(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
-        getTime(coordinates, date, timeZone, ASTRONOMICAL_TWILIGHT_ZENITH, SETTING)
-
-    override fun getCivilDawn(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
-        getTime(coordinates, date, timeZone, CIVIL_TWILIGHT_ZENITH, RISING)
-
-    override fun getCivilDusk(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
-        getTime(coordinates, date, timeZone, CIVIL_TWILIGHT_ZENITH, SETTING)
-
-    override fun getNauticalDawn(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
-        getTime(coordinates, date, timeZone, NAUTICAL_TWILIGHT_ZENITH, RISING)
-
-    override fun getNauticalDusk(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
-        getTime(coordinates, date, timeZone, NAUTICAL_TWILIGHT_ZENITH, SETTING)
-
-    override fun getSunrise(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
-        getTime(coordinates, date, timeZone, SUNRISE_SUNSET_ZENITH, RISING)
-
-    override fun getSunset(coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
-        getTime(coordinates, date, timeZone, SUNRISE_SUNSET_ZENITH, SETTING)
+    override fun getTime(event: SolarEvent, coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =
+        getTime(coordinates, date, timeZone, event.zenith, event.rising)
 
     private fun getTime(
         coordinates: Coordinates,
@@ -168,6 +147,20 @@ private fun Double.toRadians(): Double = Math.toRadians(this)
 
 private const val RISING = true
 private const val SETTING = false
+
+private val SolarEvent.zenith: Double
+    get() = when (this) {
+        SolarEvent.ASTRONOMICAL_DAWN, SolarEvent.ASTRONOMICAL_DUSK -> ASTRONOMICAL_TWILIGHT_ZENITH
+        SolarEvent.NAUTICAL_DAWN, SolarEvent.NAUTICAL_DUSK -> NAUTICAL_TWILIGHT_ZENITH
+        SolarEvent.CIVIL_DAWN, SolarEvent.CIVIL_DUSK -> CIVIL_TWILIGHT_ZENITH
+        SolarEvent.SUNRISE, SolarEvent.SUNSET -> SUNRISE_SUNSET_ZENITH
+    }
+
+private val SolarEvent.rising: Boolean
+    get() = when (this) {
+        SolarEvent.ASTRONOMICAL_DAWN, SolarEvent.NAUTICAL_DAWN, SolarEvent.CIVIL_DAWN, SolarEvent.SUNRISE -> RISING
+        SolarEvent.SUNSET, SolarEvent.CIVIL_DUSK, SolarEvent.NAUTICAL_DUSK, SolarEvent.ASTRONOMICAL_DUSK -> SETTING
+    }
 
 private const val SUNRISE_SUNSET_ZENITH = 90.833
 private const val CIVIL_TWILIGHT_ZENITH = 96.0

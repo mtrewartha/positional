@@ -19,9 +19,9 @@ import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.location.Locator
 import io.trewartha.positional.location.TestLocator
 import io.trewartha.positional.location.location
+import io.trewartha.positional.sun.SolarEvent
 import io.trewartha.positional.sun.SolarTimesRepository
 import io.trewartha.positional.sun.TestSolarTimesRepository
-import io.trewartha.positional.sun.TestSolarTimesRepository.Event
 import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -192,7 +192,7 @@ class SunViewModelTest : DescribeSpec({
     describe("the solar times") {
         context("when the locator hasn't emitted a location") {
             it("are loading") {
-                checkAll(Exhaustive.enum<Event>()) { event ->
+                checkAll(Exhaustive.enum<SolarEvent>()) { event ->
                     sut().state.value.time(event) shouldBe State.Loading
                 }
             }
@@ -202,7 +202,7 @@ class SunViewModelTest : DescribeSpec({
             it("are the repository's times at the location on today's date in the time zone") {
                 checkAll(
                     ITERATIONS,
-                    Exhaustive.enum<Event>(),
+                    Exhaustive.enum<SolarEvent>(),
                     Arb.coordinates(),
                     Arb.timeZone()
                 ) { event, coordinates, timeZone ->
@@ -229,7 +229,7 @@ class SunViewModelTest : DescribeSpec({
 
             context("when the repository has no time for an event") {
                 it("is loaded without a time") {
-                    checkAll(Exhaustive.enum<Event>()) { event ->
+                    checkAll(Exhaustive.enum<SolarEvent>()) { event ->
                         val locator = TestLocator()
                         val subject = sut(locator = locator)
                         subject.state.test {
@@ -245,7 +245,7 @@ class SunViewModelTest : DescribeSpec({
 
             context("when another date is selected") {
                 it("are the repository's times at the location on that date in the time zone") {
-                    checkAll(ITERATIONS, Exhaustive.enum<Event>(), Arb.date()) { event, date ->
+                    checkAll(ITERATIONS, Exhaustive.enum<SolarEvent>(), Arb.date()) { event, date ->
                         val now = Arb.kotlinInstant().bind()
                         val timeZone = Arb.timeZone().bind()
                         assume(date != now.toLocalDateTime(timeZone).date)
@@ -276,16 +276,16 @@ class SunViewModelTest : DescribeSpec({
     }
 })
 
-private fun SunState.time(event: Event): State<LocalTime?, Nothing> =
+private fun SunState.time(event: SolarEvent): State<LocalTime?, Nothing> =
     when (event) {
-        Event.ASTRONOMICAL_DAWN -> astronomicalDawn
-        Event.NAUTICAL_DAWN -> nauticalDawn
-        Event.CIVIL_DAWN -> civilDawn
-        Event.SUNRISE -> sunrise
-        Event.SUNSET -> sunset
-        Event.CIVIL_DUSK -> civilDusk
-        Event.NAUTICAL_DUSK -> nauticalDusk
-        Event.ASTRONOMICAL_DUSK -> astronomicalDusk
+        SolarEvent.ASTRONOMICAL_DAWN -> astronomicalDawn
+        SolarEvent.NAUTICAL_DAWN -> nauticalDawn
+        SolarEvent.CIVIL_DAWN -> civilDawn
+        SolarEvent.SUNRISE -> sunrise
+        SolarEvent.SUNSET -> sunset
+        SolarEvent.CIVIL_DUSK -> civilDusk
+        SolarEvent.NAUTICAL_DUSK -> nauticalDusk
+        SolarEvent.ASTRONOMICAL_DUSK -> astronomicalDusk
     }
 
 private const val ITERATIONS = 100
