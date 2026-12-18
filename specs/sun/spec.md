@@ -27,7 +27,6 @@ Behavior marked _(pending POS-n)_ is intended but not yet implemented; the marke
     - Beyond 72° of latitude, each time is within 1 minute of its reference time when the sun's altitude clears the event's angle.
     - When the sun's altitude doesn't clear an event's angle, the time can be several minutes from its reference time. Near the start or end of polar night or midnight sun, the event can fall on a neighboring date or get no time.
     - The calculator accepts coordinates in any supported format.
-    - The calculator uses the equations of the [NOAA Solar Calculator](https://gml.noaa.gov/grad/solcalc/).
   - Time zones:
     - Times use the time zone's UTC offset at the moment of each event, including offsets that aren't a whole number of hours.
     - Daylight saving time shifts clocks by the amount the time zone's rules define, which isn't always one hour.
