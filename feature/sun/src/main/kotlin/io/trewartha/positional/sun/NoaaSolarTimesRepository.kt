@@ -19,16 +19,6 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
-/**
- * [SolarTimesRepository] that uses the equations of the
- * [NOAA Solar Calculator](https://gml.noaa.gov/grad/solcalc/).
- *
- * Compared with NASA JPL's DE421 ephemeris, each time is within 30 seconds between 72°S and 72°N,
- * and within 1 minute beyond, when the sun's lowest and highest altitudes that day are both more
- * than 1° from the event's angle. Closer to that angle, a small error in the sun's position moves
- * the time by minutes, and near the start or end of polar night or midnight sun, an event can be
- * on a neighboring date or missing.
- */
 @ContributesBinding(AppScope::class)
 @Inject
 internal class NoaaSolarTimesRepository : SolarTimesRepository {
@@ -73,7 +63,7 @@ internal class NoaaSolarTimesRepository : SolarTimesRepository {
         val epochDay = date.toEpochDays()
         return (-MAX_UTC_DAYS_FROM_DATE..MAX_UTC_DAYS_FROM_DATE)
             .mapNotNull { days ->
-                getEventInstant(epochDay + days, latitude, longitude, zenith, rising)
+                getEventInstantOnUtcDay(epochDay + days, latitude, longitude, zenith, rising)
                     ?.toLocalDateTimeOrNull(timeZone)
             }
             .filter { it.date == date }
@@ -81,14 +71,7 @@ internal class NoaaSolarTimesRepository : SolarTimesRepository {
             ?.time
     }
 
-    /**
-     * Returns the instant of the event that the equations find for the UTC day [utcEpochDay] days
-     * after 1970-01-01, or `null` if there is none.
-     *
-     * The sun's position changes during the day, so this evaluates the equations at a guess
-     * (solar noon), then again at each result until the result moves by less than a second.
-     */
-    private fun getEventInstant(
+    private fun getEventInstantOnUtcDay(
         utcEpochDay: Long,
         latitude: Double,
         longitude: Double,
@@ -96,10 +79,10 @@ internal class NoaaSolarTimesRepository : SolarTimesRepository {
         rising: Boolean
     ): Instant? {
         val utcDayStartJulianDay = utcEpochDay + UNIX_EPOCH_JULIAN_DAY
-        var minutes: Double? = MINUTES_PER_DAY / 2 - MINUTES_PER_DEGREE * longitude
+        var minutes: Double? = MINUTES_PER_DAY / 2 - EARTH_ROTATION_MINUTES_PER_DEGREE * longitude
         var change = Double.POSITIVE_INFINITY
         var passes = 0
-        while (minutes != null && change >= CONVERGENCE_MINUTES && passes < MAX_PASSES) {
+        while (minutes != null && change >= MIN_CHANGE_FOR_ANOTHER_PASS_MINUTES && passes < MAX_PASSES_PER_EVENT) {
             val nextMinutes = getEventMinutesAfterUtcDayStart(
                 utcDayStartJulianDay + minutes / MINUTES_PER_DAY,
                 latitude,
@@ -117,10 +100,6 @@ internal class NoaaSolarTimesRepository : SolarTimesRepository {
         }
     }
 
-    /**
-     * Returns the minutes after the start of the UTC day at which the sun reaches [zenith] with the
-     * sun's position at [julianDay], or `null` if it doesn't reach it.
-     */
     private fun getEventMinutesAfterUtcDayStart(
         julianDay: Double,
         latitude: Double,
@@ -137,24 +116,15 @@ internal class NoaaSolarTimesRepository : SolarTimesRepository {
         // NaN fails both comparisons, so it also means there's no event.
         if (!(hourAngleCosine >= -1.0 && hourAngleCosine <= 1.0)) return null
         val hourAngle = acos(hourAngleCosine).toDegrees().let { if (rising) it else -it }
-        return MINUTES_PER_DAY / 2 - MINUTES_PER_DEGREE * (longitude + hourAngle) - sun.equationOfTime
+        return MINUTES_PER_DAY / 2 - EARTH_ROTATION_MINUTES_PER_DEGREE * (longitude + hourAngle) - sun.equationOfTime
     }
 }
 
-/**
- * Sun's position at [julianCentury], from the equations of the NOAA Solar Calculator.
- */
 @Suppress("MagicNumber") // Coefficients from https://gml.noaa.gov/grad/solcalc/main.js
 private class SunPosition(julianCentury: Double) {
 
-    /**
-     * Sun's declination in degrees.
-     */
     val declination: Double
 
-    /**
-     * Equation of time in minutes: apparent solar time minus mean solar time.
-     */
     val equationOfTime: Double
 
     init {
@@ -187,15 +157,8 @@ private class SunPosition(julianCentury: Double) {
     }
 }
 
-/**
- * Returns this longitude in degrees, moved into the range from -180 up to, but excluding, 180.
- */
 private fun Double.normalizedLongitude(): Double = (this + HALF_TURN_DEGREES).mod(FULL_TURN_DEGREES) - HALF_TURN_DEGREES
 
-/**
- * Returns this instant as a date and time in [timeZone], or `null` if the date is beyond the
- * range of dates that can be represented, as for an event near the first or last such date.
- */
 private fun Instant.toLocalDateTimeOrNull(timeZone: TimeZone): LocalDateTime? =
     try {
         toLocalDateTime(timeZone)
@@ -226,23 +189,10 @@ private const val SECONDS_PER_MINUTE = 60.0
 private const val SECONDS_PER_DAY = 86400.0
 private const val MINUTES_PER_DAY = 1440.0
 
-/**
- * Minutes of time it takes the Earth to turn one degree.
- */
-private const val MINUTES_PER_DEGREE = 4.0
+private const val EARTH_ROTATION_MINUTES_PER_DEGREE = 4.0
 
-/**
- * Most UTC days before or after a local date that an event on that date can come from.
- */
 private const val MAX_UTC_DAYS_FROM_DATE = 2
 
-/**
- * Change in an event's time, in minutes, below which another pass of the equations isn't needed.
- */
-private const val CONVERGENCE_MINUTES = 1.0 / 60.0
+private const val MIN_CHANGE_FOR_ANOTHER_PASS_MINUTES = 1.0 / 60.0
 
-/**
- * Most passes of the equations for one event. Events converge in far fewer passes; this only
- * bounds the work if one doesn't.
- */
-private const val MAX_PASSES = 30
+private const val MAX_PASSES_PER_EVENT = 30

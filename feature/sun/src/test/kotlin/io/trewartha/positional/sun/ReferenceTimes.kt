@@ -6,22 +6,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 
-/**
- * Times of the eight solar events at [coordinates] on [date] in [timeZone], from Skyfield 1.55
- * (https://rhodesmill.org/skyfield/) with NASA JPL's DE421 ephemeris. A `null` time means the
- * event doesn't occur on that date.
- *
- * Each time is the moment the center of the sun's apparent position, without atmospheric
- * refraction, crosses the event's altitude on [date] in [timeZone], rounded to the second: -0.833°
- * for sunrise and sunset, which allows for refraction and the sun's radius, and -6°, -12°, and -18°
- * for civil, nautical, and astronomical dawn and dusk. When an event occurs twice on [date], the
- * time is the earlier one.
- *
- * @property lowestSunAltitude Lowest altitude of the sun's center on [date], in degrees, or `null`
- * if the time zone skipped [date].
- * @property highestSunAltitude Highest altitude of the sun's center on [date], in degrees, or
- * `null` if the time zone skipped [date].
- */
 internal data class ReferenceTimes(
     val place: String,
     val coordinates: GeodeticCoordinates,
@@ -39,12 +23,6 @@ internal data class ReferenceTimes(
     val astronomicalDusk: LocalTime?,
 )
 
-/**
- * Reference times for places and dates that cover both hemispheres, both sides of the prime
- * meridian and the antimeridian, solstices and equinoxes, UTC offsets that aren't whole hours,
- * daylight saving transitions, time zones far from their longitude, a skipped date, polar night,
- * midnight sun, and the poles.
- */
 internal val REFERENCE_TIMES: List<ReferenceTimes> = listOf(
     ReferenceTimes(
         place = "Seattle",

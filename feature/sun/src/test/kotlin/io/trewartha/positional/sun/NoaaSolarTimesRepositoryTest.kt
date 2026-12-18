@@ -281,10 +281,6 @@ class NoaaSolarTimesRepositoryTest : DescribeSpec({
     }
 })
 
-/**
- * Solar event, with the altitude in degrees at which it occurs, the [SolarTimesRepository]
- * function that gives its time, and its time in [ReferenceTimes].
- */
 private enum class SolarEvent(
     val altitude: Double,
     val calculate: SolarTimesRepository.(Coordinates, LocalDate, TimeZone) -> LocalTime?,
@@ -300,17 +296,11 @@ private enum class SolarEvent(
     ASTRONOMICAL_DUSK(-18.0, SolarTimesRepository::getAstronomicalDusk, ReferenceTimes::astronomicalDusk),
 }
 
-/**
- * Coordinate format that [SolarTimesRepository] accepts besides geodetic coordinates.
- */
 private enum class Format(val convert: (GeodeticCoordinates) -> Coordinates) {
     UTM({ checkNotNull(it.asUtmCoordinates()) }),
     MGRS({ it.asMgrsCoordinates() }),
 }
 
-/**
- * Place at [latitude] and [longitude] in degrees, in the time zone [timeZoneId], on [date].
- */
 private data class Place(
     val latitude: Double,
     val longitude: Double,
@@ -321,16 +311,10 @@ private data class Place(
     val timeZone: TimeZone get() = TimeZone.of(timeZoneId)
 }
 
-/**
- * Asserts that [repository] gives a time for [event] at this place.
- */
 private fun Place.shouldHaveTime(repository: SolarTimesRepository, event: SolarEvent) {
     event.calculate(repository, coordinates, date, timeZone).shouldNotBeNull()
 }
 
-/**
- * Asserts that [repository] gives no time for [event] at this place.
- */
 private fun Place.shouldHaveNoTime(repository: SolarTimesRepository, event: SolarEvent) {
     event.calculate(repository, coordinates, date, timeZone).shouldBeNull()
 }
@@ -338,10 +322,6 @@ private fun Place.shouldHaveNoTime(repository: SolarTimesRepository, event: Sola
 private val ReferenceTimes.latitude: Double
     get() = coordinates.latitude.inDegrees().magnitude
 
-/**
- * Returns the time zone's UTC offset at the start of the date, or `null` if the time zone skipped
- * the date.
- */
 private fun ReferenceTimes.utcOffsetAtStartOfDate(): UtcOffset? =
     lowestSunAltitude?.let { timeZone.offsetAt(date.atStartOfDayIn(timeZone)) }
 
@@ -350,29 +330,15 @@ private fun ReferenceTimes.utcOffsetAtStartOfNextDate(): UtcOffset {
     return timeZone.offsetAt(nextDate.atStartOfDayIn(timeZone))
 }
 
-/**
- * Returns whether the sun's lowest and highest altitude on the date are both more than
- * [MIN_ALTITUDE_CLEARANCE_DEGREES] from [event]'s altitude, or `true` if the time zone skipped the
- * date.
- */
 private fun ReferenceTimes.clears(event: SolarEvent): Boolean {
     val lowest = lowestSunAltitude ?: return true
     val highest = checkNotNull(highestSunAltitude)
     return minOf(abs(event.altitude - lowest), abs(event.altitude - highest)) > MIN_ALTITUDE_CLEARANCE_DEGREES
 }
 
-/**
- * Returns each event of each of these references whose angle the sun's altitude clears, paired
- * with its reference.
- */
 private fun List<ReferenceTimes>.clearEvents(): List<Pair<ReferenceTimes, SolarEvent>> =
     flatMap { reference -> SolarEvent.entries.filter { reference.clears(it) }.map { reference to it } }
 
-/**
- * Asserts that the time of [event] that [repository] gives at [coordinates] on this
- * reference's date and in its time zone is within [tolerance] of this reference's time, or that
- * both are `null`.
- */
 private fun ReferenceTimes.shouldMatchCalculatedTimeWithin(
     repository: SolarTimesRepository,
     event: SolarEvent,
@@ -382,10 +348,6 @@ private fun ReferenceTimes.shouldMatchCalculatedTimeWithin(
     event.calculate(repository, coordinates, date, timeZone).shouldBeWithin(tolerance, event.referenceTime(this))
 }
 
-/**
- * Asserts that this time is within [tolerance] of [expected] on a 24-hour clock, or that both are
- * `null`.
- */
 private fun LocalTime?.shouldBeWithin(tolerance: Duration, expected: LocalTime?) {
     if (expected == null) {
         shouldBeNull()
@@ -407,10 +369,6 @@ private fun Arb.Companion.anyDate(): Arb<LocalDate> =
     Arb.localDate(java.time.LocalDate.MIN, java.time.LocalDate.MAX).map { it.toKotlinLocalDate() }
 
 
-/**
- * Smallest difference in degrees between an event's altitude and the sun's lowest or highest
- * altitude that day for which the accuracy tests check the event.
- */
 private const val MIN_ALTITUDE_CLEARANCE_DEGREES = 1.0
 
 private const val SECONDS_PER_HOUR = 3600

@@ -276,9 +276,6 @@ class SunViewModelTest : DescribeSpec({
     }
 })
 
-/**
- * Returns this state's time of [event].
- */
 private fun SunState.time(event: Event): State<LocalTime?, Nothing> =
     when (event) {
         Event.ASTRONOMICAL_DAWN -> astronomicalDawn
@@ -291,8 +288,4 @@ private fun SunState.time(event: Event): State<LocalTime?, Nothing> =
         Event.ASTRONOMICAL_DUSK -> astronomicalDusk
     }
 
-/**
- * Iterations of each property test. Each one creates a ViewModel and collects its state, so the
- * default of 1,000 would make the spec slow.
- */
 private const val ITERATIONS = 100

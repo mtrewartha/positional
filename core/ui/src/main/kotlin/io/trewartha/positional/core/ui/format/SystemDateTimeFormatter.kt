@@ -21,9 +21,6 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toJavaZoneId
 import kotlinx.datetime.toLocalDateTime
 
-/**
- * [DateTimeFormatter] that formats for the device's current locale and time zone.
- */
 @ContributesBinding(AppScope::class)
 @Inject
 internal class SystemDateTimeFormatter(
