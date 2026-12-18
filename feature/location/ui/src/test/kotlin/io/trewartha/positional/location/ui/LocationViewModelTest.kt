@@ -35,7 +35,7 @@ class LocationViewModelTest : DescribeSpec({
                 val locator = TestLocator()
                 val expectedLocation = randomLocation()
                 sut(locator = locator).location.test {
-                    awaitItem() // Loading state
+                    awaitItem().shouldBe(State.Loading)
 
                     locator.setLocation(expectedLocation)
 
@@ -51,9 +51,9 @@ class LocationViewModelTest : DescribeSpec({
                     val subject = sut(locator = locator)
                     val expectedLocation = randomLocation()
                     subject.location.test {
-                        awaitItem() // Loading state
+                        awaitItem().shouldBe(State.Loading)
                         locator.setLocation(randomLocation())
-                        awaitItem() // Initial data state
+                        awaitItem()
 
                         locator.setLocation(expectedLocation)
 
@@ -81,7 +81,7 @@ class LocationViewModelTest : DescribeSpec({
                 val expectedCoordinatesFormat = randomCoordinatesFormat()
                 val expectedLocationAccuracyVisibility = randomLocationAccuracyVisibility()
                 subject.settings.test {
-                    awaitItem() // Loading state
+                    awaitItem().shouldBe(State.Loading)
 
                     settings.setCoordinatesFormat(expectedCoordinatesFormat)
                     settings.setUnits(expectedUnits)
@@ -103,11 +103,11 @@ class LocationViewModelTest : DescribeSpec({
                     val subject = sut(settings = settings)
                     val expectedCoordinatesFormat = CoordinatesFormat.DDM
                     subject.settings.test {
-                        awaitItem() // Loading state
+                        awaitItem().shouldBe(State.Loading)
                         settings.setCoordinatesFormat(CoordinatesFormat.DD)
                         settings.setUnits(Units.METRIC)
                         settings.setLocationAccuracyVisibility(LocationAccuracyVisibility.SHOW)
-                        awaitItem() // Initial data state
+                        awaitItem()
 
                         settings.setCoordinatesFormat(expectedCoordinatesFormat)
 
@@ -124,11 +124,11 @@ class LocationViewModelTest : DescribeSpec({
                     val subject = sut(settings = settings)
                     val expectedUnits = Units.IMPERIAL
                     subject.settings.test {
-                        awaitItem() // Loading state
+                        awaitItem().shouldBe(State.Loading)
                         settings.setCoordinatesFormat(CoordinatesFormat.DD)
                         settings.setUnits(Units.METRIC)
                         settings.setLocationAccuracyVisibility(LocationAccuracyVisibility.SHOW)
-                        awaitItem() // Initial data state
+                        awaitItem()
 
                         settings.setUnits(expectedUnits)
 
@@ -145,11 +145,11 @@ class LocationViewModelTest : DescribeSpec({
                     val subject = sut(settings = settings)
                     val expectedVisibility = LocationAccuracyVisibility.HIDE
                     subject.settings.test {
-                        awaitItem() // Loading state
+                        awaitItem().shouldBe(State.Loading)
                         settings.setCoordinatesFormat(CoordinatesFormat.DD)
                         settings.setUnits(Units.METRIC)
                         settings.setLocationAccuracyVisibility(LocationAccuracyVisibility.SHOW)
-                        awaitItem() // Initial data state
+                        awaitItem()
 
                         settings.setLocationAccuracyVisibility(expectedVisibility)
 

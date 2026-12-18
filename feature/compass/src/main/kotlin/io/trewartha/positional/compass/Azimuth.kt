@@ -43,7 +43,6 @@ public data class Azimuth @Throws(IllegalArgumentException::class) constructor(
     public operator fun plus(angle: Angle): Azimuth {
         val degrees = this.angle.inDegrees().magnitude
         val addendDegrees = angle.inDegrees().magnitude
-        // Add and mod 360 to wrap the result sums below 0 and above 360 back into the 0..360 range
         val sumDegrees = (((degrees + addendDegrees) + DEGREES_360) % DEGREES_360).degrees
         return Azimuth(sumDegrees)
     }

@@ -12,7 +12,6 @@ import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.numericDouble
 import io.kotest.property.arbitrary.numericFloat
 import io.kotest.property.checkAll
-import kotlin.math.abs
 
 class SpeedTest : DescribeSpec({
 
@@ -70,16 +69,13 @@ class SpeedTest : DescribeSpec({
 
             context("when the magnitude is within ±1e100") {
                 it("is reversible") {
-                    // Bounded: full-range inputs overflow to Infinity when multiplied by the
-                    // conversion factor (3.6). Tolerance floor 1e-290 prevents the relative
-                    // tolerance from rounding down to 0.0 for subnormal magnitudes.
-                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                    checkAll(Arb.roundTripMagnitude()) { magnitude ->
                         val roundTripped = sut(magnitude, Speed.Unit.METERS_PER_SECOND)
                             .inKilometersPerHour()
                             .inMetersPerSecond()
                             .magnitude
                         roundTripped.shouldBe(
-                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                            magnitude plusOrMinus roundTripTolerance(magnitude)
                         )
                     }
                 }
@@ -97,16 +93,13 @@ class SpeedTest : DescribeSpec({
 
             context("when the magnitude is within ±1e100") {
                 it("is reversible") {
-                    // Bounded: full-range inputs overflow to Infinity when multiplied by the
-                    // conversion factor (1.60934). Tolerance floor 1e-290 prevents the relative
-                    // tolerance from rounding down to 0.0 for subnormal magnitudes.
-                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                    checkAll(Arb.roundTripMagnitude()) { magnitude ->
                         val roundTripped = sut(magnitude, Speed.Unit.MILES_PER_HOUR)
                             .inKilometersPerHour()
                             .inMilesPerHour()
                             .magnitude
                         roundTripped.shouldBe(
-                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                            magnitude plusOrMinus roundTripTolerance(magnitude)
                         )
                     }
                 }
@@ -126,15 +119,13 @@ class SpeedTest : DescribeSpec({
 
             context("when the magnitude is within ±1e100") {
                 it("is reversible") {
-                    // Bounded for consistency with other round-trip tests. Tolerance floor 1e-290
-                    // prevents the relative tolerance from rounding down to 0.0 for subnormals.
-                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                    checkAll(Arb.roundTripMagnitude()) { magnitude ->
                         val roundTripped = sut(magnitude, Speed.Unit.KILOMETERS_PER_HOUR)
                             .inMetersPerSecond()
                             .inKilometersPerHour()
                             .magnitude
                         roundTripped.shouldBe(
-                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                            magnitude plusOrMinus roundTripTolerance(magnitude)
                         )
                     }
                 }
@@ -162,15 +153,13 @@ class SpeedTest : DescribeSpec({
 
             context("when the magnitude is within ±1e100") {
                 it("is reversible") {
-                    // Bounded for consistency with other round-trip tests. Tolerance floor 1e-290
-                    // prevents the relative tolerance from rounding down to 0.0 for subnormals.
-                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                    checkAll(Arb.roundTripMagnitude()) { magnitude ->
                         val roundTripped = sut(magnitude, Speed.Unit.MILES_PER_HOUR)
                             .inMetersPerSecond()
                             .inMilesPerHour()
                             .magnitude
                         roundTripped.shouldBe(
-                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                            magnitude plusOrMinus roundTripTolerance(magnitude)
                         )
                     }
                 }
@@ -190,15 +179,13 @@ class SpeedTest : DescribeSpec({
 
             context("when the magnitude is within ±1e100") {
                 it("is reversible") {
-                    // Bounded for consistency with other round-trip tests. Tolerance floor 1e-290
-                    // prevents the relative tolerance from rounding down to 0.0 for subnormals.
-                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                    checkAll(Arb.roundTripMagnitude()) { magnitude ->
                         val roundTripped = sut(magnitude, Speed.Unit.KILOMETERS_PER_HOUR)
                             .inMilesPerHour()
                             .inKilometersPerHour()
                             .magnitude
                         roundTripped.shouldBe(
-                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                            magnitude plusOrMinus roundTripTolerance(magnitude)
                         )
                     }
                 }
@@ -216,16 +203,13 @@ class SpeedTest : DescribeSpec({
 
             context("when the magnitude is within ±1e100") {
                 it("is reversible") {
-                    // Bounded: full-range inputs overflow to Infinity when multiplied by the
-                    // conversion factor (2.236936). Tolerance floor 1e-290 prevents the relative
-                    // tolerance from rounding down to 0.0 for subnormal magnitudes.
-                    checkAll(Arb.numericDouble(min = -1e100, max = 1e100)) { magnitude ->
+                    checkAll(Arb.roundTripMagnitude()) { magnitude ->
                         val roundTripped = sut(magnitude, Speed.Unit.METERS_PER_SECOND)
                             .inMilesPerHour()
                             .inMetersPerSecond()
                             .magnitude
                         roundTripped.shouldBe(
-                            magnitude plusOrMinus maxOf(abs(magnitude) * 1e-4, 1e-290)
+                            magnitude plusOrMinus roundTripTolerance(magnitude)
                         )
                     }
                 }

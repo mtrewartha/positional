@@ -72,7 +72,6 @@ internal class GmsLocator(
                         }
                     }
                 } catch (_: IllegalArgumentException) {
-                    // Drop any Android locations that can't be converted
                     Timber.w("Dropping Android location that can't be converted")
                 }
             }

@@ -39,9 +39,7 @@ public class AospCompass(
             val rotationVector = FloatArray(ROTATION_VECTOR_SIZE)
             val rotationMatrix = FloatArray(ROTATION_MATRIX_SIZE)
             val listener = object : SensorEventListener {
-                override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-                    // Don't do anything
-                }
+                override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
                 override fun onSensorChanged(event: SensorEvent) {
                     System.arraycopy(event.values, 0, rotationVector, 0, rotationVector.size)
@@ -79,9 +77,8 @@ public class AospCompass(
 
 private fun SensorManager.getAccuracyFlow(sensor: Sensor): Flow<Azimuth.Accuracy?> =
     callbackFlow {
-        // Some devices don't seem to trigger the listener below, so send a null accuracy
-        // indicating we don't have one right away. If we later get an accuracy, it'll be sent.
-        trySend(null)
+        val unknownAccuracy: Azimuth.Accuracy? = null
+        trySend(unknownAccuracy)
         val listener = object : SensorEventListener {
             override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {
                 trySend(
@@ -100,9 +97,7 @@ private fun SensorManager.getAccuracyFlow(sensor: Sensor): Flow<Azimuth.Accuracy
                 )
             }
 
-            override fun onSensorChanged(event: SensorEvent) {
-                // Don't do anything
-            }
+            override fun onSensorChanged(event: SensorEvent) = Unit
         }
         registerListener(listener, sensor, SAMPLING_PERIOD_US)
         awaitClose { unregisterListener(listener) }

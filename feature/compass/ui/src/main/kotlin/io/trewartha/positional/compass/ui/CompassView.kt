@@ -257,7 +257,7 @@ private fun getDisplayRotation(context: Context): Angle =
             Surface.ROTATION_270 -> DEGREES_270
             else -> DEGREES_0
         }
-    } catch (_: NullPointerException) { // Compose preview causes this
+    } catch (_: NullPointerException) {
         DEGREES_0
     }.degrees
 

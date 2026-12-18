@@ -154,14 +154,9 @@ private fun CompassRose(
         )
     }
     Box(modifier, contentAlignment = Alignment.Center) {
-        // We'll animate the compass rose to the negative of the azimuth so that the rose exactly
-        // counteracts the rotation of the Android device, keeping the rose pointed north. We're
-        // careful to transition naturally across the 0°/360° boundary because we don't want the
-        // rose to completely spin around each time we cross the boundary. The approach has been
-        // adapted from the following StackOverflow answer:
         // https://stackoverflow.com/a/68259116/1253644
         val (lastAnimatedAzimuth, setLastAnimatedAzimuth) = remember { mutableFloatStateOf(0f) }
-        var newAnimatedAzimuth = lastAnimatedAzimuth // We'll update this if necessary
+        var newAnimatedAzimuth = lastAnimatedAzimuth
         val modLastAnimatedAzimuth = if (lastAnimatedAzimuth > 0) {
             lastAnimatedAzimuth % DEGREES_360
         } else {
@@ -209,9 +204,6 @@ private fun CompassRose(
                     val cos = cos(combinedAngle.toRadians())
                     val sin = sin(combinedAngle.toRadians())
 
-                    // End is the outermost point of the tick mark, start is the innermost point.
-                    // Note that these should account for the extra length the cap adds to each end
-                    // of the line.
                     val capLength = tickStyle.widthPx / 2f
                     val outerRadiusForLine = outerRadius - capLength
                     val end = center + Offset(cos * outerRadiusForLine, sin * outerRadiusForLine)
@@ -233,7 +225,6 @@ private fun CompassRose(
 @Composable
 private fun DegreesText(azimuth: Angle, modifier: Modifier = Modifier) {
     val degrees = try {
-        // The azimuth could round to 360, so don't forget to mod it
         azimuth.inDegrees().magnitude.roundToInt() % DEGREES_360
     } catch (_: IllegalArgumentException) {
         DEGREES_0
@@ -296,7 +287,7 @@ private fun NorthVibration(azimuth: Angle, northVibration: CompassNorthVibration
     LocalVibrator.current?.let { vibrator ->
         LaunchedEffect(crossedNorth) {
             if (crossedNorth && northVibration != null) {
-                @Suppress("DEPRECATION") // It matches our needs and goes back pre API 21
+                @Suppress("DEPRECATION")
                 vibrator.vibrate(northVibration.duration.inWholeMilliseconds)
             }
         }

@@ -265,8 +265,6 @@ private fun Distance.inRoundedAndPaddedMeters(): String =
         MgrsCoordinates.EASTING_NORTHING_PAD_CHAR
     )
 
-// Half of the samples fall within a grid square of the valid range, where a bug is likeliest. The
-// rest cover the whole domain.
 private fun Arb.Companion.negativeGridMeters() = choice(
     numericDouble(-100_000.0, -Double.MIN_VALUE),
     numericDouble(max = -100_000.0),
