@@ -6,7 +6,9 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.property.Arb
+import io.kotest.property.Exhaustive
 import io.kotest.property.checkAll
+import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.compass.Azimuth
 import io.trewartha.positional.compass.TestCompass
 import io.trewartha.positional.compass.randomAzimuth
@@ -45,8 +47,15 @@ class CompassViewModelTest : DescribeSpec({
 
             context("when every required input has emitted") {
                 it("is loaded with the emitted values") {
-                    checkAll(ITERATIONS, Arb.settings()) { settings ->
+                    checkAll(
+                        Exhaustive.enum<CompassMode>(),
+                        Exhaustive.enum<CompassNorthVibration>(),
+                    ) { compassMode, compassNorthVibration ->
                         val compass = TestCompass()
+                        val settings = Arb.settings().bind().copy(
+                            compassMode = compassMode,
+                            compassNorthVibration = compassNorthVibration,
+                        )
                         val subject = sut(compass = compass, settings = TestSettingsRepository(settings))
                         val expectedAzimuth = randomAzimuth()
                         subject.state.test {
@@ -56,8 +65,8 @@ class CompassViewModelTest : DescribeSpec({
                             state.shouldBeInstanceOf<State.Loaded<CompassData>>()
                             with(state.data) {
                                 azimuth.shouldBe(expectedAzimuth)
-                                mode.shouldBe(settings.compassMode)
-                                northVibration.shouldBe(settings.compassNorthVibration)
+                                mode.shouldBe(compassMode)
+                                northVibration.shouldBe(compassNorthVibration)
                             }
                         }
                     }
@@ -193,5 +202,3 @@ class CompassViewModelTest : DescribeSpec({
         }
     }
 })
-
-private const val ITERATIONS = 100

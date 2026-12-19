@@ -6,7 +6,9 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.property.Arb
+import io.kotest.property.Exhaustive
 import io.kotest.property.checkAll
+import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Units
 import io.trewartha.positional.core.test.checkExample
 import io.trewartha.positional.core.ui.State
@@ -77,14 +79,19 @@ class LocationViewModelTest : DescribeSpec({
 
         context("when the repository has emitted the settings") {
             it("becomes loaded with the correct values") {
-                checkAll(ITERATIONS, Arb.settings()) { settings ->
+                checkAll(
+                    Exhaustive.enum<CoordinatesFormat>(),
+                    Exhaustive.enum<Units>(),
+                    Exhaustive.enum<LocationAccuracyVisibility>(),
+                ) { coordinatesFormat, units, accuracyVisibility ->
+                    val settings = Arb.settings().bind().copy(
+                        coordinatesFormat = coordinatesFormat,
+                        units = units,
+                        locationAccuracyVisibility = accuracyVisibility,
+                    )
                     sut(settings = TestSettingsRepository(settings)).settings.test {
                         awaitLoaded().shouldBe(
-                            Settings(
-                                coordinatesFormat = settings.coordinatesFormat,
-                                units = settings.units,
-                                accuracyVisibility = settings.locationAccuracyVisibility,
-                            )
+                            Settings(coordinatesFormat, units, accuracyVisibility)
                         )
                     }
                 }
@@ -143,8 +150,6 @@ class LocationViewModelTest : DescribeSpec({
         }
     }
 })
-
-private const val ITERATIONS = 100
 
 private suspend fun ReceiveTurbine<State<Settings, Unit>>.awaitLoaded(): Settings =
     awaitItem().dataOrNull ?: awaitLoaded()
