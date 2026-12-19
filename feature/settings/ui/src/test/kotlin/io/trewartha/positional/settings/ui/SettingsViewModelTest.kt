@@ -19,7 +19,7 @@ import io.trewartha.positional.settings.SettingsRepository
 import io.trewartha.positional.settings.TestSettingsRepository
 import io.trewartha.positional.settings.Theme
 import io.trewartha.positional.settings.settings
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.dropWhile
 
 class SettingsViewModelTest : DescribeSpec({
 
@@ -41,14 +41,16 @@ class SettingsViewModelTest : DescribeSpec({
                 checkAll(Arb.settings()) { settings ->
                     val subject = sut(settingsRepository = TestSettingsRepository(settings))
 
-                    subject.state.first { it != SettingsState() } shouldBe SettingsState(
-                        compassMode = settings.compassMode,
-                        compassNorthVibration = settings.compassNorthVibration,
-                        coordinatesFormat = settings.coordinatesFormat,
-                        locationAccuracyVisibility = settings.locationAccuracyVisibility,
-                        theme = settings.theme,
-                        units = settings.units,
-                    )
+                    subject.state.dropWhile { it == SettingsState() }.test {
+                        awaitItem() shouldBe SettingsState(
+                            compassMode = settings.compassMode,
+                            compassNorthVibration = settings.compassNorthVibration,
+                            coordinatesFormat = settings.coordinatesFormat,
+                            locationAccuracyVisibility = settings.locationAccuracyVisibility,
+                            theme = settings.theme,
+                            units = settings.units,
+                        )
+                    }
                 }
             }
         }
