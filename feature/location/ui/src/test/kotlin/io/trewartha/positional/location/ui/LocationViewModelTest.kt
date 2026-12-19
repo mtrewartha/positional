@@ -5,7 +5,10 @@ import app.cash.turbine.test
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.property.Arb
+import io.kotest.property.checkAll
 import io.trewartha.positional.core.measurement.Units
+import io.trewartha.positional.core.test.checkExample
 import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.location.Location
 import io.trewartha.positional.location.TestLocator
@@ -13,7 +16,7 @@ import io.trewartha.positional.location.randomLocation
 import io.trewartha.positional.settings.CoordinatesFormat
 import io.trewartha.positional.settings.LocationAccuracyVisibility
 import io.trewartha.positional.settings.TestSettingsRepository
-import io.trewartha.positional.settings.randomSettings
+import io.trewartha.positional.settings.settings
 
 class LocationViewModelTest : DescribeSpec({
 
@@ -74,65 +77,74 @@ class LocationViewModelTest : DescribeSpec({
 
         context("when the repository has emitted the settings") {
             it("becomes loaded with the correct values") {
-                val settings = randomSettings()
-                sut(settings = TestSettingsRepository(settings)).settings.test {
-                    awaitLoaded().shouldBe(
-                        Settings(
-                            coordinatesFormat = settings.coordinatesFormat,
-                            units = settings.units,
-                            accuracyVisibility = settings.locationAccuracyVisibility,
+                checkAll(ITERATIONS, Arb.settings()) { settings ->
+                    sut(settings = TestSettingsRepository(settings)).settings.test {
+                        awaitLoaded().shouldBe(
+                            Settings(
+                                coordinatesFormat = settings.coordinatesFormat,
+                                units = settings.units,
+                                accuracyVisibility = settings.locationAccuracyVisibility,
+                            )
                         )
-                    )
+                    }
                 }
             }
 
             context("when the coordinates format changes") {
                 it("is updated with the new coordinates format") {
-                    val settings = TestSettingsRepository(
-                        randomSettings().copy(coordinatesFormat = CoordinatesFormat.DD)
-                    )
-                    sut(settings = settings).settings.test {
-                        awaitLoaded()
+                    checkExample {
+                        val settings = TestSettingsRepository(
+                            Arb.settings().bind().copy(coordinatesFormat = CoordinatesFormat.DD)
+                        )
+                        sut(settings = settings).settings.test {
+                            awaitLoaded()
 
-                        settings.setCoordinatesFormat(CoordinatesFormat.DDM)
+                            settings.setCoordinatesFormat(CoordinatesFormat.DDM)
 
-                        awaitLoaded().coordinatesFormat.shouldBe(CoordinatesFormat.DDM)
+                            awaitLoaded().coordinatesFormat.shouldBe(CoordinatesFormat.DDM)
+                        }
                     }
                 }
             }
 
             context("when the units change") {
                 it("is updated with the new units") {
-                    val settings = TestSettingsRepository(
-                        randomSettings().copy(units = Units.METRIC)
-                    )
-                    sut(settings = settings).settings.test {
-                        awaitLoaded()
+                    checkExample {
+                        val settings = TestSettingsRepository(
+                            Arb.settings().bind().copy(units = Units.METRIC)
+                        )
+                        sut(settings = settings).settings.test {
+                            awaitLoaded()
 
-                        settings.setUnits(Units.IMPERIAL)
+                            settings.setUnits(Units.IMPERIAL)
 
-                        awaitLoaded().units.shouldBe(Units.IMPERIAL)
+                            awaitLoaded().units.shouldBe(Units.IMPERIAL)
+                        }
                     }
                 }
             }
 
             context("when the location accuracy visibility changes") {
                 it("is updated with the new visibility") {
-                    val settings = TestSettingsRepository(
-                        randomSettings().copy(locationAccuracyVisibility = LocationAccuracyVisibility.SHOW)
-                    )
-                    sut(settings = settings).settings.test {
-                        awaitLoaded()
+                    checkExample {
+                        val settings = TestSettingsRepository(
+                            Arb.settings().bind().copy(locationAccuracyVisibility = LocationAccuracyVisibility.SHOW)
+                        )
+                        sut(settings = settings).settings.test {
+                            awaitLoaded()
 
-                        settings.setLocationAccuracyVisibility(LocationAccuracyVisibility.HIDE)
+                            settings.setLocationAccuracyVisibility(LocationAccuracyVisibility.HIDE)
 
-                        awaitLoaded().accuracyVisibility.shouldBe(LocationAccuracyVisibility.HIDE)
+                            awaitLoaded().accuracyVisibility.shouldBe(LocationAccuracyVisibility.HIDE)
+                        }
                     }
                 }
             }
         }
     }
 })
+
+private const val ITERATIONS = 100
 
 private suspend fun ReceiveTurbine<State<Settings, Unit>>.awaitLoaded(): Settings =
     awaitItem().dataOrNull ?: awaitLoaded()

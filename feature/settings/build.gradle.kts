@@ -22,7 +22,7 @@ dependencies {
     testFixturesApi(projects.core.measurement)
     testFixturesApi(libs.kotest.property)
 
-    testFixturesImplementation(projects.core.test)
+    testImplementation(projects.core.test)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.property)
     testImplementation(libs.kotlinx.coroutines.test)

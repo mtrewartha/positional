@@ -3,10 +3,12 @@ package io.trewartha.positional.settings
 import app.cash.turbine.test
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Units
+import io.trewartha.positional.core.test.checkExample
 import kotlinx.coroutines.flow.first
 
 class TestSettingsRepositoryTest : DescribeSpec({
@@ -31,35 +33,39 @@ class TestSettingsRepositoryTest : DescribeSpec({
 
         context("when initial settings are given") {
             it("emits the initial settings") {
-                val initialSettings = randomSettings()
-                TestSettingsRepository(initialSettings).settings.first().shouldBe(initialSettings)
+                checkAll(Arb.settings()) { initialSettings ->
+                    TestSettingsRepository(initialSettings).settings.first().shouldBe(initialSettings)
+                }
             }
         }
 
         context("when a setting changes") {
             it("emits the new settings") {
-                val initialSettings = randomSettings().copy(theme = Theme.LIGHT)
-                val subject = TestSettingsRepository(initialSettings)
-                subject.settings.test {
-                    awaitItem()
+                checkExample {
+                    val initialSettings = Arb.settings().bind().copy(theme = Theme.LIGHT)
+                    val subject = TestSettingsRepository(initialSettings)
+                    subject.settings.test {
+                        awaitItem()
 
-                    subject.setTheme(Theme.DARK)
+                        subject.setTheme(Theme.DARK)
 
-                    awaitItem().shouldBe(initialSettings.copy(theme = Theme.DARK))
+                        awaitItem().shouldBe(initialSettings.copy(theme = Theme.DARK))
+                    }
                 }
             }
         }
 
         context("when a setting is set to its current value") {
             it("doesn't emit again") {
-                val initialSettings = randomSettings()
-                val subject = TestSettingsRepository(initialSettings)
-                subject.settings.test {
-                    awaitItem()
+                checkAll(Arb.settings()) { initialSettings ->
+                    val subject = TestSettingsRepository(initialSettings)
+                    subject.settings.test {
+                        awaitItem()
 
-                    subject.setTheme(initialSettings.theme)
+                        subject.setTheme(initialSettings.theme)
 
-                    expectNoEvents()
+                        expectNoEvents()
+                    }
                 }
             }
         }
