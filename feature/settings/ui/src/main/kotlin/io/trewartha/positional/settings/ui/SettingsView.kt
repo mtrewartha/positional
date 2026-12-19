@@ -51,27 +51,11 @@ public fun SettingsView(
     onPrivacyPolicyClick: () -> Unit,
 ) {
     val viewModel: SettingsViewModel = metroViewModel(checkNotNull(LocalViewModelStoreOwner.current))
-    val compassMode by viewModel.compassMode.collectAsStateWithLifecycle()
-    val compassNorthVibration by viewModel.compassNorthVibration.collectAsStateWithLifecycle()
-    val coordinatesFormat by viewModel.coordinatesFormat.collectAsStateWithLifecycle()
-    val locationAccuracyVisibility by viewModel.locationAccuracyVisibility
-        .collectAsStateWithLifecycle()
-    val theme by viewModel.theme.collectAsStateWithLifecycle()
-    val units by viewModel.units.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     SettingsView(
-        compassMode = compassMode,
-        onCompassModeChange = viewModel::onCompassModeChange,
-        compassNorthVibration = compassNorthVibration,
-        onCompassNorthVibrationChange = viewModel::onCompassNorthVibrationChange,
-        coordinatesFormat = coordinatesFormat,
-        onCoordinatesFormatChange = viewModel::onCoordinatesFormatChange,
-        locationAccuracyVisibility = locationAccuracyVisibility,
-        onLocationAccuracyVisibilityChange = viewModel::onLocationAccuracyVisibilityChange,
-        theme = theme,
-        onThemeChange = viewModel::onThemeChange,
-        units = units,
+        state = state,
         contentPadding = contentPadding,
-        onUnitsChange = viewModel::onUnitsChange,
+        onAction = viewModel::onAction,
         onLicenseClick = onLicenseClick,
         onPrivacyPolicyClick = onPrivacyPolicyClick,
     )
@@ -80,19 +64,9 @@ public fun SettingsView(
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 internal fun SettingsView(
-    compassMode: CompassMode?,
-    onCompassModeChange: (CompassMode) -> Unit,
-    compassNorthVibration: CompassNorthVibration?,
-    onCompassNorthVibrationChange: (CompassNorthVibration) -> Unit,
-    coordinatesFormat: CoordinatesFormat?,
-    onCoordinatesFormatChange: (CoordinatesFormat) -> Unit,
-    locationAccuracyVisibility: LocationAccuracyVisibility?,
-    onLocationAccuracyVisibilityChange: (LocationAccuracyVisibility) -> Unit,
-    theme: Theme?,
-    units: Units?,
+    state: SettingsState,
     contentPadding: PaddingValues,
-    onThemeChange: (Theme) -> Unit,
-    onUnitsChange: (Units) -> Unit,
+    onAction: (SettingsAction) -> Unit,
     onLicenseClick: () -> Unit,
     onPrivacyPolicyClick: () -> Unit
 ) {
@@ -120,34 +94,34 @@ internal fun SettingsView(
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             ThemeSetting(
-                value = theme,
-                onValueChange = onThemeChange,
+                value = state.theme,
+                onValueChange = { onAction(SettingsAction.SetTheme(it)) },
                 modifier = Modifier.fillMaxWidth()
             )
             UnitsSetting(
-                value = units,
-                onValueChange = onUnitsChange,
+                value = state.units,
+                onValueChange = { onAction(SettingsAction.SetUnits(it)) },
                 modifier = Modifier.fillMaxWidth()
             )
             CoordinatesFormatSetting(
-                value = coordinatesFormat,
-                onValueChange = onCoordinatesFormatChange,
+                value = state.coordinatesFormat,
+                onValueChange = { onAction(SettingsAction.SetCoordinatesFormat(it)) },
                 modifier = Modifier.fillMaxWidth()
             )
             CompassModeSetting(
-                value = compassMode,
-                onValueChange = onCompassModeChange,
+                value = state.compassMode,
+                onValueChange = { onAction(SettingsAction.SetCompassMode(it)) },
                 modifier = Modifier.fillMaxWidth()
             )
             CompassNorthVibrationSetting(
-                value = compassNorthVibration,
-                onValueChange = onCompassNorthVibrationChange,
+                value = state.compassNorthVibration,
+                onValueChange = { onAction(SettingsAction.SetCompassNorthVibration(it)) },
                 modifier = Modifier.fillMaxWidth()
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 LocationAccuracyVisibilitySetting(
-                    value = locationAccuracyVisibility,
-                    onValueChange = onLocationAccuracyVisibilityChange,
+                    value = state.locationAccuracyVisibility,
+                    onValueChange = { onAction(SettingsAction.SetLocationAccuracyVisibility(it)) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -176,19 +150,9 @@ private fun PrivacyPolicyButton(onClick: () -> Unit, modifier: Modifier = Modifi
 private fun LoadingPreviews() {
     PositionalTheme {
         SettingsView(
-            compassMode = null,
-            onCompassModeChange = {},
-            compassNorthVibration = null,
-            onCompassNorthVibrationChange = {},
-            coordinatesFormat = null,
-            onCoordinatesFormatChange = {},
-            locationAccuracyVisibility = null,
-            onLocationAccuracyVisibilityChange = {},
-            theme = null,
-            units = null,
+            state = SettingsState(),
             contentPadding = PaddingValues(),
-            onThemeChange = {},
-            onUnitsChange = {},
+            onAction = {},
             onLicenseClick = {},
             onPrivacyPolicyClick = {}
         )
@@ -200,19 +164,16 @@ private fun LoadingPreviews() {
 private fun LoadedPreviews() {
     PositionalTheme {
         SettingsView(
-            compassMode = CompassMode.TRUE_NORTH,
-            onCompassModeChange = {},
-            compassNorthVibration = CompassNorthVibration.SHORT,
-            onCompassNorthVibrationChange = {},
-            coordinatesFormat = CoordinatesFormat.DD,
-            onCoordinatesFormatChange = {},
-            locationAccuracyVisibility = LocationAccuracyVisibility.SHOW,
-            onLocationAccuracyVisibilityChange = {},
-            theme = Theme.DEVICE,
-            units = Units.METRIC,
+            state = SettingsState(
+                compassMode = CompassMode.TRUE_NORTH,
+                compassNorthVibration = CompassNorthVibration.SHORT,
+                coordinatesFormat = CoordinatesFormat.DD,
+                locationAccuracyVisibility = LocationAccuracyVisibility.SHOW,
+                theme = Theme.DEVICE,
+                units = Units.METRIC,
+            ),
             contentPadding = PaddingValues(),
-            onThemeChange = {},
-            onUnitsChange = {},
+            onAction = {},
             onLicenseClick = {},
             onPrivacyPolicyClick = {}
         )
