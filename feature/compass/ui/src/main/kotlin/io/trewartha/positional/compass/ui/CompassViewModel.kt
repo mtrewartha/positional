@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.stateIn
 internal class CompassViewModel(
     compass: Compass?,
     locator: Locator,
-    settings: SettingsRepository
+    settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     private val magneticDeclination: Flow<Angle?> = locator.location
@@ -47,10 +47,16 @@ internal class CompassViewModel(
             combine(
                 compass.azimuth,
                 magneticDeclination,
-                settings.compassMode,
-                settings.compassNorthVibration
-            ) { reading, declination, mode, northVibration ->
-                State.Loaded(CompassData(reading, declination, mode, northVibration))
+                settingsRepository.settings
+            ) { reading, declination, settings ->
+                State.Loaded(
+                    CompassData(
+                        azimuth = reading,
+                        declination = declination,
+                        mode = settings.compassMode,
+                        northVibration = settings.compassNorthVibration
+                    )
+                )
             }.stateIn(viewModelScope, SharingStarted.ForViewModel, initialValue = State.Loading)
         }
 }

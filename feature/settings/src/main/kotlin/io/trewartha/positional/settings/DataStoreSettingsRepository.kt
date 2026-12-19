@@ -37,23 +37,17 @@ internal class DataStoreSettingsRepository(
     @Inject
     constructor(context: Context) : this(context.applicationContext.settingsDataStore)
 
-    override val compassMode: Flow<CompassMode> =
-        dataStore.data.map { it.compass_mode.toData() }
-
-    override val compassNorthVibration: Flow<CompassNorthVibration> =
-        dataStore.data.map { it.compass_north_vibration.toData() }
-
-    override val coordinatesFormat: Flow<CoordinatesFormat> =
-        dataStore.data.map { it.coordinates_format.toData() }
-
-    override val locationAccuracyVisibility: Flow<LocationAccuracyVisibility> =
-        dataStore.data.map { it.location_accuracy_visibility.toData() }
-
-    override val theme: Flow<Theme> =
-        dataStore.data.map { it.theme.toData() }
-
-    override val units: Flow<Units> =
-        dataStore.data.map { it.units.toData() }
+    override val settings: Flow<Settings> =
+        dataStore.data.map {
+            Settings(
+                compassMode = it.compass_mode.toData(),
+                compassNorthVibration = it.compass_north_vibration.toData(),
+                coordinatesFormat = it.coordinates_format.toData(),
+                locationAccuracyVisibility = it.location_accuracy_visibility.toData(),
+                theme = it.theme.toData(),
+                units = it.units.toData(),
+            )
+        }
 
     override suspend fun setCompassMode(compassMode: CompassMode) {
         dataStore.updateData {

@@ -5,16 +5,20 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.property.Arb
+import io.kotest.property.checkAll
 import io.trewartha.positional.compass.Azimuth
 import io.trewartha.positional.compass.TestCompass
 import io.trewartha.positional.compass.randomAzimuth
 import io.trewartha.positional.core.measurement.degrees
+import io.trewartha.positional.core.test.checkExample
 import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.location.TestLocator
 import io.trewartha.positional.location.randomLocation
 import io.trewartha.positional.settings.CompassMode
 import io.trewartha.positional.settings.CompassNorthVibration
 import io.trewartha.positional.settings.TestSettingsRepository
+import io.trewartha.positional.settings.settings
 
 class CompassViewModelTest : DescribeSpec({
 
@@ -41,23 +45,20 @@ class CompassViewModelTest : DescribeSpec({
 
             context("when every required input has emitted") {
                 it("is loaded with the emitted values") {
-                    val compass = TestCompass()
-                    val settings = TestSettingsRepository()
-                    val subject = sut(compass = compass, settings = settings)
-                    val expectedAzimuth = randomAzimuth()
-                    val expectedCompassMode = CompassMode.MAGNETIC_NORTH
-                    val expectedCompassNorthVibration = CompassNorthVibration.NONE
-                    subject.state.test {
-                        awaitItem().shouldBe(State.Loading)
-                        settings.setCompassMode(expectedCompassMode)
-                        settings.setCompassNorthVibration(expectedCompassNorthVibration)
-                        compass.setAzimuth(expectedAzimuth)
-                        val state = awaitItem()
-                        state.shouldBeInstanceOf<State.Loaded<CompassData>>()
-                        with(state.data) {
-                            azimuth.shouldBe(expectedAzimuth)
-                            mode.shouldBe(expectedCompassMode)
-                            northVibration.shouldBe(expectedCompassNorthVibration)
+                    checkAll(ITERATIONS, Arb.settings()) { settings ->
+                        val compass = TestCompass()
+                        val subject = sut(compass = compass, settings = TestSettingsRepository(settings))
+                        val expectedAzimuth = randomAzimuth()
+                        subject.state.test {
+                            awaitItem().shouldBe(State.Loading)
+                            compass.setAzimuth(expectedAzimuth)
+                            val state = awaitItem()
+                            state.shouldBeInstanceOf<State.Loaded<CompassData>>()
+                            with(state.data) {
+                                azimuth.shouldBe(expectedAzimuth)
+                                mode.shouldBe(settings.compassMode)
+                                northVibration.shouldBe(settings.compassNorthVibration)
+                            }
                         }
                     }
                 }
@@ -65,12 +66,9 @@ class CompassViewModelTest : DescribeSpec({
                 context("when no location has been emitted") {
                     it("has no declination") {
                         val compass = TestCompass()
-                        val settings = TestSettingsRepository()
-                        val subject = sut(compass = compass, settings = settings)
+                        val subject = sut(compass = compass)
                         subject.state.test {
                             awaitItem().shouldBe(State.Loading)
-                            settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
-                            settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                             compass.setAzimuth(Azimuth(angle = 1.degrees))
 
                             val result = awaitItem()
@@ -83,14 +81,11 @@ class CompassViewModelTest : DescribeSpec({
                 context("when the azimuth changes") {
                     it("emits updated data with the new azimuth") {
                         val compass = TestCompass()
-                        val settings = TestSettingsRepository()
-                        val subject = sut(compass = compass, settings = settings)
+                        val subject = sut(compass = compass)
                         val initialAzimuth = Azimuth(angle = 1.degrees)
                         val expectedAzimuth = Azimuth(angle = 2.degrees)
                         subject.state.test {
                             awaitItem().shouldBe(State.Loading)
-                            settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
-                            settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                             compass.setAzimuth(initialAzimuth)
                             awaitItem()
 
@@ -107,13 +102,10 @@ class CompassViewModelTest : DescribeSpec({
                     it("emits updated data with the new declination") {
                         val compass = TestCompass()
                         val locator = TestLocator()
-                        val settings = TestSettingsRepository()
-                        val subject = sut(compass = compass, locator = locator, settings = settings)
+                        val subject = sut(compass = compass, locator = locator)
                         val expectedDeclination = 1.degrees
                         subject.state.test {
                             awaitItem().shouldBe(State.Loading)
-                            settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
-                            settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                             compass.setAzimuth(randomAzimuth())
                             awaitItem()
 
@@ -128,44 +120,48 @@ class CompassViewModelTest : DescribeSpec({
 
                 context("when the compass mode changes") {
                     it("emits updated data with the new mode") {
-                        val compass = TestCompass()
-                        val settings = TestSettingsRepository()
-                        val subject = sut(compass = compass, settings = settings)
-                        val expectedMode = CompassMode.TRUE_NORTH
-                        subject.state.test {
-                            awaitItem().shouldBe(State.Loading)
-                            settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
-                            settings.setCompassNorthVibration(CompassNorthVibration.NONE)
-                            compass.setAzimuth(randomAzimuth())
-                            awaitItem()
+                        checkExample {
+                            val compass = TestCompass()
+                            val settings = TestSettingsRepository(
+                                Arb.settings().bind().copy(compassMode = CompassMode.MAGNETIC_NORTH)
+                            )
+                            val subject = sut(compass = compass, settings = settings)
+                            val expectedMode = CompassMode.TRUE_NORTH
+                            subject.state.test {
+                                awaitItem().shouldBe(State.Loading)
+                                compass.setAzimuth(randomAzimuth())
+                                awaitItem()
 
-                            settings.setCompassMode(expectedMode)
+                                settings.setCompassMode(expectedMode)
 
-                            val result = awaitItem()
-                            result.shouldBeInstanceOf<State.Loaded<CompassData>>()
-                            result.data.mode.shouldBe(expectedMode)
+                                val result = awaitItem()
+                                result.shouldBeInstanceOf<State.Loaded<CompassData>>()
+                                result.data.mode.shouldBe(expectedMode)
+                            }
                         }
                     }
                 }
 
                 context("when the compass north vibration changes") {
                     it("emits updated data with the new vibration setting") {
-                        val compass = TestCompass()
-                        val settings = TestSettingsRepository()
-                        val subject = sut(compass = compass, settings = settings)
-                        val expectedVibration = CompassNorthVibration.SHORT
-                        subject.state.test {
-                            awaitItem().shouldBe(State.Loading)
-                            settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
-                            settings.setCompassNorthVibration(CompassNorthVibration.NONE)
-                            compass.setAzimuth(randomAzimuth())
-                            awaitItem()
+                        checkExample {
+                            val compass = TestCompass()
+                            val settings = TestSettingsRepository(
+                                Arb.settings().bind().copy(compassNorthVibration = CompassNorthVibration.NONE)
+                            )
+                            val subject = sut(compass = compass, settings = settings)
+                            val expectedVibration = CompassNorthVibration.SHORT
+                            subject.state.test {
+                                awaitItem().shouldBe(State.Loading)
+                                compass.setAzimuth(randomAzimuth())
+                                awaitItem()
 
-                            settings.setCompassNorthVibration(expectedVibration)
+                                settings.setCompassNorthVibration(expectedVibration)
 
-                            val result = awaitItem()
-                            result.shouldBeInstanceOf<State.Loaded<CompassData>>()
-                            result.data.northVibration.shouldBe(expectedVibration)
+                                val result = awaitItem()
+                                result.shouldBeInstanceOf<State.Loaded<CompassData>>()
+                                result.data.northVibration.shouldBe(expectedVibration)
+                            }
                         }
                     }
                 }
@@ -175,12 +171,9 @@ class CompassViewModelTest : DescribeSpec({
                         it("emits updated data with null declination") {
                             val compass = TestCompass()
                             val locator = TestLocator()
-                            val settings = TestSettingsRepository()
-                            val subject = sut(compass = compass, locator = locator, settings = settings)
+                            val subject = sut(compass = compass, locator = locator)
                             subject.state.test {
                                 awaitItem().shouldBe(State.Loading)
-                                settings.setCompassMode(CompassMode.MAGNETIC_NORTH)
-                                settings.setCompassNorthVibration(CompassNorthVibration.NONE)
                                 compass.setAzimuth(randomAzimuth())
                                 awaitItem()
 
@@ -200,3 +193,5 @@ class CompassViewModelTest : DescribeSpec({
         }
     }
 })
+
+private const val ITERATIONS = 100
