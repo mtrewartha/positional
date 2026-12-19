@@ -4,39 +4,16 @@ import io.trewartha.positional.core.measurement.Units
 import kotlinx.coroutines.flow.Flow
 
 /**
- * User's app settings.
+ * Repository of the user's app settings.
  */
 public interface SettingsRepository {
 
     /**
-     * [CompassMode] of the compass screen.
+     * Current settings, followed by the new settings after each change.
+     *
+     * A setting that the user hasn't set has its default value.
      */
-    public val compassMode: Flow<CompassMode>
-
-    /**
-     * Vibration when the compass crosses north.
-     */
-    public val compassNorthVibration: Flow<CompassNorthVibration>
-
-    /**
-     * Format in which location coordinates are shown.
-     */
-    public val coordinatesFormat: Flow<CoordinatesFormat>
-
-    /**
-     * Whether the location screen shows accuracies.
-     */
-    public val locationAccuracyVisibility: Flow<LocationAccuracyVisibility>
-
-    /**
-     * App's color theme.
-     */
-    public val theme: Flow<Theme>
-
-    /**
-     * Units in which measurements are shown.
-     */
-    public val units: Flow<Units>
+    public val settings: Flow<Settings>
 
     /**
      * Sets the [CompassMode] of the compass screen to [compassMode].

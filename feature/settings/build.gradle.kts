@@ -20,9 +20,9 @@ dependencies {
     implementation(libs.androidx.dataStore.core)
 
     testFixturesApi(projects.core.measurement)
+    testFixturesApi(libs.kotest.property)
 
     testFixturesImplementation(projects.core.test)
-    testFixturesImplementation(libs.kotest.property)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.property)
     testImplementation(libs.kotlinx.coroutines.test)

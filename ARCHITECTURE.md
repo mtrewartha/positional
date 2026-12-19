@@ -42,7 +42,7 @@ graph and are pulled in where needed. `app` also depends directly on `feature:lo
 | Location | `Locator.location: Flow<Location>` | `AospLocator` (`aosp`), `GmsLocator` (`gms`, falls back to `AospLocator`) | `LocationManager` / `FusedLocationProviderClient` |
 | Compass | `Compass.azimuth: Flow<Azimuth>` | `AospCompass`; the binding is `null` when the device lacks the accelerometer, magnetometer, or rotation-vector sensor | `SensorManager` |
 | Sun | `SolarTimesRepository` | `NoaaSolarTimesRepository` (pure Kotlin, no Android) | Equations of the NOAA Solar Calculator |
-| Settings | `SettingsRepository` | `DataStoreSettingsRepository` | Proto DataStore file `settings.proto`, schema in `feature/settings/src/main/proto`, generated with Wire |
+| Settings | `SettingsRepository.settings: Flow<Settings>` | `DataStoreSettingsRepository` | Proto DataStore file `settings.proto`, schema in `feature/settings/src/main/proto`, generated with Wire |
 
 Cross-feature reuse happens at the domain layer: the Compass screen reads `Locator` to compute
 magnetic declination, and the Sun screen reads `Locator` for the coordinates to calculate against.

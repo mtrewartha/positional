@@ -21,110 +21,97 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
             }
         )
 
-    describe("the compass mode flow") {
-        context("when no value has been set") {
-            it("emits true north") {
-                sut().compassMode.first().shouldBe(CompassMode.TRUE_NORTH)
-            }
-        }
-
-        context("when a value is set") {
-            it("emits the set value") {
-                checkAll(Exhaustive.enum<CompassMode>()) { compassMode ->
-                    val subject = sut()
-                    subject.setCompassMode(compassMode)
-                    subject.compassMode.first().shouldBe(compassMode)
-                }
-            }
-        }
-    }
-
-    describe("the compass north vibration flow") {
-        context("when no value has been set") {
-            it("emits medium") {
-                sut().compassNorthVibration.first().shouldBe(CompassNorthVibration.MEDIUM)
-            }
-        }
-
-        context("when a value is set") {
-            it("emits the set value") {
-                checkAll(Exhaustive.enum<CompassNorthVibration>()) { compassNorthVibration ->
-                    val subject = sut()
-                    subject.setCompassNorthVibration(compassNorthVibration)
-                    subject.compassNorthVibration.first().shouldBe(compassNorthVibration)
-                }
+    describe("the settings flow") {
+        context("when no setting has been set") {
+            it("emits the default settings") {
+                sut().settings.first().shouldBe(
+                    Settings(
+                        compassMode = CompassMode.TRUE_NORTH,
+                        compassNorthVibration = CompassNorthVibration.MEDIUM,
+                        coordinatesFormat = CoordinatesFormat.DD,
+                        locationAccuracyVisibility = LocationAccuracyVisibility.SHOW,
+                        theme = Theme.DEVICE,
+                        units = Units.IMPERIAL,
+                    )
+                )
             }
         }
     }
 
-    describe("the coordinates format flow") {
-        context("when no value has been set") {
-            it("emits decimal degrees") {
-                sut().coordinatesFormat.first().shouldBe(CoordinatesFormat.DD)
-            }
-        }
+    describe("setting the compass mode") {
+        it("changes only the compass mode") {
+            checkAll(Exhaustive.enum<CompassMode>()) { compassMode ->
+                val subject = sut()
+                val initialSettings = subject.settings.first()
 
-        context("when a value is set") {
-            it("emits the set value") {
-                checkAll(Exhaustive.enum<CoordinatesFormat>()) { coordinatesFormat ->
-                    val subject = sut()
-                    subject.setCoordinatesFormat(coordinatesFormat)
-                    subject.coordinatesFormat.first().shouldBe(coordinatesFormat)
-                }
+                subject.setCompassMode(compassMode)
+
+                subject.settings.first().shouldBe(initialSettings.copy(compassMode = compassMode))
             }
         }
     }
 
-    describe("the location accuracy visibility flow") {
-        context("when no value has been set") {
-            it("emits show") {
-                sut().locationAccuracyVisibility.first().shouldBe(LocationAccuracyVisibility.SHOW)
-            }
-        }
+    describe("setting the compass north vibration") {
+        it("changes only the compass north vibration") {
+            checkAll(Exhaustive.enum<CompassNorthVibration>()) { compassNorthVibration ->
+                val subject = sut()
+                val initialSettings = subject.settings.first()
 
-        context("when a value is set") {
-            it("emits the set value") {
-                checkAll(Exhaustive.enum<LocationAccuracyVisibility>()) { visibility ->
-                    val subject = sut()
-                    subject.setLocationAccuracyVisibility(visibility)
-                    subject.locationAccuracyVisibility.first().shouldBe(visibility)
-                }
+                subject.setCompassNorthVibration(compassNorthVibration)
+
+                subject.settings.first().shouldBe(initialSettings.copy(compassNorthVibration = compassNorthVibration))
             }
         }
     }
 
-    describe("the theme flow") {
-        context("when no value has been set") {
-            it("emits device") {
-                sut().theme.first().shouldBe(Theme.DEVICE)
-            }
-        }
+    describe("setting the coordinates format") {
+        it("changes only the coordinates format") {
+            checkAll(Exhaustive.enum<CoordinatesFormat>()) { coordinatesFormat ->
+                val subject = sut()
+                val initialSettings = subject.settings.first()
 
-        context("when a value is set") {
-            it("emits the set value") {
-                checkAll(Exhaustive.enum<Theme>()) { theme ->
-                    val subject = sut()
-                    subject.setTheme(theme)
-                    subject.theme.first().shouldBe(theme)
-                }
+                subject.setCoordinatesFormat(coordinatesFormat)
+
+                subject.settings.first().shouldBe(initialSettings.copy(coordinatesFormat = coordinatesFormat))
             }
         }
     }
 
-    describe("the units flow") {
-        context("when no value has been set") {
-            it("emits imperial") {
-                sut().units.first().shouldBe(Units.IMPERIAL)
+    describe("setting the location accuracy visibility") {
+        it("changes only the location accuracy visibility") {
+            checkAll(Exhaustive.enum<LocationAccuracyVisibility>()) { visibility ->
+                val subject = sut()
+                val initialSettings = subject.settings.first()
+
+                subject.setLocationAccuracyVisibility(visibility)
+
+                subject.settings.first().shouldBe(initialSettings.copy(locationAccuracyVisibility = visibility))
             }
         }
+    }
 
-        context("when a value is set") {
-            it("emits the set value") {
-                checkAll(Exhaustive.enum<Units>()) { units ->
-                    val subject = sut()
-                    subject.setUnits(units)
-                    subject.units.first().shouldBe(units)
-                }
+    describe("setting the theme") {
+        it("changes only the theme") {
+            checkAll(Exhaustive.enum<Theme>()) { theme ->
+                val subject = sut()
+                val initialSettings = subject.settings.first()
+
+                subject.setTheme(theme)
+
+                subject.settings.first().shouldBe(initialSettings.copy(theme = theme))
+            }
+        }
+    }
+
+    describe("setting the units") {
+        it("changes only the units") {
+            checkAll(Exhaustive.enum<Units>()) { units ->
+                val subject = sut()
+                val initialSettings = subject.settings.first()
+
+                subject.setUnits(units)
+
+                subject.settings.first().shouldBe(initialSettings.copy(units = units))
             }
         }
     }

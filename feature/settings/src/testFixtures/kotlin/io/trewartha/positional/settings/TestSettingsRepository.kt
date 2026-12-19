@@ -2,63 +2,51 @@ package io.trewartha.positional.settings
 
 import io.trewartha.positional.core.measurement.Units
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * In-memory [SettingsRepository] for tests.
  *
- * Each setting's flow emits nothing until its setter is first called, and skips values equal to
- * the latest one.
+ * Its settings start as the given initial settings, which by default are those of a user who hasn't
+ * set any.
  */
-public class TestSettingsRepository : SettingsRepository {
+public class TestSettingsRepository(
+    initialSettings: Settings = Settings(
+        compassMode = CompassMode.TRUE_NORTH,
+        compassNorthVibration = CompassNorthVibration.MEDIUM,
+        coordinatesFormat = CoordinatesFormat.DD,
+        locationAccuracyVisibility = LocationAccuracyVisibility.SHOW,
+        theme = Theme.DEVICE,
+        units = Units.IMPERIAL,
+    )
+) : SettingsRepository {
 
-    override val compassMode: Flow<CompassMode>
-        get() = _compassMode.distinctUntilChanged()
-    private val _compassMode = MutableSharedFlow<CompassMode>(replay = 1)
-
-    override val compassNorthVibration: Flow<CompassNorthVibration>
-        get() = _compassNorthVibration.distinctUntilChanged()
-    private val _compassNorthVibration = MutableSharedFlow<CompassNorthVibration>(replay = 1)
-
-    override val coordinatesFormat: Flow<CoordinatesFormat>
-        get() = _coordinatesFormat.distinctUntilChanged()
-    private val _coordinatesFormat = MutableSharedFlow<CoordinatesFormat>(replay = 1)
-
-    override val locationAccuracyVisibility: Flow<LocationAccuracyVisibility>
-        get() = _locationAccuracyVisibility.distinctUntilChanged()
-    private val _locationAccuracyVisibility =
-        MutableSharedFlow<LocationAccuracyVisibility>(replay = 1)
-
-    override val theme: Flow<Theme>
-        get() = _theme.distinctUntilChanged()
-    private val _theme = MutableSharedFlow<Theme>(replay = 1)
-
-    override val units: Flow<Units>
-        get() = _units.distinctUntilChanged()
-    private val _units = MutableSharedFlow<Units>(replay = 1)
+    override val settings: Flow<Settings>
+        get() = _settings
+    private val _settings = MutableStateFlow(initialSettings)
 
     override suspend fun setCompassMode(compassMode: CompassMode) {
-        _compassMode.emit(compassMode)
+        _settings.update { it.copy(compassMode = compassMode) }
     }
 
     override suspend fun setCompassNorthVibration(compassNorthVibration: CompassNorthVibration) {
-        _compassNorthVibration.emit(compassNorthVibration)
+        _settings.update { it.copy(compassNorthVibration = compassNorthVibration) }
     }
 
     override suspend fun setCoordinatesFormat(coordinatesFormat: CoordinatesFormat) {
-        _coordinatesFormat.emit(coordinatesFormat)
+        _settings.update { it.copy(coordinatesFormat = coordinatesFormat) }
     }
 
     override suspend fun setLocationAccuracyVisibility(visibility: LocationAccuracyVisibility) {
-        _locationAccuracyVisibility.emit(visibility)
+        _settings.update { it.copy(locationAccuracyVisibility = visibility) }
     }
 
     override suspend fun setTheme(theme: Theme) {
-        _theme.emit(theme)
+        _settings.update { it.copy(theme = theme) }
     }
 
     override suspend fun setUnits(units: Units) {
-        _units.emit(units)
+        _settings.update { it.copy(units = units) }
     }
 }

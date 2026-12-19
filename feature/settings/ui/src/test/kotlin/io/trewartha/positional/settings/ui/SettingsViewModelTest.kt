@@ -6,8 +6,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
 import io.kotest.property.PropertyContext
-import io.kotest.property.arbitrary.bind
-import io.kotest.property.arbitrary.enum
+import io.kotest.property.arbitrary.filter
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Units
@@ -19,6 +18,8 @@ import io.trewartha.positional.settings.LocationAccuracyVisibility
 import io.trewartha.positional.settings.SettingsRepository
 import io.trewartha.positional.settings.TestSettingsRepository
 import io.trewartha.positional.settings.Theme
+import io.trewartha.positional.settings.settings
+import kotlinx.coroutines.flow.first
 
 class SettingsViewModelTest : DescribeSpec({
 
@@ -27,27 +28,27 @@ class SettingsViewModelTest : DescribeSpec({
     ): SettingsViewModel = SettingsViewModel(settingsRepository)
 
     describe("the state") {
-        context("when the repository hasn't emitted the settings") {
+        context("just after initialization") {
             it("has no settings") {
                 checkExample {
-                    sut().state.test {
-                        awaitItem() shouldBe SettingsState()
-                    }
+                    sut().state.value shouldBe SettingsState()
                 }
             }
         }
 
         context("when the repository has emitted the settings") {
             it("has the repository's settings") {
-                checkAll(Arb.loadedSettingsState()) { settings ->
-                    val settingsRepository = TestSettingsRepository()
-                    sut(settingsRepository = settingsRepository).state.test {
-                        awaitItem()
+                checkAll(Arb.settings()) { settings ->
+                    val subject = sut(settingsRepository = TestSettingsRepository(settings))
 
-                        settingsRepository.setAll(settings)
-
-                        awaitItem() shouldBe settings
-                    }
+                    subject.state.first { it != SettingsState() } shouldBe SettingsState(
+                        compassMode = settings.compassMode,
+                        compassNorthVibration = settings.compassNorthVibration,
+                        coordinatesFormat = settings.coordinatesFormat,
+                        locationAccuracyVisibility = settings.locationAccuracyVisibility,
+                        theme = settings.theme,
+                        units = settings.units,
+                    )
                 }
             }
         }
@@ -56,12 +57,16 @@ class SettingsViewModelTest : DescribeSpec({
     describe("setting the compass mode") {
         it("saves it to the repository") {
             checkAll(Exhaustive.enum<CompassMode>()) { compassMode ->
-                val settingsRepository = TestSettingsRepository()
+                val initialSettings = Arb.settings().filter { it.compassMode != compassMode }.bind()
+                val settingsRepository = TestSettingsRepository(initialSettings)
+                val subject = sut(settingsRepository = settingsRepository)
+                settingsRepository.settings.test {
+                    awaitItem()
 
-                sut(settingsRepository = settingsRepository)
-                    .onAction(SettingsAction.SetCompassMode(compassMode))
+                    subject.onAction(SettingsAction.SetCompassMode(compassMode))
 
-                settingsRepository.compassMode.test { awaitItem() shouldBe compassMode }
+                    awaitItem() shouldBe initialSettings.copy(compassMode = compassMode)
+                }
             }
         }
     }
@@ -69,13 +74,15 @@ class SettingsViewModelTest : DescribeSpec({
     describe("setting the compass north vibration") {
         it("saves it to the repository") {
             checkAll(Exhaustive.enum<CompassNorthVibration>()) { compassNorthVibration ->
-                val settingsRepository = TestSettingsRepository()
+                val initialSettings = Arb.settings().filter { it.compassNorthVibration != compassNorthVibration }.bind()
+                val settingsRepository = TestSettingsRepository(initialSettings)
+                val subject = sut(settingsRepository = settingsRepository)
+                settingsRepository.settings.test {
+                    awaitItem()
 
-                sut(settingsRepository = settingsRepository)
-                    .onAction(SettingsAction.SetCompassNorthVibration(compassNorthVibration))
+                    subject.onAction(SettingsAction.SetCompassNorthVibration(compassNorthVibration))
 
-                settingsRepository.compassNorthVibration.test {
-                    awaitItem() shouldBe compassNorthVibration
+                    awaitItem() shouldBe initialSettings.copy(compassNorthVibration = compassNorthVibration)
                 }
             }
         }
@@ -84,12 +91,16 @@ class SettingsViewModelTest : DescribeSpec({
     describe("setting the coordinates format") {
         it("saves it to the repository") {
             checkAll(Exhaustive.enum<CoordinatesFormat>()) { coordinatesFormat ->
-                val settingsRepository = TestSettingsRepository()
+                val initialSettings = Arb.settings().filter { it.coordinatesFormat != coordinatesFormat }.bind()
+                val settingsRepository = TestSettingsRepository(initialSettings)
+                val subject = sut(settingsRepository = settingsRepository)
+                settingsRepository.settings.test {
+                    awaitItem()
 
-                sut(settingsRepository = settingsRepository)
-                    .onAction(SettingsAction.SetCoordinatesFormat(coordinatesFormat))
+                    subject.onAction(SettingsAction.SetCoordinatesFormat(coordinatesFormat))
 
-                settingsRepository.coordinatesFormat.test { awaitItem() shouldBe coordinatesFormat }
+                    awaitItem() shouldBe initialSettings.copy(coordinatesFormat = coordinatesFormat)
+                }
             }
         }
     }
@@ -97,12 +108,16 @@ class SettingsViewModelTest : DescribeSpec({
     describe("setting the location accuracy visibility") {
         it("saves it to the repository") {
             checkAll(Exhaustive.enum<LocationAccuracyVisibility>()) { visibility ->
-                val settingsRepository = TestSettingsRepository()
+                val initialSettings = Arb.settings().filter { it.locationAccuracyVisibility != visibility }.bind()
+                val settingsRepository = TestSettingsRepository(initialSettings)
+                val subject = sut(settingsRepository = settingsRepository)
+                settingsRepository.settings.test {
+                    awaitItem()
 
-                sut(settingsRepository = settingsRepository)
-                    .onAction(SettingsAction.SetLocationAccuracyVisibility(visibility))
+                    subject.onAction(SettingsAction.SetLocationAccuracyVisibility(visibility))
 
-                settingsRepository.locationAccuracyVisibility.test { awaitItem() shouldBe visibility }
+                    awaitItem() shouldBe initialSettings.copy(locationAccuracyVisibility = visibility)
+                }
             }
         }
     }
@@ -110,11 +125,16 @@ class SettingsViewModelTest : DescribeSpec({
     describe("setting the theme") {
         it("saves it to the repository") {
             checkAll(Exhaustive.enum<Theme>()) { theme ->
-                val settingsRepository = TestSettingsRepository()
+                val initialSettings = Arb.settings().filter { it.theme != theme }.bind()
+                val settingsRepository = TestSettingsRepository(initialSettings)
+                val subject = sut(settingsRepository = settingsRepository)
+                settingsRepository.settings.test {
+                    awaitItem()
 
-                sut(settingsRepository = settingsRepository).onAction(SettingsAction.SetTheme(theme))
+                    subject.onAction(SettingsAction.SetTheme(theme))
 
-                settingsRepository.theme.test { awaitItem() shouldBe theme }
+                    awaitItem() shouldBe initialSettings.copy(theme = theme)
+                }
             }
         }
     }
@@ -122,32 +142,17 @@ class SettingsViewModelTest : DescribeSpec({
     describe("setting the units") {
         it("saves them to the repository") {
             checkAll(Exhaustive.enum<Units>()) { units ->
-                val settingsRepository = TestSettingsRepository()
+                val initialSettings = Arb.settings().filter { it.units != units }.bind()
+                val settingsRepository = TestSettingsRepository(initialSettings)
+                val subject = sut(settingsRepository = settingsRepository)
+                settingsRepository.settings.test {
+                    awaitItem()
 
-                sut(settingsRepository = settingsRepository).onAction(SettingsAction.SetUnits(units))
+                    subject.onAction(SettingsAction.SetUnits(units))
 
-                settingsRepository.units.test { awaitItem() shouldBe units }
+                    awaitItem() shouldBe initialSettings.copy(units = units)
+                }
             }
         }
     }
 })
-
-private fun Arb.Companion.loadedSettingsState(): Arb<SettingsState> =
-    Arb.bind(
-        Arb.enum<CompassMode>(),
-        Arb.enum<CompassNorthVibration>(),
-        Arb.enum<CoordinatesFormat>(),
-        Arb.enum<LocationAccuracyVisibility>(),
-        Arb.enum<Theme>(),
-        Arb.enum<Units>(),
-        ::SettingsState,
-    )
-
-private suspend fun TestSettingsRepository.setAll(settings: SettingsState) {
-    setCompassMode(checkNotNull(settings.compassMode))
-    setCompassNorthVibration(checkNotNull(settings.compassNorthVibration))
-    setCoordinatesFormat(checkNotNull(settings.coordinatesFormat))
-    setLocationAccuracyVisibility(checkNotNull(settings.locationAccuracyVisibility))
-    setTheme(checkNotNull(settings.theme))
-    setUnits(checkNotNull(settings.units))
-}
