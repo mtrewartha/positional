@@ -6,7 +6,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
 import io.kotest.property.PropertyContext
-import io.kotest.property.arbitrary.arbitrary
+import io.kotest.property.arbitrary.bind
 import io.kotest.property.arbitrary.enum
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.enum
@@ -133,16 +133,15 @@ class SettingsViewModelTest : DescribeSpec({
 })
 
 private fun Arb.Companion.loadedSettingsState(): Arb<SettingsState> =
-    arbitrary {
-        SettingsState(
-            compassMode = Arb.enum<CompassMode>().bind(),
-            compassNorthVibration = Arb.enum<CompassNorthVibration>().bind(),
-            coordinatesFormat = Arb.enum<CoordinatesFormat>().bind(),
-            locationAccuracyVisibility = Arb.enum<LocationAccuracyVisibility>().bind(),
-            theme = Arb.enum<Theme>().bind(),
-            units = Arb.enum<Units>().bind(),
-        )
-    }
+    Arb.bind(
+        Arb.enum<CompassMode>(),
+        Arb.enum<CompassNorthVibration>(),
+        Arb.enum<CoordinatesFormat>(),
+        Arb.enum<LocationAccuracyVisibility>(),
+        Arb.enum<Theme>(),
+        Arb.enum<Units>(),
+        ::SettingsState,
+    )
 
 private suspend fun TestSettingsRepository.setAll(settings: SettingsState) {
     setCompassMode(checkNotNull(settings.compassMode))
