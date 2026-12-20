@@ -6,20 +6,31 @@ import io.kotest.core.test.TestScope
 import io.kotest.engine.coroutines.backgroundScope
 import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
+import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
+import io.kotest.property.arbitrary.bind
+import io.kotest.property.arbitrary.enum
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Units
+import io.trewartha.positional.settings.proto.CompassMode as WireCompassMode
+import io.trewartha.positional.settings.proto.CompassNorthVibration as WireCompassNorthVibration
+import io.trewartha.positional.settings.proto.CoordinatesFormat as WireCoordinatesFormat
+import io.trewartha.positional.settings.proto.LocationAccuracyVisibility as WireLocationAccuracyVisibility
+import io.trewartha.positional.settings.proto.Settings as WireSettings
+import io.trewartha.positional.settings.proto.Theme as WireTheme
+import io.trewartha.positional.settings.proto.Units as WireUnits
 import kotlinx.coroutines.flow.first
 
 class DataStoreSettingsRepositoryTest : DescribeSpec({
 
-    fun TestScope.sut(): SettingsRepository =
-        DataStoreSettingsRepository(
-            DataStoreFactory.create(serializer = SettingsSerializer, scope = backgroundScope) {
-                tempdir().resolve("settings.proto")
-            }
-        )
+    suspend fun TestScope.sut(savedSettings: WireSettings? = null): SettingsRepository {
+        val dataStore = DataStoreFactory.create(serializer = SettingsSerializer, scope = backgroundScope) {
+            tempdir().resolve("settings.proto")
+        }
+        if (savedSettings != null) dataStore.updateData { savedSettings }
+        return DataStoreSettingsRepository(dataStore)
+    }
 
     describe("the settings flow") {
         context("when no setting has been set") {
@@ -40,8 +51,8 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the compass mode") {
         it("changes only the compass mode") {
-            checkAll(Exhaustive.enum<CompassMode>()) { compassMode ->
-                val subject = sut()
+            checkAll(Arb.wireSettings(), Exhaustive.enum<CompassMode>()) { savedSettings, compassMode ->
+                val subject = sut(savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setCompassMode(compassMode)
@@ -53,8 +64,9 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the compass north vibration") {
         it("changes only the compass north vibration") {
-            checkAll(Exhaustive.enum<CompassNorthVibration>()) { compassNorthVibration ->
-                val subject = sut()
+            checkAll(Arb.wireSettings(), Exhaustive.enum<CompassNorthVibration>()) {
+                    savedSettings, compassNorthVibration ->
+                val subject = sut(savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setCompassNorthVibration(compassNorthVibration)
@@ -66,8 +78,8 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the coordinates format") {
         it("changes only the coordinates format") {
-            checkAll(Exhaustive.enum<CoordinatesFormat>()) { coordinatesFormat ->
-                val subject = sut()
+            checkAll(Arb.wireSettings(), Exhaustive.enum<CoordinatesFormat>()) { savedSettings, coordinatesFormat ->
+                val subject = sut(savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setCoordinatesFormat(coordinatesFormat)
@@ -79,8 +91,8 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the location accuracy visibility") {
         it("changes only the location accuracy visibility") {
-            checkAll(Exhaustive.enum<LocationAccuracyVisibility>()) { visibility ->
-                val subject = sut()
+            checkAll(Arb.wireSettings(), Exhaustive.enum<LocationAccuracyVisibility>()) { savedSettings, visibility ->
+                val subject = sut(savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setLocationAccuracyVisibility(visibility)
@@ -92,8 +104,8 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the theme") {
         it("changes only the theme") {
-            checkAll(Exhaustive.enum<Theme>()) { theme ->
-                val subject = sut()
+            checkAll(Arb.wireSettings(), Exhaustive.enum<Theme>()) { savedSettings, theme ->
+                val subject = sut(savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setTheme(theme)
@@ -105,8 +117,8 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the units") {
         it("changes only the units") {
-            checkAll(Exhaustive.enum<Units>()) { units ->
-                val subject = sut()
+            checkAll(Arb.wireSettings(), Exhaustive.enum<Units>()) { savedSettings, units ->
+                val subject = sut(savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setUnits(units)
@@ -116,3 +128,22 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
         }
     }
 })
+
+private fun Arb.Companion.wireSettings(): Arb<WireSettings> =
+    Arb.bind(
+        Arb.enum<WireCompassMode>(),
+        Arb.enum<WireCompassNorthVibration>(),
+        Arb.enum<WireCoordinatesFormat>(),
+        Arb.enum<WireLocationAccuracyVisibility>(),
+        Arb.enum<WireTheme>(),
+        Arb.enum<WireUnits>(),
+    ) { compassMode, compassNorthVibration, coordinatesFormat, locationAccuracyVisibility, theme, units ->
+        WireSettings(
+            compass_mode = compassMode,
+            compass_north_vibration = compassNorthVibration,
+            coordinates_format = coordinatesFormat,
+            location_accuracy_visibility = locationAccuracyVisibility,
+            theme = theme,
+            units = units,
+        )
+    }

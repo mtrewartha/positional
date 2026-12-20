@@ -73,9 +73,8 @@ class TestSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the compass mode") {
         it("changes only the compass mode") {
-            checkAll(Exhaustive.enum<CompassMode>()) { compassMode ->
-                val subject = sut()
-                val initialSettings = subject.settings.first()
+            checkAll(Arb.settings(), Exhaustive.enum<CompassMode>()) { initialSettings, compassMode ->
+                val subject = TestSettingsRepository(initialSettings)
 
                 subject.setCompassMode(compassMode)
 
@@ -86,9 +85,9 @@ class TestSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the compass north vibration") {
         it("changes only the compass north vibration") {
-            checkAll(Exhaustive.enum<CompassNorthVibration>()) { compassNorthVibration ->
-                val subject = sut()
-                val initialSettings = subject.settings.first()
+            checkAll(Arb.settings(), Exhaustive.enum<CompassNorthVibration>()) {
+                    initialSettings, compassNorthVibration ->
+                val subject = TestSettingsRepository(initialSettings)
 
                 subject.setCompassNorthVibration(compassNorthVibration)
 
@@ -99,9 +98,8 @@ class TestSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the coordinates format") {
         it("changes only the coordinates format") {
-            checkAll(Exhaustive.enum<CoordinatesFormat>()) { coordinatesFormat ->
-                val subject = sut()
-                val initialSettings = subject.settings.first()
+            checkAll(Arb.settings(), Exhaustive.enum<CoordinatesFormat>()) { initialSettings, coordinatesFormat ->
+                val subject = TestSettingsRepository(initialSettings)
 
                 subject.setCoordinatesFormat(coordinatesFormat)
 
@@ -112,9 +110,8 @@ class TestSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the location accuracy visibility") {
         it("changes only the location accuracy visibility") {
-            checkAll(Exhaustive.enum<LocationAccuracyVisibility>()) { visibility ->
-                val subject = sut()
-                val initialSettings = subject.settings.first()
+            checkAll(Arb.settings(), Exhaustive.enum<LocationAccuracyVisibility>()) { initialSettings, visibility ->
+                val subject = TestSettingsRepository(initialSettings)
 
                 subject.setLocationAccuracyVisibility(visibility)
 
@@ -125,9 +122,8 @@ class TestSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the theme") {
         it("changes only the theme") {
-            checkAll(Exhaustive.enum<Theme>()) { theme ->
-                val subject = sut()
-                val initialSettings = subject.settings.first()
+            checkAll(Arb.settings(), Exhaustive.enum<Theme>()) { initialSettings, theme ->
+                val subject = TestSettingsRepository(initialSettings)
 
                 subject.setTheme(theme)
 
@@ -138,9 +134,8 @@ class TestSettingsRepositoryTest : DescribeSpec({
 
     describe("setting the units") {
         it("changes only the units") {
-            checkAll(Exhaustive.enum<Units>()) { units ->
-                val subject = sut()
-                val initialSettings = subject.settings.first()
+            checkAll(Arb.settings(), Exhaustive.enum<Units>()) { initialSettings, units ->
+                val subject = TestSettingsRepository(initialSettings)
 
                 subject.setUnits(units)
 
