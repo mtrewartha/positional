@@ -60,7 +60,9 @@ class CompassViewModelTest : DescribeSpec({
                         val expectedAzimuth = randomAzimuth()
                         subject.state.test {
                             awaitItem().shouldBe(State.Loading)
+
                             compass.setAzimuth(expectedAzimuth)
+
                             val state = awaitItem()
                             state.shouldBeInstanceOf<State.Loaded<CompassData>>()
                             with(state.data) {
@@ -78,6 +80,7 @@ class CompassViewModelTest : DescribeSpec({
                         val subject = sut(compass = compass)
                         subject.state.test {
                             awaitItem().shouldBe(State.Loading)
+
                             compass.setAzimuth(Azimuth(angle = 1.degrees))
 
                             val result = awaitItem()

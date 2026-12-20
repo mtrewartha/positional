@@ -89,6 +89,7 @@ class LocationViewModelTest : DescribeSpec({
                         units = units,
                         locationAccuracyVisibility = accuracyVisibility,
                     )
+
                     sut(settings = TestSettingsRepository(settings)).settings.test {
                         awaitLoaded().shouldBe(
                             Settings(coordinatesFormat, units, accuracyVisibility)
