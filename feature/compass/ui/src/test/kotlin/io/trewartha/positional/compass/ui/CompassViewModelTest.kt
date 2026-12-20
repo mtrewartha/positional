@@ -27,8 +27,8 @@ class CompassViewModelTest : DescribeSpec({
     fun sut(
         compass: TestCompass? = TestCompass(),
         locator: TestLocator = TestLocator(),
-        settings: TestSettingsRepository = TestSettingsRepository(),
-    ): CompassViewModel = CompassViewModel(compass, locator, settings)
+        settingsRepository: TestSettingsRepository = TestSettingsRepository(),
+    ): CompassViewModel = CompassViewModel(compass, locator, settingsRepository)
 
     describe("the state") {
         context("when compass hardware is missing") {
@@ -56,7 +56,7 @@ class CompassViewModelTest : DescribeSpec({
                             compassMode = compassMode,
                             compassNorthVibration = compassNorthVibration,
                         )
-                        val subject = sut(compass = compass, settings = TestSettingsRepository(settings))
+                        val subject = sut(compass = compass, settingsRepository = TestSettingsRepository(settings))
                         val expectedAzimuth = randomAzimuth()
                         subject.state.test {
                             awaitItem().shouldBe(State.Loading)
@@ -134,17 +134,17 @@ class CompassViewModelTest : DescribeSpec({
                     it("emits updated data with the new mode") {
                         checkExample {
                             val compass = TestCompass()
-                            val settings = TestSettingsRepository(
+                            val settingsRepository = TestSettingsRepository(
                                 Arb.settings().bind().copy(compassMode = CompassMode.MAGNETIC_NORTH)
                             )
-                            val subject = sut(compass = compass, settings = settings)
+                            val subject = sut(compass = compass, settingsRepository = settingsRepository)
                             val expectedMode = CompassMode.TRUE_NORTH
                             subject.state.test {
                                 awaitItem().shouldBe(State.Loading)
                                 compass.setAzimuth(randomAzimuth())
                                 awaitItem()
 
-                                settings.setCompassMode(expectedMode)
+                                settingsRepository.setCompassMode(expectedMode)
 
                                 val result = awaitItem()
                                 result.shouldBeInstanceOf<State.Loaded<CompassData>>()
@@ -158,17 +158,17 @@ class CompassViewModelTest : DescribeSpec({
                     it("emits updated data with the new vibration setting") {
                         checkExample {
                             val compass = TestCompass()
-                            val settings = TestSettingsRepository(
+                            val settingsRepository = TestSettingsRepository(
                                 Arb.settings().bind().copy(compassNorthVibration = CompassNorthVibration.NONE)
                             )
-                            val subject = sut(compass = compass, settings = settings)
+                            val subject = sut(compass = compass, settingsRepository = settingsRepository)
                             val expectedVibration = CompassNorthVibration.SHORT
                             subject.state.test {
                                 awaitItem().shouldBe(State.Loading)
                                 compass.setAzimuth(randomAzimuth())
                                 awaitItem()
 
-                                settings.setCompassNorthVibration(expectedVibration)
+                                settingsRepository.setCompassNorthVibration(expectedVibration)
 
                                 val result = awaitItem()
                                 result.shouldBeInstanceOf<State.Loaded<CompassData>>()

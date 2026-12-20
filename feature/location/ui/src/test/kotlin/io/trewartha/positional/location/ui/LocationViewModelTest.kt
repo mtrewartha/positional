@@ -24,8 +24,8 @@ class LocationViewModelTest : DescribeSpec({
 
     fun sut(
         locator: TestLocator = TestLocator(),
-        settings: TestSettingsRepository = TestSettingsRepository(),
-    ): LocationViewModel = LocationViewModel(locator, settings)
+        settingsRepository: TestSettingsRepository = TestSettingsRepository(),
+    ): LocationViewModel = LocationViewModel(locator, settingsRepository)
 
     describe("the location state") {
         context("just after initialization") {
@@ -90,7 +90,7 @@ class LocationViewModelTest : DescribeSpec({
                         locationAccuracyVisibility = accuracyVisibility,
                     )
 
-                    sut(settings = TestSettingsRepository(settings)).settings.test {
+                    sut(settingsRepository = TestSettingsRepository(settings)).settings.test {
                         awaitLoaded().shouldBe(
                             Settings(coordinatesFormat, units, accuracyVisibility)
                         )
@@ -101,13 +101,13 @@ class LocationViewModelTest : DescribeSpec({
             context("when the coordinates format changes") {
                 it("is updated with the new coordinates format") {
                     checkExample {
-                        val settings = TestSettingsRepository(
+                        val settingsRepository = TestSettingsRepository(
                             Arb.settings().bind().copy(coordinatesFormat = CoordinatesFormat.DD)
                         )
-                        sut(settings = settings).settings.test {
+                        sut(settingsRepository = settingsRepository).settings.test {
                             awaitLoaded()
 
-                            settings.setCoordinatesFormat(CoordinatesFormat.DDM)
+                            settingsRepository.setCoordinatesFormat(CoordinatesFormat.DDM)
 
                             awaitLoaded().coordinatesFormat.shouldBe(CoordinatesFormat.DDM)
                         }
@@ -118,13 +118,13 @@ class LocationViewModelTest : DescribeSpec({
             context("when the units change") {
                 it("is updated with the new units") {
                     checkExample {
-                        val settings = TestSettingsRepository(
+                        val settingsRepository = TestSettingsRepository(
                             Arb.settings().bind().copy(units = Units.METRIC)
                         )
-                        sut(settings = settings).settings.test {
+                        sut(settingsRepository = settingsRepository).settings.test {
                             awaitLoaded()
 
-                            settings.setUnits(Units.IMPERIAL)
+                            settingsRepository.setUnits(Units.IMPERIAL)
 
                             awaitLoaded().units.shouldBe(Units.IMPERIAL)
                         }
@@ -135,13 +135,13 @@ class LocationViewModelTest : DescribeSpec({
             context("when the location accuracy visibility changes") {
                 it("is updated with the new visibility") {
                     checkExample {
-                        val settings = TestSettingsRepository(
+                        val settingsRepository = TestSettingsRepository(
                             Arb.settings().bind().copy(locationAccuracyVisibility = LocationAccuracyVisibility.SHOW)
                         )
-                        sut(settings = settings).settings.test {
+                        sut(settingsRepository = settingsRepository).settings.test {
                             awaitLoaded()
 
-                            settings.setLocationAccuracyVisibility(LocationAccuracyVisibility.HIDE)
+                            settingsRepository.setLocationAccuracyVisibility(LocationAccuracyVisibility.HIDE)
 
                             awaitLoaded().accuracyVisibility.shouldBe(LocationAccuracyVisibility.HIDE)
                         }
