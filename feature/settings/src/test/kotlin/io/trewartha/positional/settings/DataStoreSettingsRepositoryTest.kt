@@ -8,11 +8,13 @@ import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
+import io.kotest.property.PropertyContext
 import io.kotest.property.arbitrary.bind
 import io.kotest.property.arbitrary.enum
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Units
+import io.trewartha.positional.core.test.checkExample
 import io.trewartha.positional.settings.proto.CompassMode as WireCompassMode
 import io.trewartha.positional.settings.proto.CompassNorthVibration as WireCompassNorthVibration
 import io.trewartha.positional.settings.proto.CoordinatesFormat as WireCoordinatesFormat
@@ -24,27 +26,32 @@ import kotlinx.coroutines.flow.first
 
 class DataStoreSettingsRepositoryTest : DescribeSpec({
 
-    suspend fun TestScope.sut(savedSettings: WireSettings? = null): SettingsRepository {
-        val dataStore = DataStoreFactory.create(serializer = SettingsSerializer, scope = backgroundScope) {
+    context(testScope: TestScope)
+    suspend fun PropertyContext.sut(
+        savedSettings: WireSettings = Arb.wireSettings().bind(),
+    ): SettingsRepository {
+        val dataStore = DataStoreFactory.create(SettingsSerializer, scope = testScope.backgroundScope) {
             tempdir().resolve("settings.proto")
         }
-        if (savedSettings != null) dataStore.updateData { savedSettings }
+        dataStore.updateData { savedSettings }
         return DataStoreSettingsRepository(dataStore)
     }
 
     describe("the settings flow") {
         context("when no setting has been set") {
             it("emits the default settings") {
-                sut().settings.first().shouldBe(
-                    Settings(
-                        compassMode = CompassMode.TRUE_NORTH,
-                        compassNorthVibration = CompassNorthVibration.MEDIUM,
-                        coordinatesFormat = CoordinatesFormat.DD,
-                        locationAccuracyVisibility = LocationAccuracyVisibility.SHOW,
-                        theme = Theme.DEVICE,
-                        units = Units.IMPERIAL,
+                checkExample {
+                    sut(savedSettings = WireSettings()).settings.first().shouldBe(
+                        Settings(
+                            compassMode = CompassMode.TRUE_NORTH,
+                            compassNorthVibration = CompassNorthVibration.MEDIUM,
+                            coordinatesFormat = CoordinatesFormat.DD,
+                            locationAccuracyVisibility = LocationAccuracyVisibility.SHOW,
+                            theme = Theme.DEVICE,
+                            units = Units.IMPERIAL,
+                        )
                     )
-                )
+                }
             }
         }
     }
@@ -52,7 +59,7 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
     describe("setting the compass mode") {
         it("changes only the compass mode") {
             checkAll(Arb.wireSettings(), Exhaustive.enum<CompassMode>()) { savedSettings, compassMode ->
-                val subject = sut(savedSettings)
+                val subject = sut(savedSettings = savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setCompassMode(compassMode)
@@ -66,7 +73,7 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
         it("changes only the compass north vibration") {
             checkAll(Arb.wireSettings(), Exhaustive.enum<CompassNorthVibration>()) {
                     savedSettings, compassNorthVibration ->
-                val subject = sut(savedSettings)
+                val subject = sut(savedSettings = savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setCompassNorthVibration(compassNorthVibration)
@@ -79,7 +86,7 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
     describe("setting the coordinates format") {
         it("changes only the coordinates format") {
             checkAll(Arb.wireSettings(), Exhaustive.enum<CoordinatesFormat>()) { savedSettings, coordinatesFormat ->
-                val subject = sut(savedSettings)
+                val subject = sut(savedSettings = savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setCoordinatesFormat(coordinatesFormat)
@@ -92,7 +99,7 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
     describe("setting the location accuracy visibility") {
         it("changes only the location accuracy visibility") {
             checkAll(Arb.wireSettings(), Exhaustive.enum<LocationAccuracyVisibility>()) { savedSettings, visibility ->
-                val subject = sut(savedSettings)
+                val subject = sut(savedSettings = savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setLocationAccuracyVisibility(visibility)
@@ -105,7 +112,7 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
     describe("setting the theme") {
         it("changes only the theme") {
             checkAll(Arb.wireSettings(), Exhaustive.enum<Theme>()) { savedSettings, theme ->
-                val subject = sut(savedSettings)
+                val subject = sut(savedSettings = savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setTheme(theme)
@@ -118,7 +125,7 @@ class DataStoreSettingsRepositoryTest : DescribeSpec({
     describe("setting the units") {
         it("changes only the units") {
             checkAll(Arb.wireSettings(), Exhaustive.enum<Units>()) { savedSettings, units ->
-                val subject = sut(savedSettings)
+                val subject = sut(savedSettings = savedSettings)
                 val initialSettings = subject.settings.first()
 
                 subject.setUnits(units)
