@@ -5,10 +5,6 @@ import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
 import androidx.datastore.dataStore
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import io.trewartha.positional.AppScope
 import io.trewartha.positional.core.measurement.Units
 import io.trewartha.positional.settings.proto.CompassMode as WireCompassMode
 import io.trewartha.positional.settings.proto.CompassNorthVibration as WireCompassNorthVibration
@@ -23,19 +19,14 @@ import java.io.OutputStream
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.settingsDataStore: DataStore<WireSettings> by dataStore(
+internal val Context.settingsDataStore: DataStore<WireSettings> by dataStore(
     fileName = "settings.proto",
     serializer = SettingsSerializer
 )
 
-@ContributesBinding(AppScope::class)
-@SingleIn(AppScope::class)
 internal class DataStoreSettingsRepository(
     private val dataStore: DataStore<WireSettings>
 ) : SettingsRepository {
-
-    @Inject
-    constructor(context: Context) : this(context.applicationContext.settingsDataStore)
 
     override val settings: Flow<Settings> =
         dataStore.data.map {

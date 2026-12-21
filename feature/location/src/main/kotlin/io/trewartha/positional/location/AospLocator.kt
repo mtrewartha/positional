@@ -11,7 +11,6 @@ import androidx.core.location.LocationManagerCompat.removeUpdates
 import androidx.core.location.LocationManagerCompat.requestLocationUpdates
 import androidx.core.location.LocationRequestCompat
 import androidx.core.location.LocationRequestCompat.QUALITY_HIGH_ACCURACY
-import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
@@ -28,11 +27,7 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * [Locator] that works without Google Play services.
- */
-@Inject
-public class AospLocator(
+internal class AospLocator(
     private val locationManager: LocationManager,
     private val coroutineContext: CoroutineContext = Dispatchers.Default
 ) : Locator {

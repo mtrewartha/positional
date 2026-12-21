@@ -1,8 +1,5 @@
 package io.trewartha.positional.core.ui.format
 
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import io.trewartha.positional.AppScope
 import java.text.DateFormat
 import java.text.DateFormat.MEDIUM
 import java.text.DateFormat.SHORT
@@ -21,8 +18,6 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toJavaZoneId
 import kotlinx.datetime.toLocalDateTime
 
-@ContributesBinding(AppScope::class)
-@Inject
 internal class SystemDateTimeFormatter(
     private val clock: Clock,
     private val localeProvider: () -> Locale,
