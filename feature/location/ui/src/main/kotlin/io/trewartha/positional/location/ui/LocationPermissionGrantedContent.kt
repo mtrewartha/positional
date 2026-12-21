@@ -331,10 +331,9 @@ private fun UpdatedAtText(timestamp: Instant?, modifier: Modifier = Modifier) {
 private fun LoadingPreview() {
     PositionalTheme {
         Surface {
-            val context = LocalContext.current
             val locale = LocalLocale.current
             CompositionLocalProvider(
-                LocalCoordinatesFormatter provides DecimalDegreesFormatter(context, locale),
+                LocalCoordinatesFormatter provides DecimalDegreesFormatter(locale),
                 LocalDateTimeFormatter provides PreviewDateTimeFormatter,
             ) {
                 LocationPermissionGrantedContent(
@@ -359,10 +358,9 @@ private fun LoadingPreview() {
 private fun DataPreview() {
     PositionalTheme {
         Surface {
-            val context = LocalContext.current
             val locale = LocalLocale.current
             CompositionLocalProvider(
-                LocalCoordinatesFormatter provides DecimalDegreesFormatter(context, locale),
+                LocalCoordinatesFormatter provides DecimalDegreesFormatter(locale),
                 LocalDateTimeFormatter provides PreviewDateTimeFormatter,
             ) {
                 LocationPermissionGrantedContent(

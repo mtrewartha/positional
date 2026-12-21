@@ -96,7 +96,7 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
 - [ ] Altitude, speed, and bearing accuracy are shown when the accuracy visibility setting is on.
 - [ ] Altitude, speed, and bearing accuracy are hidden when the accuracy visibility setting is off.
 - [x] Displayed DD, DDM, and DMS coordinates use the locale's decimal separator.
-- [ ] Copied DD, DDM, and DMS coordinates use the locale's decimal separator.
+- [x] Copied DD, DDM, and DMS coordinates use the locale's decimal separator.
 - [ ] Copied and shared coordinates separate latitude and longitude unambiguously in comma-decimal locales. _(pending [POS-82](https://linear.app/trewartha/issue/POS-82))_
 - [ ] UTM coordinates outside UTM's range show dashes. _(pending [POS-75](https://linear.app/trewartha/issue/POS-75))_
 - [ ] Copy and share are disabled for UTM coordinates outside UTM's range. _(pending [POS-75](https://linear.app/trewartha/issue/POS-75))_
@@ -145,7 +145,7 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
 
 ### Regression Guardrails
 - A location leaves the app only through the copy, share, and map actions. Enforced in review: in `feature/location/ui` and `app`, clipboard writes, share intents, and `geo:` launches happen only in response to those actions (crash-report contents are audited in [POS-76](https://linear.app/trewartha/issue/POS-76)).
-- Copy output for a given location, format, and locale stays identical across releases, because users paste it into other tools. Enforced by formatter tests that pin exact display and copy strings. Today they pin DD, DDM, and DMS in `en-US`; pinning MGRS and UTM is tracked in [POS-86](https://linear.app/trewartha/issue/POS-86), and comma-decimal locales in [POS-82](https://linear.app/trewartha/issue/POS-82).
+- Copy output for a given location, format, and locale stays identical across releases, because users paste it into other tools. Enforced by formatter tests that pin exact display and copy strings. Today they pin DD, DDM, DMS, and UTM in `en-US`, and MGRS; pinning copied DD, DDM, and DMS in comma-decimal locales is tracked in [POS-82](https://linear.app/trewartha/issue/POS-82).
 
 ### Scenarios
 ```gherkin
