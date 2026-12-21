@@ -51,11 +51,13 @@ dependencies {
     implementation(libs.metro.viewModel.compose)
     implementation(libs.timber)
 
+    testImplementation(projects.core.test)
     testImplementation(testFixtures(projects.core.measurement))
     testImplementation(testFixtures(projects.feature.location))
     testImplementation(testFixtures(projects.feature.settings))
     testImplementation(libs.junit4)
     testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.kotest.property)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric.core)
     testImplementation(libs.robolectric.shadows.framework)

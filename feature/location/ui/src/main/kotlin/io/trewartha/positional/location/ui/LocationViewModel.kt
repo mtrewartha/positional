@@ -14,7 +14,7 @@ import io.trewartha.positional.location.Locator
 import io.trewartha.positional.settings.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 @ContributesIntoMap(AppScope::class)
@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.stateIn
 @Inject
 internal class LocationViewModel(
     locator: Locator,
-    settings: SettingsRepository
+    settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     public val location: StateFlow<State<Location, Unit>> = locator.location
@@ -30,12 +30,8 @@ internal class LocationViewModel(
         .stateIn(viewModelScope, SharingStarted.ForViewModel, initialValue = State.Loading)
 
     public val settings: StateFlow<State<Settings, Unit>> =
-        combine(
-            settings.coordinatesFormat,
-            settings.units,
-            settings.locationAccuracyVisibility
-        ) { coordinatesFormat, units, accuracyVisibility ->
-            Settings(coordinatesFormat, units, accuracyVisibility)
-        }.asStates()
+        settingsRepository.settings
+            .map { Settings(it.coordinatesFormat, it.units, it.locationAccuracyVisibility) }
+            .asStates()
             .stateIn(viewModelScope, SharingStarted.ForViewModel, initialValue = State.Loading)
 }

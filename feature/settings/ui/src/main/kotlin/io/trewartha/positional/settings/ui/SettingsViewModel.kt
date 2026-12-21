@@ -10,7 +10,7 @@ import io.trewartha.positional.core.ui.flow.ForViewModel
 import io.trewartha.positional.settings.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -28,22 +28,15 @@ public class SettingsViewModel(
      * User's current settings, starting with every setting unloaded.
      */
     public val state: StateFlow<SettingsState> =
-        combine(
-            settingsRepository.compassMode,
-            settingsRepository.compassNorthVibration,
-            settingsRepository.coordinatesFormat,
-            settingsRepository.locationAccuracyVisibility,
-            settingsRepository.theme,
-        ) { compassMode, compassNorthVibration, coordinatesFormat, locationAccuracyVisibility, theme ->
+        settingsRepository.settings.map {
             SettingsState(
-                compassMode = compassMode,
-                compassNorthVibration = compassNorthVibration,
-                coordinatesFormat = coordinatesFormat,
-                locationAccuracyVisibility = locationAccuracyVisibility,
-                theme = theme,
+                compassMode = it.compassMode,
+                compassNorthVibration = it.compassNorthVibration,
+                coordinatesFormat = it.coordinatesFormat,
+                locationAccuracyVisibility = it.locationAccuracyVisibility,
+                theme = it.theme,
+                units = it.units,
             )
-        }.combine(settingsRepository.units) { state, units ->
-            state.copy(units = units)
         }.stateIn(viewModelScope, SharingStarted.ForViewModel, initialValue = SettingsState())
 
     internal fun onAction(action: SettingsAction) {

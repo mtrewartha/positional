@@ -3,219 +3,148 @@ package io.trewartha.positional.settings
 import app.cash.turbine.test
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.property.Arb
+import io.kotest.property.Exhaustive
+import io.kotest.property.PropertyContext
+import io.kotest.property.checkAll
+import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Units
-import kotlinx.coroutines.flow.firstOrNull
+import io.trewartha.positional.core.test.checkExample
+import kotlinx.coroutines.flow.first
 
 class TestSettingsRepositoryTest : DescribeSpec({
 
-    fun sut() = TestSettingsRepository()
+    fun PropertyContext.sut(
+        initialSettings: Settings = Arb.settings().bind(),
+    ): SettingsRepository = TestSettingsRepository(initialSettings)
 
-    describe("the compass mode flow") {
-        context("when two different values are set in sequence") {
-            it("only the last set value is emitted") {
-                val subject = sut()
-                subject.setCompassMode(CompassMode.MAGNETIC_NORTH)
-                subject.setCompassMode(CompassMode.TRUE_NORTH)
-                subject.compassMode.firstOrNull().shouldBe(CompassMode.TRUE_NORTH)
-            }
-        }
-
-        context("when a value is set") {
-            it("emits the set value") {
-                val subject = sut()
-                subject.compassMode.test {
-                    val compassMode = randomCompassMode()
-                    subject.setCompassMode(compassMode)
-                    awaitItem().shouldBe(compassMode)
+    describe("the settings flow") {
+        context("when no initial settings are given") {
+            it("emits the default settings") {
+                checkExample {
+                    TestSettingsRepository().settings.first().shouldBe(
+                        Settings(
+                            compassMode = CompassMode.TRUE_NORTH,
+                            compassNorthVibration = CompassNorthVibration.MEDIUM,
+                            coordinatesFormat = CoordinatesFormat.DD,
+                            locationAccuracyVisibility = LocationAccuracyVisibility.SHOW,
+                            theme = Theme.DEVICE,
+                            units = Units.IMPERIAL,
+                        )
+                    )
                 }
             }
         }
 
-        context("when the same value is set twice") {
-            it("only emits once") {
-                val subject = sut()
-                subject.compassMode.test {
-                    val compassMode = randomCompassMode()
-                    subject.setCompassMode(compassMode)
-                    awaitItem().shouldBe(compassMode)
-                    subject.setCompassMode(compassMode)
-                    expectNoEvents()
-                }
-            }
-        }
-    }
-
-    describe("the compass north vibration flow") {
-        context("when two different values are set in sequence") {
-            it("only the last set value is emitted") {
-                val subject = sut()
-                subject.setCompassNorthVibration(CompassNorthVibration.NONE)
-                subject.setCompassNorthVibration(CompassNorthVibration.SHORT)
-                subject.compassNorthVibration.firstOrNull().shouldBe(CompassNorthVibration.SHORT)
-            }
-        }
-
-        context("when a value is set") {
-            it("emits the set value") {
-                val subject = sut()
-                subject.compassNorthVibration.test {
-                    val compassNorthVibration = randomCompassNorthVibration()
-                    subject.setCompassNorthVibration(compassNorthVibration)
-                    awaitItem().shouldBe(compassNorthVibration)
+        context("when initial settings are given") {
+            it("emits the initial settings") {
+                checkAll(Arb.settings()) { initialSettings ->
+                    sut(initialSettings = initialSettings).settings.first().shouldBe(initialSettings)
                 }
             }
         }
 
-        context("when the same value is set twice") {
-            it("only emits once") {
-                val subject = sut()
-                subject.compassNorthVibration.test {
-                    val compassNorthVibration = randomCompassNorthVibration()
-                    subject.setCompassNorthVibration(compassNorthVibration)
-                    awaitItem().shouldBe(compassNorthVibration)
-                    subject.setCompassNorthVibration(compassNorthVibration)
-                    expectNoEvents()
+        context("when a setting changes") {
+            it("emits the new settings") {
+                checkExample {
+                    val initialSettings = Arb.settings().bind().copy(theme = Theme.LIGHT)
+                    val subject = sut(initialSettings = initialSettings)
+                    subject.settings.test {
+                        awaitItem()
+
+                        subject.setTheme(Theme.DARK)
+
+                        awaitItem().shouldBe(initialSettings.copy(theme = Theme.DARK))
+                    }
+                }
+            }
+        }
+
+        context("when a setting is set to its current value") {
+            it("doesn't emit again") {
+                checkAll(Arb.settings()) { initialSettings ->
+                    val subject = sut(initialSettings = initialSettings)
+                    subject.settings.test {
+                        awaitItem()
+
+                        subject.setTheme(initialSettings.theme)
+
+                        expectNoEvents()
+                    }
                 }
             }
         }
     }
 
-    describe("the coordinates format flow") {
-        context("when two different values are set in sequence") {
-            it("only the last set value is emitted") {
-                val subject = sut()
-                subject.setCoordinatesFormat(CoordinatesFormat.DD)
-                subject.setCoordinatesFormat(CoordinatesFormat.DDM)
-                subject.coordinatesFormat.firstOrNull().shouldBe(CoordinatesFormat.DDM)
-            }
-        }
+    describe("setting the compass mode") {
+        it("changes only the compass mode") {
+            checkAll(Arb.settings(), Exhaustive.enum<CompassMode>()) { initialSettings, compassMode ->
+                val subject = sut(initialSettings = initialSettings)
 
-        context("when a value is set") {
-            it("emits the set value") {
-                val subject = sut()
-                subject.coordinatesFormat.test {
-                    val coordinatesFormat = randomCoordinatesFormat()
-                    subject.setCoordinatesFormat(coordinatesFormat)
-                    awaitItem().shouldBe(coordinatesFormat)
-                }
-            }
-        }
+                subject.setCompassMode(compassMode)
 
-        context("when the same value is set twice") {
-            it("only emits once") {
-                val subject = sut()
-                subject.coordinatesFormat.test {
-                    val coordinatesFormat = randomCoordinatesFormat()
-                    subject.setCoordinatesFormat(coordinatesFormat)
-                    awaitItem().shouldBe(coordinatesFormat)
-                    subject.setCoordinatesFormat(coordinatesFormat)
-                    expectNoEvents()
-                }
+                subject.settings.first().shouldBe(initialSettings.copy(compassMode = compassMode))
             }
         }
     }
 
-    describe("the location accuracy visibility flow") {
-        context("when two different values are set in sequence") {
-            it("only the last set value is emitted") {
-                val subject = sut()
-                subject.setLocationAccuracyVisibility(LocationAccuracyVisibility.SHOW)
-                subject.setLocationAccuracyVisibility(LocationAccuracyVisibility.HIDE)
-                subject.locationAccuracyVisibility.firstOrNull().shouldBe(LocationAccuracyVisibility.HIDE)
-            }
-        }
+    describe("setting the compass north vibration") {
+        it("changes only the compass north vibration") {
+            checkAll(Arb.settings(), Exhaustive.enum<CompassNorthVibration>()) {
+                    initialSettings, compassNorthVibration ->
+                val subject = sut(initialSettings = initialSettings)
 
-        context("when a value is set") {
-            it("emits the set value") {
-                val subject = sut()
-                subject.locationAccuracyVisibility.test {
-                    val visibility = randomLocationAccuracyVisibility()
-                    subject.setLocationAccuracyVisibility(visibility)
-                    awaitItem().shouldBe(visibility)
-                }
-            }
-        }
+                subject.setCompassNorthVibration(compassNorthVibration)
 
-        context("when the same value is set twice") {
-            it("only emits once") {
-                val subject = sut()
-                subject.locationAccuracyVisibility.test {
-                    val visibility = randomLocationAccuracyVisibility()
-                    subject.setLocationAccuracyVisibility(visibility)
-                    awaitItem().shouldBe(visibility)
-                    subject.setLocationAccuracyVisibility(visibility)
-                    expectNoEvents()
-                }
+                subject.settings.first().shouldBe(initialSettings.copy(compassNorthVibration = compassNorthVibration))
             }
         }
     }
 
-    describe("the theme flow") {
-        context("when two different values are set in sequence") {
-            it("only the last set value is emitted") {
-                val subject = sut()
-                subject.setTheme(Theme.LIGHT)
-                subject.setTheme(Theme.DARK)
-                subject.theme.firstOrNull().shouldBe(Theme.DARK)
-            }
-        }
+    describe("setting the coordinates format") {
+        it("changes only the coordinates format") {
+            checkAll(Arb.settings(), Exhaustive.enum<CoordinatesFormat>()) { initialSettings, coordinatesFormat ->
+                val subject = sut(initialSettings = initialSettings)
 
-        context("when a value is set") {
-            it("emits the set value") {
-                val subject = sut()
-                subject.theme.test {
-                    val theme = randomTheme()
-                    subject.setTheme(theme)
-                    awaitItem().shouldBe(theme)
-                }
-            }
-        }
+                subject.setCoordinatesFormat(coordinatesFormat)
 
-        context("when the same value is set twice") {
-            it("only emits once") {
-                val subject = sut()
-                subject.theme.test {
-                    val theme = randomTheme()
-                    subject.setTheme(theme)
-                    awaitItem().shouldBe(theme)
-                    subject.setTheme(theme)
-                    expectNoEvents()
-                }
+                subject.settings.first().shouldBe(initialSettings.copy(coordinatesFormat = coordinatesFormat))
             }
         }
     }
 
-    describe("the units flow") {
-        context("when two different values are set in sequence") {
-            it("only the last set value is emitted") {
-                val subject = sut()
-                subject.setUnits(Units.METRIC)
-                subject.setUnits(Units.IMPERIAL)
-                subject.units.firstOrNull().shouldBe(Units.IMPERIAL)
+    describe("setting the location accuracy visibility") {
+        it("changes only the location accuracy visibility") {
+            checkAll(Arb.settings(), Exhaustive.enum<LocationAccuracyVisibility>()) { initialSettings, visibility ->
+                val subject = sut(initialSettings = initialSettings)
+
+                subject.setLocationAccuracyVisibility(visibility)
+
+                subject.settings.first().shouldBe(initialSettings.copy(locationAccuracyVisibility = visibility))
             }
         }
+    }
 
-        context("when a value is set") {
-            it("emits the set value") {
-                val subject = sut()
-                subject.units.test {
-                    val units = randomUnits()
-                    subject.setUnits(units)
-                    awaitItem().shouldBe(units)
-                }
+    describe("setting the theme") {
+        it("changes only the theme") {
+            checkAll(Arb.settings(), Exhaustive.enum<Theme>()) { initialSettings, theme ->
+                val subject = sut(initialSettings = initialSettings)
+
+                subject.setTheme(theme)
+
+                subject.settings.first().shouldBe(initialSettings.copy(theme = theme))
             }
         }
+    }
 
-        context("when the same value is set twice") {
-            it("only emits once") {
-                val subject = sut()
-                subject.units.test {
-                    val units = randomUnits()
-                    subject.setUnits(units)
-                    awaitItem().shouldBe(units)
-                    subject.setUnits(units)
-                    expectNoEvents()
-                }
+    describe("setting the units") {
+        it("changes only the units") {
+            checkAll(Arb.settings(), Exhaustive.enum<Units>()) { initialSettings, units ->
+                val subject = sut(initialSettings = initialSettings)
+
+                subject.setUnits(units)
+
+                subject.settings.first().shouldBe(initialSettings.copy(units = units))
             }
         }
     }

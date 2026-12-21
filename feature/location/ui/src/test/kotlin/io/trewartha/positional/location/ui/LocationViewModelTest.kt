@@ -1,10 +1,16 @@
 package io.trewartha.positional.location.ui
 
+import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.property.Arb
+import io.kotest.property.Exhaustive
+import io.kotest.property.checkAll
+import io.kotest.property.exhaustive.enum
 import io.trewartha.positional.core.measurement.Units
+import io.trewartha.positional.core.test.checkExample
 import io.trewartha.positional.core.ui.State
 import io.trewartha.positional.location.Location
 import io.trewartha.positional.location.TestLocator
@@ -12,16 +18,14 @@ import io.trewartha.positional.location.randomLocation
 import io.trewartha.positional.settings.CoordinatesFormat
 import io.trewartha.positional.settings.LocationAccuracyVisibility
 import io.trewartha.positional.settings.TestSettingsRepository
-import io.trewartha.positional.settings.randomCoordinatesFormat
-import io.trewartha.positional.settings.randomLocationAccuracyVisibility
-import io.trewartha.positional.settings.randomUnits
+import io.trewartha.positional.settings.settings
 
 class LocationViewModelTest : DescribeSpec({
 
     fun sut(
         locator: TestLocator = TestLocator(),
-        settings: TestSettingsRepository = TestSettingsRepository(),
-    ): LocationViewModel = LocationViewModel(locator, settings)
+        settingsRepository: TestSettingsRepository = TestSettingsRepository(),
+    ): LocationViewModel = LocationViewModel(locator, settingsRepository)
 
     describe("the location state") {
         context("just after initialization") {
@@ -73,92 +77,80 @@ class LocationViewModelTest : DescribeSpec({
             }
         }
 
-        context("when every setting has emitted") {
+        context("when the repository has emitted the settings") {
             it("becomes loaded with the correct values") {
-                val settings = TestSettingsRepository()
-                val subject = sut(settings = settings)
-                val expectedUnits = randomUnits()
-                val expectedCoordinatesFormat = randomCoordinatesFormat()
-                val expectedLocationAccuracyVisibility = randomLocationAccuracyVisibility()
-                subject.settings.test {
-                    awaitItem().shouldBe(State.Loading)
+                checkAll(
+                    Exhaustive.enum<CoordinatesFormat>(),
+                    Exhaustive.enum<Units>(),
+                    Exhaustive.enum<LocationAccuracyVisibility>(),
+                ) { coordinatesFormat, units, accuracyVisibility ->
+                    val settings = Arb.settings().bind().copy(
+                        coordinatesFormat = coordinatesFormat,
+                        units = units,
+                        locationAccuracyVisibility = accuracyVisibility,
+                    )
 
-                    settings.setCoordinatesFormat(expectedCoordinatesFormat)
-                    settings.setUnits(expectedUnits)
-                    settings.setLocationAccuracyVisibility(expectedLocationAccuracyVisibility)
-
-                    val state = awaitItem()
-                    state.shouldBeInstanceOf<State.Loaded<Settings>>()
-                    with(state.data) {
-                        coordinatesFormat.shouldBe(expectedCoordinatesFormat)
-                        units.shouldBe(expectedUnits)
-                        accuracyVisibility.shouldBe(expectedLocationAccuracyVisibility)
+                    sut(settingsRepository = TestSettingsRepository(settings)).settings.test {
+                        awaitLoaded().shouldBe(
+                            Settings(coordinatesFormat, units, accuracyVisibility)
+                        )
                     }
                 }
             }
 
             context("when the coordinates format changes") {
                 it("is updated with the new coordinates format") {
-                    val settings = TestSettingsRepository()
-                    val subject = sut(settings = settings)
-                    val expectedCoordinatesFormat = CoordinatesFormat.DDM
-                    subject.settings.test {
-                        awaitItem().shouldBe(State.Loading)
-                        settings.setCoordinatesFormat(CoordinatesFormat.DD)
-                        settings.setUnits(Units.METRIC)
-                        settings.setLocationAccuracyVisibility(LocationAccuracyVisibility.SHOW)
-                        awaitItem()
+                    checkExample {
+                        val settingsRepository = TestSettingsRepository(
+                            Arb.settings().bind().copy(coordinatesFormat = CoordinatesFormat.DD)
+                        )
+                        sut(settingsRepository = settingsRepository).settings.test {
+                            awaitLoaded()
 
-                        settings.setCoordinatesFormat(expectedCoordinatesFormat)
+                            settingsRepository.setCoordinatesFormat(CoordinatesFormat.DDM)
 
-                        val state = awaitItem()
-                        state.shouldBeInstanceOf<State.Loaded<Settings>>()
-                        state.data.coordinatesFormat.shouldBe(expectedCoordinatesFormat)
+                            awaitLoaded().coordinatesFormat.shouldBe(CoordinatesFormat.DDM)
+                        }
                     }
                 }
             }
 
             context("when the units change") {
                 it("is updated with the new units") {
-                    val settings = TestSettingsRepository()
-                    val subject = sut(settings = settings)
-                    val expectedUnits = Units.IMPERIAL
-                    subject.settings.test {
-                        awaitItem().shouldBe(State.Loading)
-                        settings.setCoordinatesFormat(CoordinatesFormat.DD)
-                        settings.setUnits(Units.METRIC)
-                        settings.setLocationAccuracyVisibility(LocationAccuracyVisibility.SHOW)
-                        awaitItem()
+                    checkExample {
+                        val settingsRepository = TestSettingsRepository(
+                            Arb.settings().bind().copy(units = Units.METRIC)
+                        )
+                        sut(settingsRepository = settingsRepository).settings.test {
+                            awaitLoaded()
 
-                        settings.setUnits(expectedUnits)
+                            settingsRepository.setUnits(Units.IMPERIAL)
 
-                        val state = awaitItem()
-                        state.shouldBeInstanceOf<State.Loaded<Settings>>()
-                        state.data.units.shouldBe(expectedUnits)
+                            awaitLoaded().units.shouldBe(Units.IMPERIAL)
+                        }
                     }
                 }
             }
 
             context("when the location accuracy visibility changes") {
                 it("is updated with the new visibility") {
-                    val settings = TestSettingsRepository()
-                    val subject = sut(settings = settings)
-                    val expectedVisibility = LocationAccuracyVisibility.HIDE
-                    subject.settings.test {
-                        awaitItem().shouldBe(State.Loading)
-                        settings.setCoordinatesFormat(CoordinatesFormat.DD)
-                        settings.setUnits(Units.METRIC)
-                        settings.setLocationAccuracyVisibility(LocationAccuracyVisibility.SHOW)
-                        awaitItem()
+                    checkExample {
+                        val settingsRepository = TestSettingsRepository(
+                            Arb.settings().bind().copy(locationAccuracyVisibility = LocationAccuracyVisibility.SHOW)
+                        )
+                        sut(settingsRepository = settingsRepository).settings.test {
+                            awaitLoaded()
 
-                        settings.setLocationAccuracyVisibility(expectedVisibility)
+                            settingsRepository.setLocationAccuracyVisibility(LocationAccuracyVisibility.HIDE)
 
-                        val state = awaitItem()
-                        state.shouldBeInstanceOf<State.Loaded<Settings>>()
-                        state.data.accuracyVisibility.shouldBe(expectedVisibility)
+                            awaitLoaded().accuracyVisibility.shouldBe(LocationAccuracyVisibility.HIDE)
+                        }
                     }
                 }
             }
         }
     }
 })
+
+private suspend fun ReceiveTurbine<State<Settings, Unit>>.awaitLoaded(): Settings =
+    awaitItem().dataOrNull ?: awaitLoaded()
