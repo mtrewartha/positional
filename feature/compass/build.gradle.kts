@@ -14,8 +14,12 @@ dependencies {
     testFixturesImplementation(testFixtures(projects.core.measurement))
     testFixturesImplementation(projects.core.test)
 
+    testImplementation(libs.junit4)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.property)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric.core)
+    testImplementation(libs.robolectric.shadows.framework)
     testImplementation(libs.turbine)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }
