@@ -17,7 +17,12 @@ import kotlinx.datetime.TimeZone
 internal interface LibraryProviders {
 
     @Provides
-    fun compass(context: Context): Compass? = Compass(context)
+    fun compass(context: Context): Compass? =
+        try {
+            Compass(context)
+        } catch (_: IllegalStateException) {
+            null
+        }
 
     @Provides
     fun dateTimeFormatter(

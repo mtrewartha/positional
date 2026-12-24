@@ -43,7 +43,7 @@ Each implementation is `internal`. A factory function named after the interface,
 | Feature | Domain interface | Implementation | Source of data |
 |---|---|---|---|
 | Location | `Locator.location: Flow<Location>` | `AospLocator` (`aosp`), `GmsLocator` (`gms`, falls back to `AospLocator`) | `LocationManager` / `FusedLocationProviderClient` |
-| Compass | `Compass.azimuth: Flow<Azimuth>` | `AospCompass`; `Compass(context)` returns `null` when the device lacks the accelerometer, magnetometer, or rotation-vector sensor | `SensorManager` |
+| Compass | `Compass.azimuth: Flow<Azimuth>` | `AospCompass`; `Compass(context)` throws `IllegalStateException` when the device lacks the accelerometer, magnetometer, or rotation-vector sensor, and `app` then binds `null` | `SensorManager` |
 | Sun | `SolarTimesRepository` | `NoaaSolarTimesRepository` (pure Kotlin, no Android) | Equations of the NOAA Solar Calculator |
 | Settings | `SettingsRepository.settings: Flow<Settings>` | `DataStoreSettingsRepository` | Proto DataStore file `settings.proto`, schema in `feature/settings/src/main/proto`, generated with Wire |
 
