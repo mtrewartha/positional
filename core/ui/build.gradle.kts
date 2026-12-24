@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.positional.library.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.positional.metro)
 }
 
 android {
@@ -13,7 +12,6 @@ dependencies {
         implementation(libs.androidx.core.ktx)
     }
 
-    api(projects.core.di)
     api(libs.androidx.appcompat)
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.foundation)
@@ -25,7 +23,6 @@ dependencies {
     api(libs.androidx.navigation3.runtime)
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.datetime)
-    api(libs.metro.runtime)
 
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.compose.animation.core)

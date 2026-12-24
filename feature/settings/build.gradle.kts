@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.positional.library.android)
     alias(libs.plugins.wire)
-    alias(libs.plugins.positional.metro)
 }
 
 android {
@@ -9,10 +8,8 @@ android {
 }
 
 dependencies {
-    api(projects.core.di)
     api(projects.core.measurement)
     api(libs.kotlinx.coroutines.core)
-    api(libs.metro.runtime)
     api(libs.okio)
     api(libs.wire.runtime)
 

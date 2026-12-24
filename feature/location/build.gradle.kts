@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.positional.library.android)
-    alias(libs.plugins.positional.metro)
 }
 
 android {
@@ -8,16 +7,13 @@ android {
 }
 
 dependencies {
-    api(projects.core.di)
     api(projects.core.measurement)
     api(libs.kotlinx.coroutines.core)
-    api(libs.metro.runtime)
-
-    gmsApi(libs.google.playServices.location)
 
     implementation(libs.androidx.core)
     implementation(libs.timber)
 
+    gmsImplementation(libs.google.playServices.location)
     gmsImplementation(libs.kotlinx.coroutines.playServices)
 
     testFixturesImplementation(projects.core.measurement)

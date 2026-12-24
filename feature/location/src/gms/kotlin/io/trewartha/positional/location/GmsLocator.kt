@@ -8,10 +8,6 @@ import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import io.trewartha.positional.AppScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
@@ -27,9 +23,6 @@ import timber.log.Timber
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 
-@ContributesBinding(AppScope::class)
-@SingleIn(AppScope::class)
-@Inject
 internal class GmsLocator(
     private val fusedLocationProviderClient: FusedLocationProviderClient,
     private val fallbackAospLocator: AospLocator,
