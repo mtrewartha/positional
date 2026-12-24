@@ -145,7 +145,6 @@ metro-viewModel = { group = "dev.zacsweers.metro", name = "metrox-viewmodel", ve
 metro-viewModel-compose = { group = "dev.zacsweers.metro", name = "metrox-viewmodel-compose", version.ref = "metro" }
 okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 robolectric-core = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
-robolectric-shadows-framework = { group = "org.robolectric", name = "shadows-framework", version.ref = "robolectric" }
 wire-runtime = { group = "com.squareup.wire", name = "wire-runtime", version.ref = "wire" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }

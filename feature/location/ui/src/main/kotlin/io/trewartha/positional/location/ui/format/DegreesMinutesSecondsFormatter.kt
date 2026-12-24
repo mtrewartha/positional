@@ -1,20 +1,14 @@
 package io.trewartha.positional.location.ui.format
 
-import android.content.Context
-import android.location.Location.FORMAT_SECONDS
-import android.location.Location.convert
 import io.trewartha.positional.core.measurement.Angle
 import io.trewartha.positional.core.measurement.Coordinates
-import io.trewartha.positional.location.ui.R
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * Formats coordinates as degrees, minutes, and seconds.
  */
-public class DegreesMinutesSecondsFormatter(
-    private val context: Context,
-    private val locale: Locale
-) : CoordinatesFormatter {
+public class DegreesMinutesSecondsFormatter(private val locale: Locale) : CoordinatesFormatter {
 
     override fun formatForDisplay(coordinates: Coordinates?): List<String?> {
         val geodeticCoordinates = coordinates?.asGeodeticCoordinates()
@@ -26,19 +20,18 @@ public class DegreesMinutesSecondsFormatter(
 
     override fun formatForCopy(coordinates: Coordinates): String {
         val geodeticCoordinates = coordinates.asGeodeticCoordinates()
-        return context.getString(
-            R.string.feature_location_ui_coordinates_copy_format_dms,
-            FORMAT_COPY.format(geodeticCoordinates.latitude),
-            FORMAT_COPY.format(geodeticCoordinates.longitude)
-        )
+        val latitude = FORMAT_COPY.format(geodeticCoordinates.latitude)
+        val longitude = FORMAT_COPY.format(geodeticCoordinates.longitude)
+        return "$latitude, $longitude"
     }
 
     private fun String.format(angle: Angle): String {
-        val components = convert(angle.inDegrees().magnitude, FORMAT_SECONDS).split(':')
-        val degrees = components[0].toInt()
-        val minutes = components[1].toInt()
-        val seconds = components[2].normalizeDecimalSeparator().toFloat()
-        return format(locale, degrees, minutes, seconds)
+        val decimalDegrees = angle.inDegrees().magnitude
+        val degrees = decimalDegrees.toInt()
+        val decimalMinutes = abs(decimalDegrees - degrees) * MINUTES_PER_DEGREE
+        val minutes = decimalMinutes.toInt()
+        val seconds = (decimalMinutes - minutes) * SECONDS_PER_MINUTE
+        return format(locale, degrees, minutes, seconds.toFloatRoundedToFiveDecimalPlaces())
     }
 }
 

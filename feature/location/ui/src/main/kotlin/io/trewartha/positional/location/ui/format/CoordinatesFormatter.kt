@@ -19,13 +19,4 @@ public interface CoordinatesFormatter {
      * Formats [coordinates] as one string for copying or sharing outside the app.
      */
     public fun formatForCopy(coordinates: Coordinates): String
-
-    /**
-     * Returns this numeric string with every comma replaced by a period.
-     */
-    public fun String.normalizeDecimalSeparator(): String =
-        replace(COMMA, PERIOD)
 }
-
-private const val COMMA = ','
-private const val PERIOD = '.'

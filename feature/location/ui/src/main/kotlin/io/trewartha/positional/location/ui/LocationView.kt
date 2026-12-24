@@ -91,12 +91,11 @@ public fun LocationView(
     val viewModel: LocationViewModel = metroViewModel(checkNotNull(LocalViewModelStoreOwner.current))
     val locationState by viewModel.location.collectAsStateWithLifecycle()
     val settingsState by viewModel.settings.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val locale = LocalLocale.current
     val coordinatesFormat = settingsState.dataOrNull?.coordinatesFormat
     CompositionLocalProvider(
         LocalCoordinatesFormatter provides
-                rememberCoordinatesFormatter(context, locale, coordinatesFormat)
+                rememberCoordinatesFormatter(locale, coordinatesFormat)
     ) {
         val coordinatesFormatter = LocalCoordinatesFormatter.current
         LocationView(
@@ -201,17 +200,16 @@ private fun navigateToMap(
 
 @Composable
 private fun rememberCoordinatesFormatter(
-    context: Context,
     locale: Locale,
     format: CoordinatesFormat?,
 ): CoordinatesFormatter =
     remember(locale, format) {
         when (format) {
-            CoordinatesFormat.DD, null -> DecimalDegreesFormatter(context, locale)
-            CoordinatesFormat.DDM -> DegreesDecimalMinutesFormatter(context, locale)
-            CoordinatesFormat.DMS -> DegreesMinutesSecondsFormatter(context, locale)
+            CoordinatesFormat.DD, null -> DecimalDegreesFormatter(locale)
+            CoordinatesFormat.DDM -> DegreesDecimalMinutesFormatter(locale)
+            CoordinatesFormat.DMS -> DegreesMinutesSecondsFormatter(locale)
             CoordinatesFormat.MGRS -> MgrsFormatter()
-            CoordinatesFormat.UTM -> UtmFormatter(context, locale)
+            CoordinatesFormat.UTM -> UtmFormatter(locale)
         }
     }
 
@@ -225,10 +223,9 @@ private suspend fun Clipboard.setCoordinates(label: String, coordinates: String)
 @Composable
 private fun LoadingPreview() {
     PositionalTheme {
-        val context = LocalContext.current
         val locale = LocalLocale.current
         CompositionLocalProvider(
-            LocalCoordinatesFormatter provides DecimalDegreesFormatter(context, locale),
+            LocalCoordinatesFormatter provides DecimalDegreesFormatter(locale),
             LocalDateTimeFormatter provides PreviewDateTimeFormatter,
         ) {
             Surface {
@@ -252,10 +249,9 @@ private fun LoadingPreview() {
 @Composable
 private fun LoadedPreview() {
     PositionalTheme {
-        val context = LocalContext.current
         val locale = LocalLocale.current
         CompositionLocalProvider(
-            LocalCoordinatesFormatter provides DecimalDegreesFormatter(context, locale),
+            LocalCoordinatesFormatter provides DecimalDegreesFormatter(locale),
             LocalDateTimeFormatter provides PreviewDateTimeFormatter,
         ) {
             Surface {

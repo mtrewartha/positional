@@ -1,33 +1,21 @@
 package io.trewartha.positional.location.ui.format
 
-import android.content.Context
 import io.trewartha.positional.core.measurement.Coordinates
 import io.trewartha.positional.core.measurement.Distance
-import io.trewartha.positional.core.measurement.Hemisphere
 import io.trewartha.positional.core.measurement.UtmCoordinates.Companion.EASTING_NORTHING_LENGTH
 import io.trewartha.positional.core.measurement.UtmCoordinates.Companion.EASTING_NORTHING_PAD_CHAR
-import io.trewartha.positional.location.ui.R
 import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
  * Formats coordinates in the Universal Transverse Mercator (UTM) system.
  */
-public class UtmFormatter(
-    private val context: Context,
-    private val locale: Locale
-) : CoordinatesFormatter {
+public class UtmFormatter(private val locale: Locale) : CoordinatesFormatter {
 
     override fun formatForDisplay(coordinates: Coordinates?): List<String?> =
         coordinates?.let {
             it.asUtmCoordinates()?.let { utmCoordinates ->
-                val hemisphereAbbreviation = context.getString(
-                    when (utmCoordinates.hemisphere) {
-                        Hemisphere.NORTH -> R.string.feature_location_ui_coordinates_utm_hemisphere_north
-                        Hemisphere.SOUTH -> R.string.feature_location_ui_coordinates_utm_hemisphere_south
-                    }
-                )
-                val zoneAndHemisphere = "${utmCoordinates.zone}$hemisphereAbbreviation"
+                val zoneAndHemisphere = "${utmCoordinates.zone}${utmCoordinates.hemisphere}"
                 val easting = EASTING_FORMAT
                     .format(locale, utmCoordinates.easting.inRoundedMeters())
                 val northing = NORTHING_FORMAT
