@@ -25,7 +25,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import android.location.Location as AndroidLocation
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class AospLocatorTest {
 
@@ -105,6 +104,8 @@ class AospLocatorTest {
                     val locationManager = locationManager()
 
                     sut(locationManager).location.test {
+                        shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+
                         shadowOf(locationManager).simulateLocation(
                             androidLocation(sinceBoot = 1.minutes) { latitude = value }
                         )
@@ -124,6 +125,8 @@ class AospLocatorTest {
                     val locationManager = locationManager()
 
                     sut(locationManager).location.test {
+                        shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+
                         shadowOf(locationManager).simulateLocation(
                             androidLocation(sinceBoot = 1.minutes) { longitude = value }
                         )
@@ -170,6 +173,7 @@ class AospLocatorTest {
     private fun locationManager(): LocationManager =
         RuntimeEnvironment.getApplication().getSystemService(LocationManager::class.java)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun TestScope.sut(locationManager: LocationManager): AospLocator =
         AospLocator(locationManager, UnconfinedTestDispatcher(testScheduler))
 }
