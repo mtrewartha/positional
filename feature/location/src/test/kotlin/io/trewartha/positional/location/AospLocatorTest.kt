@@ -29,16 +29,14 @@ import android.location.Location as AndroidLocation
 @RunWith(RobolectricTestRunner::class)
 class AospLocatorTest {
 
-    private val locationManager =
-        RuntimeEnvironment.getApplication().getSystemService(LocationManager::class.java)
-    private val shadowLocationManager = shadowOf(locationManager)
-
     @Test
     @Config(sdk = [Config.OLDEST_SDK, R])
     fun `Observing location when the device runs Android 11 or earlier requests updates from the GPS provider`() =
         runTest {
-            sut().location.test {
-                shadowLocationManager.getLegacyLocationRequests(GPS_PROVIDER).shouldHaveSize(1)
+            val locationManager = locationManager()
+
+            sut(locationManager).location.test {
+                shadowOf(locationManager).getLegacyLocationRequests(GPS_PROVIDER).shouldHaveSize(1)
             }
         }
 
@@ -46,15 +44,19 @@ class AospLocatorTest {
     @Config(sdk = [S, Config.NEWEST_SDK])
     fun `Observing location when the device runs Android 12 or later requests updates from the fused provider`() =
         runTest {
-            sut().location.test {
-                shadowLocationManager.getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+            val locationManager = locationManager()
+
+            sut(locationManager).location.test {
+                shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
             }
         }
 
     @Test
     fun `Observing location requests updates at high accuracy`() = runTest {
-        sut().location.test {
-            val request = shadowLocationManager.getLocationRequests(FUSED_PROVIDER).single()
+        val locationManager = locationManager()
+
+        sut(locationManager).location.test {
+            val request = shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).single()
 
             request.quality shouldBe QUALITY_HIGH_ACCURACY
         }
@@ -62,8 +64,10 @@ class AospLocatorTest {
 
     @Test
     fun `Observing location requests updates every second`() = runTest {
-        sut().location.test {
-            val request = shadowLocationManager.getLocationRequests(FUSED_PROVIDER).single()
+        val locationManager = locationManager()
+
+        sut(locationManager).location.test {
+            val request = shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).single()
 
             request.intervalMillis shouldBe 1_000L
             request.minUpdateIntervalMillis shouldBe 1_000L
@@ -75,17 +79,20 @@ class AospLocatorTest {
         val firstLocation = androidLocation(sinceBoot = 1.minutes) {
             latitude = 47.6062
             longitude = -122.3321
+            time = 1_800_000_000_000L
         }
         val secondLocation = androidLocation(sinceBoot = 2.minutes) {
             latitude = -33.8688
             longitude = 151.2093
+            time = 1_800_000_060_000L
         }
+        val locationManager = locationManager()
 
-        sut().location.test {
-            shadowLocationManager.simulateLocation(firstLocation)
+        sut(locationManager).location.test {
+            shadowOf(locationManager).simulateLocation(firstLocation)
             awaitItem() shouldBe firstLocation.toLocation()
 
-            shadowLocationManager.simulateLocation(secondLocation)
+            shadowOf(locationManager).simulateLocation(secondLocation)
             awaitItem() shouldBe secondLocation.toLocation()
         }
     }
@@ -95,8 +102,10 @@ class AospLocatorTest {
         for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
             withClue(value) {
                 runTest {
-                    sut().location.test {
-                        shadowLocationManager.simulateLocation(
+                    val locationManager = locationManager()
+
+                    sut(locationManager).location.test {
+                        shadowOf(locationManager).simulateLocation(
                             androidLocation(sinceBoot = 1.minutes) { latitude = value }
                         )
 
@@ -112,8 +121,10 @@ class AospLocatorTest {
         for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
             withClue(value) {
                 runTest {
-                    sut().location.test {
-                        shadowLocationManager.simulateLocation(
+                    val locationManager = locationManager()
+
+                    sut(locationManager).location.test {
+                        shadowOf(locationManager).simulateLocation(
                             androidLocation(sinceBoot = 1.minutes) { longitude = value }
                         )
 
@@ -127,13 +138,17 @@ class AospLocatorTest {
     @Test
     fun `Observing location when Android has reported a location that can't be converted emits later locations`() =
         runTest {
-            val laterLocation = androidLocation(sinceBoot = 2.minutes) { latitude = 47.6062 }
+            val laterLocation = androidLocation(sinceBoot = 2.minutes) {
+                latitude = 47.6062
+                time = 1_800_000_000_000L
+            }
+            val locationManager = locationManager()
 
-            sut().location.test {
-                shadowLocationManager.simulateLocation(
+            sut(locationManager).location.test {
+                shadowOf(locationManager).simulateLocation(
                     androidLocation(sinceBoot = 1.minutes) { latitude = Double.NaN }
                 )
-                shadowLocationManager.simulateLocation(laterLocation)
+                shadowOf(locationManager).simulateLocation(laterLocation)
 
                 awaitItem() shouldBe laterLocation.toLocation()
             }
@@ -141,16 +156,21 @@ class AospLocatorTest {
 
     @Test
     fun `Stopping observing location stops updates`() = runTest {
-        sut().location.test {
-            shadowLocationManager.getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+        val locationManager = locationManager()
+
+        sut(locationManager).location.test {
+            shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
 
             cancel()
 
-            shadowLocationManager.getLocationRequests(FUSED_PROVIDER).shouldBeEmpty()
+            shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldBeEmpty()
         }
     }
 
-    private fun TestScope.sut(): AospLocator =
+    private fun locationManager(): LocationManager =
+        RuntimeEnvironment.getApplication().getSystemService(LocationManager::class.java)
+
+    private fun TestScope.sut(locationManager: LocationManager): AospLocator =
         AospLocator(locationManager, UnconfinedTestDispatcher(testScheduler))
 }
 
@@ -159,7 +179,6 @@ private fun androidLocation(
     configure: AndroidLocation.() -> Unit
 ): AndroidLocation =
     AndroidLocation(FUSED_PROVIDER).apply {
-        time = 1_800_000_000_000L
         elapsedRealtimeNanos = sinceBoot.inWholeNanoseconds
         configure()
     }
