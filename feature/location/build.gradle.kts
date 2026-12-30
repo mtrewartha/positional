@@ -24,6 +24,7 @@ dependencies {
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric.core)
+    testImplementation(libs.robolectric.shadows.framework)
     testImplementation(libs.turbine)
     testRuntimeOnly(libs.junit.vintage.engine)
 }
