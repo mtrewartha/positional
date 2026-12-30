@@ -15,158 +15,197 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import android.location.Location as AndroidLocation
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class AospLocatorTest {
 
-    @Test
-    @Config(sdk = [Config.OLDEST_SDK, R])
-    fun `Observing location when the device runs Android 11 or earlier requests updates from the GPS provider`() =
-        runTest {
+    @Nested
+    @DisplayName("observing location")
+    inner class ObservingLocation {
+
+        @Test
+        fun `requests updates at high accuracy`() = runTest {
             val locationManager = locationManager()
 
             sut(locationManager).location.test {
-                shadowOf(locationManager).getLegacyLocationRequests(GPS_PROVIDER).shouldHaveSize(1)
+                val request = shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).single()
+
+                request.quality shouldBe QUALITY_HIGH_ACCURACY
             }
         }
 
-    @Test
-    @Config(sdk = [S, Config.NEWEST_SDK])
-    fun `Observing location when the device runs Android 12 or later requests updates from the fused provider`() =
-        runTest {
+        @Test
+        fun `requests updates every second`() = runTest {
+            val locationManager = locationManager()
+
+            sut(locationManager).location.test {
+                val request = shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).single()
+
+                request.intervalMillis shouldBe 1_000L
+                request.minUpdateIntervalMillis shouldBe 1_000L
+            }
+        }
+
+        @Nested
+        @DisplayName("when the device runs Android 11 or earlier")
+        inner class OnAndroid11OrEarlier {
+
+            @Test
+            @Config(sdk = [Config.OLDEST_SDK, R])
+            fun `requests updates from the GPS provider`() = runTest {
+                val locationManager = locationManager()
+
+                sut(locationManager).location.test {
+                    shadowOf(locationManager).getLegacyLocationRequests(GPS_PROVIDER).shouldHaveSize(1)
+                }
+            }
+        }
+
+        @Nested
+        @DisplayName("when the device runs Android 12 or later")
+        inner class OnAndroid12OrLater {
+
+            @Test
+            @Config(sdk = [S, Config.NEWEST_SDK])
+            fun `requests updates from the fused provider`() = runTest {
+                val locationManager = locationManager()
+
+                sut(locationManager).location.test {
+                    shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+                }
+            }
+        }
+
+        @Nested
+        @DisplayName("when Android reports locations")
+        inner class WhenLocationsAreReported {
+
+            @Test
+            fun `emits each location`() = runTest {
+                val firstLocation = androidLocation(sinceBoot = 1.minutes) {
+                    latitude = 47.6062
+                    longitude = -122.3321
+                    time = 1_800_000_000_000L
+                }
+                val secondLocation = androidLocation(sinceBoot = 2.minutes) {
+                    latitude = -33.8688
+                    longitude = 151.2093
+                    time = 1_800_000_060_000L
+                }
+                val locationManager = locationManager()
+
+                sut(locationManager).location.test {
+                    shadowOf(locationManager).simulateLocation(firstLocation)
+                    awaitItem() shouldBe firstLocation.toLocation()
+
+                    shadowOf(locationManager).simulateLocation(secondLocation)
+                    awaitItem() shouldBe secondLocation.toLocation()
+                }
+            }
+        }
+
+        @Nested
+        @DisplayName("when Android reports a latitude that isn't a finite number")
+        inner class WhenLatitudeIsNotFinite {
+
+            @Test
+            fun `drops the location`() {
+                for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
+                    withClue(value) {
+                        runTest {
+                            val locationManager = locationManager()
+
+                            sut(locationManager).location.test {
+                                shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+
+                                shadowOf(locationManager).simulateLocation(
+                                    androidLocation(sinceBoot = 1.minutes) { latitude = value }
+                                )
+
+                                expectNoEvents()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        @Nested
+        @DisplayName("when Android reports a longitude that isn't a finite number")
+        inner class WhenLongitudeIsNotFinite {
+
+            @Test
+            fun `drops the location`() {
+                for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
+                    withClue(value) {
+                        runTest {
+                            val locationManager = locationManager()
+
+                            sut(locationManager).location.test {
+                                shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+
+                                shadowOf(locationManager).simulateLocation(
+                                    androidLocation(sinceBoot = 1.minutes) { longitude = value }
+                                )
+
+                                expectNoEvents()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        @Nested
+        @DisplayName("when Android has reported a location that can't be converted")
+        inner class WhenALocationCannotBeConverted {
+
+            @Test
+            fun `emits later locations`() = runTest {
+                val laterLocation = androidLocation(sinceBoot = 2.minutes) {
+                    latitude = 47.6062
+                    time = 1_800_000_000_000L
+                }
+                val locationManager = locationManager()
+
+                sut(locationManager).location.test {
+                    shadowOf(locationManager).simulateLocation(
+                        androidLocation(sinceBoot = 1.minutes) { latitude = Double.NaN }
+                    )
+                    shadowOf(locationManager).simulateLocation(laterLocation)
+
+                    awaitItem() shouldBe laterLocation.toLocation()
+                }
+            }
+        }
+    }
+
+    @Nested
+    @DisplayName("stopping observing location")
+    inner class StoppingObservingLocation {
+
+        @Test
+        fun `stops updates`() = runTest {
             val locationManager = locationManager()
 
             sut(locationManager).location.test {
                 shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+
+                cancel()
+
+                shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldBeEmpty()
             }
-        }
-
-    @Test
-    fun `Observing location requests updates at high accuracy`() = runTest {
-        val locationManager = locationManager()
-
-        sut(locationManager).location.test {
-            val request = shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).single()
-
-            request.quality shouldBe QUALITY_HIGH_ACCURACY
-        }
-    }
-
-    @Test
-    fun `Observing location requests updates every second`() = runTest {
-        val locationManager = locationManager()
-
-        sut(locationManager).location.test {
-            val request = shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).single()
-
-            request.intervalMillis shouldBe 1_000L
-            request.minUpdateIntervalMillis shouldBe 1_000L
-        }
-    }
-
-    @Test
-    fun `Observing location when Android reports locations emits each location`() = runTest {
-        val firstLocation = androidLocation(sinceBoot = 1.minutes) {
-            latitude = 47.6062
-            longitude = -122.3321
-            time = 1_800_000_000_000L
-        }
-        val secondLocation = androidLocation(sinceBoot = 2.minutes) {
-            latitude = -33.8688
-            longitude = 151.2093
-            time = 1_800_000_060_000L
-        }
-        val locationManager = locationManager()
-
-        sut(locationManager).location.test {
-            shadowOf(locationManager).simulateLocation(firstLocation)
-            awaitItem() shouldBe firstLocation.toLocation()
-
-            shadowOf(locationManager).simulateLocation(secondLocation)
-            awaitItem() shouldBe secondLocation.toLocation()
-        }
-    }
-
-    @Test
-    fun `Observing location when Android reports a latitude that isn't a finite number drops the location`() {
-        for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
-            withClue(value) {
-                runTest {
-                    val locationManager = locationManager()
-
-                    sut(locationManager).location.test {
-                        shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
-
-                        shadowOf(locationManager).simulateLocation(
-                            androidLocation(sinceBoot = 1.minutes) { latitude = value }
-                        )
-
-                        expectNoEvents()
-                    }
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `Observing location when Android reports a longitude that isn't a finite number drops the location`() {
-        for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
-            withClue(value) {
-                runTest {
-                    val locationManager = locationManager()
-
-                    sut(locationManager).location.test {
-                        shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
-
-                        shadowOf(locationManager).simulateLocation(
-                            androidLocation(sinceBoot = 1.minutes) { longitude = value }
-                        )
-
-                        expectNoEvents()
-                    }
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `Observing location when Android has reported a location that can't be converted emits later locations`() =
-        runTest {
-            val laterLocation = androidLocation(sinceBoot = 2.minutes) {
-                latitude = 47.6062
-                time = 1_800_000_000_000L
-            }
-            val locationManager = locationManager()
-
-            sut(locationManager).location.test {
-                shadowOf(locationManager).simulateLocation(
-                    androidLocation(sinceBoot = 1.minutes) { latitude = Double.NaN }
-                )
-                shadowOf(locationManager).simulateLocation(laterLocation)
-
-                awaitItem() shouldBe laterLocation.toLocation()
-            }
-        }
-
-    @Test
-    fun `Stopping observing location stops updates`() = runTest {
-        val locationManager = locationManager()
-
-        sut(locationManager).location.test {
-            shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
-
-            cancel()
-
-            shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldBeEmpty()
         }
     }
 
