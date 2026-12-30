@@ -60,8 +60,8 @@ Behavior marked _(pending POS-n)_ is intended but not yet implemented; the marke
 - [ ] Location updates stop when nothing observes location.
 - [ ] Observers receive each modeled location when the platform reports it.
 - [ ] The Play Services build requests the Play Services fused location provider.
-- [ ] The build without Play Services requests the fused provider on Android 12 and later.
-- [ ] The build without Play Services requests the GPS provider on Android 11 and earlier.
+- [x] The build without Play Services requests the fused provider on Android 12 and later.
+- [x] The build without Play Services requests the GPS provider on Android 11 and earlier.
 - [ ] The Play Services build reports a failure to the observer when location is observed without location permission.
 - [ ] The Play Services build requests no location updates when location is observed without location permission.
 - [ ] The build without Play Services reports a failure to the observer when location is observed without location permission. _(pending [POS-68](https://linear.app/trewartha/issue/POS-68))_
