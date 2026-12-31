@@ -8,7 +8,7 @@ All randomness in a test comes from a property test's seeded source: inside `che
 
 - Never call `.next()`, `.single()`, `Random.Default`, or `RandomSource.default()` in tests or `sut()` defaults. Those values are unseeded, unreported, and can't be replayed. Kotest deprecates `.next()` inside property contexts for exactly this reason.
 - On failure, Kotest lists every input, including each `bind()` value ("generated within property context"), and prints the seed.
-- Kotest saves a failing seed to `~/.kotest/seeds/<spec>/<test>` and reuses it on the next run until the test passes. To keep a failure as a permanent regression test, pin its seed with `PropTestConfig(seed = …)`.
+- Kotest saves a failing seed to `~/.kotest/seeds/<spec>/<test>` and reuses it on the next run until the test passes. This works only in Kotest specs. In a JUnit test, each run uses a new seed, so replay a failure by pinning the seed from its message. To keep a failure as a permanent regression test, pin its seed with `PropTestConfig(seed = …)`.
 
 ## Running `checkAll`
 
