@@ -26,6 +26,7 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
     - Metric units show distances in meters and speeds in km/h; imperial units show feet and mph. Bearing is always shown in degrees.
     - Metric distances, including accuracy, show one decimal place; feet, speeds, and bearing show whole numbers.
     - MGRS covers the whole globe, including the polar regions, so MGRS coordinates are always shown.
+    - MGRS easting and northing are truncated to whole meters, so the coordinates name the square that contains the location. _(pending [POS-127](https://linear.app/trewartha/issue/POS-127))_
     - Below the coordinates, the screen shows the local time of day at which the location was determined.
     - The screen shows loading indicators until a location arrives.
     - The screen also waits for the user's settings, so coordinates always appear in the user's chosen format and attributes in the user's chosen units. _(pending [POS-70](https://linear.app/trewartha/issue/POS-70))_
@@ -83,6 +84,7 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
 - [ ] Metric distances show one decimal place.
 - [ ] Feet, speeds, and bearing show whole numbers.
 - [ ] MGRS coordinates are shown for locations in the polar regions.
+- [ ] MGRS easting and northing are truncated to whole meters. _(pending [POS-127](https://linear.app/trewartha/issue/POS-127))_
 - [ ] The time of day the location was determined is shown below the coordinates.
 - [ ] The screen shows loading indicators until the first location arrives.
 - [ ] Each new location replaces the one shown.
@@ -225,6 +227,12 @@ Scenario: MGRS near a pole
   Given the chosen format is MGRS
   When a location north of 84°N is shown
   Then MGRS coordinates are shown
+
+@pending @POS-127
+Scenario: MGRS names the square that contains the location
+  Given the chosen format is MGRS
+  When a location between two whole meters of easting and northing is shown
+  Then the easting and northing are truncated to whole meters
 
 Scenario Outline: Units
   Given the user's units are <units>
