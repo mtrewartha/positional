@@ -7,7 +7,6 @@ import android.location.LocationRequest.QUALITY_HIGH_ACCURACY
 import android.os.Build.VERSION_CODES.R
 import android.os.Build.VERSION_CODES.S
 import app.cash.turbine.test
-import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -19,6 +18,8 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -119,24 +120,19 @@ class AospLocatorTest {
         @DisplayName("when Android reports a latitude that isn't a finite number")
         inner class WhenLatitudeIsNotFinite {
 
-            @Test
-            fun `drops the location`() {
-                for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
-                    withClue(value) {
-                        runTest {
-                            val locationManager = locationManager()
+            @ParameterizedTest
+            @ValueSource(doubles = [Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY])
+            fun `drops the location`(latitude: Double) = runTest {
+                val locationManager = locationManager()
 
-                            sut(locationManager).location.test {
-                                shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+                sut(locationManager).location.test {
+                    shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
 
-                                shadowOf(locationManager).simulateLocation(
-                                    androidLocation(sinceBoot = 1.minutes) { latitude = value }
-                                )
+                    shadowOf(locationManager).simulateLocation(
+                        androidLocation(sinceBoot = 1.minutes) { this.latitude = latitude }
+                    )
 
-                                expectNoEvents()
-                            }
-                        }
-                    }
+                    expectNoEvents()
                 }
             }
         }
@@ -145,24 +141,19 @@ class AospLocatorTest {
         @DisplayName("when Android reports a longitude that isn't a finite number")
         inner class WhenLongitudeIsNotFinite {
 
-            @Test
-            fun `drops the location`() {
-                for (value in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
-                    withClue(value) {
-                        runTest {
-                            val locationManager = locationManager()
+            @ParameterizedTest
+            @ValueSource(doubles = [Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY])
+            fun `drops the location`(longitude: Double) = runTest {
+                val locationManager = locationManager()
 
-                            sut(locationManager).location.test {
-                                shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
+                sut(locationManager).location.test {
+                    shadowOf(locationManager).getLocationRequests(FUSED_PROVIDER).shouldHaveSize(1)
 
-                                shadowOf(locationManager).simulateLocation(
-                                    androidLocation(sinceBoot = 1.minutes) { longitude = value }
-                                )
+                    shadowOf(locationManager).simulateLocation(
+                        androidLocation(sinceBoot = 1.minutes) { this.longitude = longitude }
+                    )
 
-                                expectNoEvents()
-                            }
-                        }
-                    }
+                    expectNoEvents()
                 }
             }
         }

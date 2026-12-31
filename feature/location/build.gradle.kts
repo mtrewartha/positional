@@ -21,6 +21,7 @@ dependencies {
     testFixturesImplementation(projects.core.test)
     testFixturesApi(libs.kotest.property)
     testImplementation(libs.junit.jupiter.api)
+    testImplementation(libs.junit.jupiter.params)
     testImplementation(libs.junit4)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotlinx.coroutines.test)
