@@ -70,6 +70,8 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
   - The app requests precise (`ACCESS_FINE_LOCATION`) and approximate (`ACCESS_COARSE_LOCATION`) location permissions together, as Android requires. _(pending [POS-69](https://linear.app/trewartha/issue/POS-69))_
   - The app relies on precise location only; approximate location alone keeps the user on the permission-required screen.
   - Coordinates shown to the user, copied, or shared are formatted with the user's locale. DD, DDM, and DMS therefore use the locale's decimal separator (for example, a comma in `de-DE`). MGRS and UTM contain no decimal separators.
+  - DDM and DMS coordinates between 0° and -1° keep their minus sign. _(pending [POS-129](https://linear.app/trewartha/issue/POS-129))_
+  - In DDM and DMS coordinates, minutes or seconds that round up to 60 become 0 and carry into the next unit. _(pending [POS-130](https://linear.app/trewartha/issue/POS-130))_
   - In copied and shared coordinates, the separator between latitude and longitude can't be confused with the locale's decimal separator. _(pending [POS-82](https://linear.app/trewartha/issue/POS-82))_
   - The `geo:` URI uses plain decimal degrees with a period as the decimal separator and no symbols, regardless of locale.
   - Crash reports contain no coordinates. _(pending [POS-76](https://linear.app/trewartha/issue/POS-76))_
@@ -99,6 +101,8 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
 - [ ] Altitude, speed, and bearing accuracy are hidden when the accuracy visibility setting is off.
 - [x] Displayed DD, DDM, and DMS coordinates use the locale's decimal separator.
 - [x] Copied DD, DDM, and DMS coordinates use the locale's decimal separator.
+- [ ] DDM and DMS coordinates between 0° and -1° keep their minus sign. _(pending [POS-129](https://linear.app/trewartha/issue/POS-129))_
+- [ ] DDM and DMS coordinates never show 60 minutes or 60 seconds. _(pending [POS-130](https://linear.app/trewartha/issue/POS-130))_
 - [ ] Copied and shared coordinates separate latitude and longitude unambiguously in comma-decimal locales. _(pending [POS-82](https://linear.app/trewartha/issue/POS-82))_
 - [ ] UTM coordinates outside UTM's range show dashes. _(pending [POS-75](https://linear.app/trewartha/issue/POS-75))_
 - [ ] Copy and share are disabled for UTM coordinates outside UTM's range. _(pending [POS-75](https://linear.app/trewartha/issue/POS-75))_
@@ -222,6 +226,30 @@ Scenario Outline: Displayed coordinates in a comma-decimal locale
     | DD     |
     | DDM    |
     | DMS    |
+
+@pending @POS-129
+Scenario Outline: Coordinates just west of the prime meridian
+  Given the user's locale is en-US
+  And the user's chosen coordinates format is <format>
+  When a location at longitude -0.1278° is shown
+  Then the longitude is shown as <longitude>
+
+  Examples:
+    | format | longitude      |
+    | DDM    | -0° 07.668'    |
+    | DMS    | -0°  7' 40.08" |
+
+@pending @POS-130
+Scenario Outline: Minutes or seconds that round up to 60
+  Given the user's locale is en-US
+  And the user's chosen coordinates format is <format>
+  When a location at latitude 12.999999° is shown
+  Then the latitude is shown as <latitude>
+
+  Examples:
+    | format | latitude      |
+    | DDM    | 13° 00.000'   |
+    | DMS    | 13°  0' 0.00" |
 
 Scenario: MGRS near a pole
   Given the user's chosen coordinates format is MGRS

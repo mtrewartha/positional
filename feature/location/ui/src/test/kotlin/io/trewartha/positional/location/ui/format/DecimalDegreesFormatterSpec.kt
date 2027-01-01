@@ -16,6 +16,14 @@ class DecimalDegreesFormatterSpec : DescribeSpec({
     fun sut(locale: Locale) = DecimalDegreesFormatter(locale)
 
     describe("formatting for display") {
+        context("when there are no coordinates") {
+            it("returns two null lines") {
+                val result = sut(Locale.US).formatForDisplay(null)
+
+                result.shouldContainExactly(null, null)
+            }
+        }
+
         context("when the locale's decimal separator is a comma") {
             it("separates decimals with a comma") {
                 checkAll(Exhaustive.of(Locale.FRANCE, Locale.GERMANY)) { locale ->
