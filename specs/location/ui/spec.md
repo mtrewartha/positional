@@ -26,6 +26,7 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
     - Metric units show distances in meters and speeds in km/h; imperial units show feet and mph. Bearing is always shown in degrees.
     - Metric distances, including accuracy, show one decimal place; feet, speeds, and bearing show whole numbers.
     - MGRS covers the whole globe, including the polar regions, so MGRS coordinates are always shown.
+    - MGRS easting and northing are truncated to whole meters, so the coordinates name the square that contains the location. _(pending [POS-127](https://linear.app/trewartha/issue/POS-127))_
     - Below the coordinates, the screen shows the local time of day at which the location was determined.
     - The screen shows loading indicators until a location arrives.
     - The screen also waits for the user's settings, so coordinates always appear in the user's chosen format and attributes in the user's chosen units. _(pending [POS-70](https://linear.app/trewartha/issue/POS-70))_
@@ -83,6 +84,7 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
 - [ ] Metric distances show one decimal place.
 - [ ] Feet, speeds, and bearing show whole numbers.
 - [ ] MGRS coordinates are shown for locations in the polar regions.
+- [ ] MGRS easting and northing are truncated to whole meters. _(pending [POS-127](https://linear.app/trewartha/issue/POS-127))_
 - [ ] The time of day the location was determined is shown below the coordinates.
 - [ ] The screen shows loading indicators until the first location arrives.
 - [ ] Each new location replaces the one shown.
@@ -154,7 +156,7 @@ Scenario: First location arrives
   And the location screen is open
   And the user's settings are known
   When the first location arrives
-  Then the coordinates are shown in the user's chosen format
+  Then the coordinates are shown in the user's chosen coordinates format
   And the attributes are shown in the user's chosen units
   And the time of day the location was determined is shown below the coordinates
   And the map, share, and copy actions become enabled
@@ -211,7 +213,7 @@ Scenario: Accuracy hidden by setting
 
 Scenario Outline: Displayed coordinates in a comma-decimal locale
   Given the user's locale is fr-FR
-  And the chosen format is <format>
+  And the user's chosen coordinates format is <format>
   When the location is shown
   Then the displayed coordinates use a comma as the decimal separator
 
@@ -222,9 +224,15 @@ Scenario Outline: Displayed coordinates in a comma-decimal locale
     | DMS    |
 
 Scenario: MGRS near a pole
-  Given the chosen format is MGRS
+  Given the user's chosen coordinates format is MGRS
   When a location north of 84°N is shown
   Then MGRS coordinates are shown
+
+@pending @POS-127
+Scenario: MGRS names the square that contains the location
+  Given the user's chosen coordinates format is MGRS
+  When a location between two whole meters of easting and northing is shown
+  Then the easting and northing are truncated to whole meters
 
 Scenario Outline: Units
   Given the user's units are <units>
@@ -249,26 +257,26 @@ Scenario Outline: Precision
 
 Scenario: Copied coordinates in a comma-decimal locale
   Given the user's locale is de-DE
-  And the chosen format is DD
+  And the user's chosen coordinates format is DD
   When the user copies the coordinates
   Then the latitude and longitude values each use a comma as the decimal separator
 
 @pending @POS-82
 Scenario: Coordinate separator in a comma-decimal locale
   Given the user's locale is de-DE
-  And the chosen format is DD
+  And the user's chosen coordinates format is DD
   When the user copies the coordinates
   Then latitude and longitude are separated by something other than a comma
 
 @pending @POS-75
 Scenario: UTM outside its range
-  Given the chosen format is UTM
+  Given the user's chosen coordinates format is UTM
   When a location north of 84°N is shown
   Then the coordinates show dashes
   And the copy and share actions are disabled
 
 Scenario: Map stays available outside UTM's range
-  Given the chosen format is UTM
+  Given the user's chosen coordinates format is UTM
   When a location north of 84°N is shown
   Then the map action is enabled
 
@@ -299,13 +307,13 @@ Scenario: No location can be obtained
 Scenario: Copy coordinates
   Given a location is loaded
   When the user taps copy
-  Then the clipboard contains the coordinates formatted for copy in the chosen format
+  Then the clipboard contains the coordinates formatted for copy in the user's chosen coordinates format
   And a confirmation snackbar is shown
 
 Scenario: Share text
   Given a location is loaded
   When the user taps share
-  Then the shared text is the coordinates formatted for copy in the chosen format
+  Then the shared text is the coordinates formatted for copy in the user's chosen coordinates format
 
 @pending @POS-81
 Scenario: Share sheet
