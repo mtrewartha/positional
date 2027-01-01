@@ -1,9 +1,10 @@
 package io.trewartha.positional.location.ui.format
 
+import android.location.Location.FORMAT_SECONDS
+import android.location.Location.convert
 import io.trewartha.positional.core.measurement.Angle
 import io.trewartha.positional.core.measurement.Coordinates
 import java.util.Locale
-import kotlin.math.abs
 
 /**
  * Formats coordinates as degrees, minutes, and seconds.
@@ -26,12 +27,11 @@ public class DegreesMinutesSecondsFormatter(private val locale: Locale) : Coordi
     }
 
     private fun String.format(angle: Angle): String {
-        val decimalDegrees = angle.inDegrees().magnitude
-        val degrees = decimalDegrees.toInt()
-        val decimalMinutes = abs(decimalDegrees - degrees) * MINUTES_PER_DEGREE
-        val minutes = decimalMinutes.toInt()
-        val seconds = (decimalMinutes - minutes) * SECONDS_PER_MINUTE
-        return format(locale, degrees, minutes, seconds.toFloatRoundedToFiveDecimalPlaces())
+        val components = convert(angle.inDegrees().magnitude, FORMAT_SECONDS).split(':')
+        val degrees = components[0].toInt()
+        val minutes = components[1].toInt()
+        val seconds = components[2].normalizeDecimalSeparator().toFloat()
+        return format(locale, degrees, minutes, seconds)
     }
 }
 
