@@ -52,17 +52,17 @@ dependencies {
     implementation(libs.timber)
 
     testImplementation(projects.core.test)
-    testImplementation(testFixtures(projects.core.measurement))
     testImplementation(testFixtures(projects.feature.location))
     testImplementation(testFixtures(projects.feature.settings))
-    testImplementation(libs.junit4)
+    testImplementation(libs.junit.jupiter.api)
+    testImplementation(libs.junit.jupiter.params)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.property)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric.core)
+    testImplementation(libs.robolectric.junitPlatform)
     testImplementation(libs.robolectric.shadows.framework)
     testImplementation(libs.turbine)
-    testRuntimeOnly(libs.junit.vintage.engine)
 }
 
 kotlin {
