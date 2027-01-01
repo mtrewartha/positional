@@ -119,9 +119,9 @@ Convention plugins in `build-logic/convention` (`io.trewartha.positional.*`):
 | `testFixtures.jvm` | testFixtures for pure-Kotlin modules |
 
 The library plugins don't apply `metro`: each module that uses Metro applies it. Modules also
-declare their own test libraries beyond the Kotest runner. JUnit Jupiter tests on Robolectric need
-`libs.robolectric.junitPlatform` and `libs.junit.jupiter.api`, plus `libs.junit.jupiter.params` for
-parameterized tests.
+declare their own test libraries beyond the Kotest runner. Robolectric tests need
+`libs.robolectric.core`, `libs.robolectric.junitPlatform`, and `libs.junit.jupiter.api`, plus
+`libs.junit.jupiter.params` for parameterized tests.
 
 ## Test seams
 
