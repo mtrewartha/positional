@@ -72,7 +72,7 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
   - Coordinates shown to the user, copied, or shared are formatted with the user's locale. DD, DDM, and DMS therefore use the locale's decimal separator (for example, a comma in `de-DE`). MGRS and UTM contain no decimal separators.
   - DDM and DMS coordinates between 0° and -1° keep their minus sign. _(pending [POS-129](https://linear.app/trewartha/issue/POS-129))_
   - In DDM and DMS coordinates, minutes or seconds that round up to 60 become 0 and carry into the next unit. _(pending [POS-130](https://linear.app/trewartha/issue/POS-130))_
-  - In copied and shared coordinates, the separator between latitude and longitude can't be confused with the locale's decimal separator. _(pending [POS-82](https://linear.app/trewartha/issue/POS-82))_
+  - In copied and shared DD, DDM, and DMS coordinates, a semicolon and a space separate latitude and longitude when the locale's decimal separator is a comma. In other locales, a comma and a space separate them.
   - The `geo:` URI uses plain decimal degrees with a period as the decimal separator and no symbols, regardless of locale.
   - Crash reports contain no coordinates. _(pending [POS-76](https://linear.app/trewartha/issue/POS-76))_
 
@@ -103,7 +103,7 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
 - [x] Copied DD, DDM, and DMS coordinates use the locale's decimal separator.
 - [ ] DDM and DMS coordinates between 0° and -1° keep their minus sign. _(pending [POS-129](https://linear.app/trewartha/issue/POS-129))_
 - [ ] DDM and DMS coordinates never show 60 minutes or 60 seconds. _(pending [POS-130](https://linear.app/trewartha/issue/POS-130))_
-- [ ] Copied and shared coordinates separate latitude and longitude unambiguously in comma-decimal locales. _(pending [POS-82](https://linear.app/trewartha/issue/POS-82))_
+- [x] Copied DD, DDM, and DMS coordinates separate latitude and longitude with a semicolon in comma-decimal locales.
 - [ ] UTM coordinates outside UTM's range show dashes. _(pending [POS-75](https://linear.app/trewartha/issue/POS-75))_
 - [ ] Copy and share are disabled for UTM coordinates outside UTM's range. _(pending [POS-75](https://linear.app/trewartha/issue/POS-75))_
 - [ ] While location is failing, the coordinates and update time show loading indicators.
@@ -151,7 +151,7 @@ The [Location spec](../spec.md#glossary) defines the location attributes.
 
 ### Regression Guardrails
 - A location leaves the app only through the copy, share, and map actions. Enforced in review: in `feature/location/ui` and `app`, clipboard writes, share intents, and `geo:` launches happen only in response to those actions (crash-report contents are audited in [POS-76](https://linear.app/trewartha/issue/POS-76)).
-- Copy output for a given location, format, and locale stays identical across releases, because users paste it into other tools. Enforced by formatter tests that pin exact display and copy strings. Today they pin DD, DDM, DMS, and UTM in `en-US`, and MGRS; pinning copied DD, DDM, and DMS in comma-decimal locales is tracked in [POS-82](https://linear.app/trewartha/issue/POS-82).
+- Copy output for a given location, format, and locale stays identical across releases, because users paste it into other tools. Enforced by formatter tests that pin exact display and copy strings. They pin DD, DDM, and DMS in `en-US`, `de-DE`, and `fr-FR`, UTM in `en-US`, and MGRS.
 
 ### Scenarios
 ```gherkin
@@ -289,12 +289,17 @@ Scenario: Copied coordinates in a comma-decimal locale
   When the user copies the coordinates
   Then the latitude and longitude values each use a comma as the decimal separator
 
-@pending @POS-82
-Scenario: Coordinate separator in a comma-decimal locale
+Scenario Outline: Coordinate separator in a comma-decimal locale
   Given the user's locale is de-DE
-  And the user's chosen coordinates format is DD
+  And the user's chosen coordinates format is <format>
   When the user copies the coordinates
-  Then latitude and longitude are separated by something other than a comma
+  Then a semicolon separates latitude and longitude
+
+  Examples:
+    | format |
+    | DD     |
+    | DDM    |
+    | DMS    |
 
 @pending @POS-75
 Scenario: UTM outside its range

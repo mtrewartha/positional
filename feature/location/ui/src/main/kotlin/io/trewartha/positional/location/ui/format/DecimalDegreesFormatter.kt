@@ -21,7 +21,7 @@ public class DecimalDegreesFormatter(private val locale: Locale) : CoordinatesFo
         val geodeticCoordinates = coordinates.asGeodeticCoordinates()
         val latitude = FORMAT_COPY.format(geodeticCoordinates.latitude)
         val longitude = FORMAT_COPY.format(geodeticCoordinates.longitude)
-        return "$latitude, $longitude"
+        return "$latitude${locale.coordinateSeparator}$longitude"
     }
 
     private fun String.format(angle: Angle): String = format(locale, angle.inDegrees().magnitude)

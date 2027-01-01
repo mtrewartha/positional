@@ -4,7 +4,6 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.core.test.Enabled
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.string.shouldContain
 import io.kotest.property.Exhaustive
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.of
@@ -80,14 +79,13 @@ class DegreesMinutesSecondsFormatterSpec : DescribeSpec({
 
     describe("formatting for copy") {
         context("when the locale's decimal separator is a comma") {
-            it("separates decimals with a comma") {
+            it("separates the latitude and longitude with a semicolon") {
                 checkAll(Exhaustive.of(Locale.FRANCE, Locale.GERMANY)) { locale ->
                     val coordinates = GeodeticCoordinates(0.123458.degrees, (-1.234567).degrees)
 
                     val result = sut(locale).formatForCopy(coordinates)
 
-                    result shouldContain "0° 7' 24,45\""
-                    result shouldContain "-1° 14' 4,44\""
+                    result shouldBe "0° 7' 24,45\"; -1° 14' 4,44\""
                 }
             }
         }

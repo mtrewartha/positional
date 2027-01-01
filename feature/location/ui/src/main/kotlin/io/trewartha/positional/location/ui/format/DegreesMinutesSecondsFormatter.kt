@@ -22,7 +22,7 @@ public class DegreesMinutesSecondsFormatter(private val locale: Locale) : Coordi
         val geodeticCoordinates = coordinates.asGeodeticCoordinates()
         val latitude = FORMAT_COPY.format(geodeticCoordinates.latitude)
         val longitude = FORMAT_COPY.format(geodeticCoordinates.longitude)
-        return "$latitude, $longitude"
+        return "$latitude${locale.coordinateSeparator}$longitude"
     }
 
     private fun String.format(angle: Angle): String {
