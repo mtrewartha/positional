@@ -15,10 +15,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 
-/**
- * [Compass] that reads the device's orientation from its sensors.
- */
-public class AospCompass(
+internal class AospCompass(
     private val sensorManager: SensorManager,
     accelerometer: Sensor,
     magnetometer: Sensor,

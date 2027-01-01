@@ -28,19 +28,22 @@ graph TD
 
     location_ui & compass_ui & sun_ui & settings_ui --> core_ui[core:ui]
     location & compass & sun & settings --> measurement[core:measurement]
-    location & compass & sun & settings & core_ui --> di[core:di]
+    app & location_ui & compass_ui & sun_ui & settings_ui --> di[core:di]
 ```
 
 `core:error` (boundary error handling) and `core:test` (shared test utilities) sit beside this
-graph and are pulled in where needed. `app` also depends directly on `feature:location` and
-`feature:settings`.
+graph and are pulled in where needed. `app` also depends directly on `core:ui` and every `feature`
+domain module, because it binds their types in the dependency graph.
 
 ## Features
+
+Each implementation is `internal`. A factory function named after the interface, such as
+`Locator(context)`, creates it and returns the interface type.
 
 | Feature | Domain interface | Implementation | Source of data |
 |---|---|---|---|
 | Location | `Locator.location: Flow<Location>` | `AospLocator` (`aosp`), `GmsLocator` (`gms`, falls back to `AospLocator`) | `LocationManager` / `FusedLocationProviderClient` |
-| Compass | `Compass.azimuth: Flow<Azimuth>` | `AospCompass`; the binding is `null` when the device lacks the accelerometer, magnetometer, or rotation-vector sensor | `SensorManager` |
+| Compass | `Compass.azimuth: Flow<Azimuth>` | `AospCompass`; `Compass(context)` throws `IllegalStateException` when the device lacks the accelerometer, magnetometer, or rotation-vector sensor, and `app` then binds `null` | `SensorManager` |
 | Sun | `SolarTimesRepository` | `NoaaSolarTimesRepository` (pure Kotlin, no Android) | Equations of the NOAA Solar Calculator |
 | Settings | `SettingsRepository.settings: Flow<Settings>` | `DataStoreSettingsRepository` | Proto DataStore file `settings.proto`, schema in `feature/settings/src/main/proto`, generated with Wire |
 
@@ -71,11 +74,18 @@ This is how the privacy constraint in AGENTS.md is met:
 
 Metro, with one graph: `AppGraph` in `app`, scoped to `AppScope` (declared in `core:di`).
 `PositionalApplication` creates the graph, and `MetroAppComponentFactory` (declared in the manifest)
-uses it to construct `MainActivity` with constructor injection. `core:ui` and the `feature` modules
-add to the graph with contribution annotations, and ViewModels reach Composables through
-`LocalMetroViewModelFactory`.
-App-wide primitives (`Clock`, `Context` (the application's), `CoroutineContext`, `Locale`,
-`TimeZone`) are provided in `AppProviders`, so features can inject them and tests can replace them.
+uses it to construct `MainActivity` with constructor injection.
+
+`core:ui` and the `feature` domain modules don't use Metro. `LibraryProviders` in `app` binds their
+types by calling their factory functions, and decides which bindings are singletons (`Locator` and
+`SettingsRepository`). The settings `DataStore` is the exception: `feature:settings` keeps one per
+process, because two on the same file would conflict.
+
+The `feature` `ui` modules add their ViewModels to the graph with contribution annotations, and the
+ViewModels reach Composables through `LocalMetroViewModelFactory`.
+
+App-wide primitives (`Clock`, `Context` (the application's), `Locale`, `TimeZone`) are provided in
+`AppProviders`, so features can inject them and tests can replace them.
 
 ## Navigation
 
@@ -88,8 +98,8 @@ navigation bar and a navigation rail based on window width class.
 
 `aosp` and `gms` differ only where Google Play Services is used:
 
-- `feature:location`: `src/aosp` binds `Locator` to `AospLocator`; `src/gms` contributes
-  `GmsLocator` and the `FusedLocationProviderClient`.
+- `feature:location`: `src/aosp` and `src/gms` each define `Locator(context)`. The `aosp` one creates
+  an `AospLocator`, and the `gms` one creates a `GmsLocator` that falls back to an `AospLocator`.
 
 `app` has no flavor-specific code or dependencies. Crashlytics ships in both flavors. The app has
 no Firebase Analytics: Crashlytics works without it, and it would add usage tracking and the
@@ -116,8 +126,6 @@ declare their own test libraries beyond the Kotest runner. JUnit 4 and Robolectr
 
 A domain module can have many interfaces, and its `testFixtures` publish a fake of each one (for
 example `TestLocator`, `TestCompass`, `TestSolarTimesRepository`, and `TestSettingsRepository`).
-Metro binding containers (`@ContributesTo` interfaces such as `LocationProviders`) aren't domain
-interfaces and have no fakes. Most domain modules also publish `RandomFixtures.kt` generators for
-their models. ViewModel specs in `ui` modules depend on those fixtures rather than on real
-implementations. `core:test` holds the shared building blocks (`FakeClock`, random value
-generators).
+Most domain modules also publish `RandomFixtures.kt` generators for their models. ViewModel specs in
+`ui` modules depend on those fixtures rather than on real implementations. `core:test` holds the
+shared building blocks (`FakeClock`, random value generators).

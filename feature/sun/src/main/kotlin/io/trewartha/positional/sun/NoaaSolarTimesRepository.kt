@@ -1,8 +1,5 @@
 package io.trewartha.positional.sun
 
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import io.trewartha.positional.AppScope
 import io.trewartha.positional.core.measurement.Coordinates
 import kotlin.math.abs
 import kotlin.math.acos
@@ -19,8 +16,6 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
-@ContributesBinding(AppScope::class)
-@Inject
 internal class NoaaSolarTimesRepository : SolarTimesRepository {
 
     override fun getTime(event: SolarEvent, coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime? =

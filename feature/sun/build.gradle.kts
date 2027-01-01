@@ -1,13 +1,10 @@
 plugins {
     alias(libs.plugins.positional.library.jvm)
-    alias(libs.plugins.positional.metro)
 }
 
 dependencies {
-    api(projects.core.di)
     api(projects.core.measurement)
     api(libs.kotlinx.datetime)
-    api(libs.metro.runtime)
 
     testFixturesApi(projects.core.measurement)
     testFixturesApi(libs.kotlinx.datetime)

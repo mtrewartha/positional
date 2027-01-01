@@ -1,5 +1,6 @@
 package io.trewartha.positional.settings
 
+import android.content.Context
 import io.trewartha.positional.core.measurement.Units
 import kotlinx.coroutines.flow.Flow
 
@@ -45,3 +46,10 @@ public interface SettingsRepository {
      */
     public suspend fun setUnits(units: Units)
 }
+
+/**
+ * Returns a new [SettingsRepository] that saves settings on the device, using the application
+ * context of [context]. Every instance reads and writes the same settings.
+ */
+public fun SettingsRepository(context: Context): SettingsRepository =
+    DataStoreSettingsRepository(context.applicationContext.settingsDataStore)

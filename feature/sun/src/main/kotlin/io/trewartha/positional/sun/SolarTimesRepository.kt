@@ -22,3 +22,8 @@ public interface SolarTimesRepository {
      */
     public fun getTime(event: SolarEvent, coordinates: Coordinates, date: LocalDate, timeZone: TimeZone): LocalTime?
 }
+
+/**
+ * Returns a new [SolarTimesRepository].
+ */
+public fun SolarTimesRepository(): SolarTimesRepository = NoaaSolarTimesRepository()
