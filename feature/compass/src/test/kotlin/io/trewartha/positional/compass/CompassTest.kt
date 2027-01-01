@@ -5,46 +5,73 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.assertions.throwables.shouldThrow
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.shadows.SensorBuilder
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class CompassTest {
 
-    @Test
-    fun `Creating a compass when the device has every required sensor succeeds`() {
-        val context = contextWithSensors(
-            Sensor.TYPE_ACCELEROMETER,
-            Sensor.TYPE_MAGNETIC_FIELD,
-            Sensor.TYPE_ROTATION_VECTOR,
-        )
+    @Nested
+    @DisplayName("creating a compass")
+    inner class CreatingACompass {
 
-        shouldNotThrowAny { Compass(context) }
-    }
+        @Nested
+        @DisplayName("when the device has every required sensor")
+        inner class WhenEverySensorIsPresent {
 
-    @Test
-    fun `Creating a compass when the device lacks an accelerometer throws an IllegalStateException`() {
-        val context = contextWithSensors(Sensor.TYPE_MAGNETIC_FIELD, Sensor.TYPE_ROTATION_VECTOR)
+            @Test
+            fun `succeeds`() {
+                val context = contextWithSensors(
+                    Sensor.TYPE_ACCELEROMETER,
+                    Sensor.TYPE_MAGNETIC_FIELD,
+                    Sensor.TYPE_ROTATION_VECTOR,
+                )
 
-        shouldThrow<IllegalStateException> { Compass(context) }
-    }
+                shouldNotThrowAny { Compass(context) }
+            }
+        }
 
-    @Test
-    fun `Creating a compass when the device lacks a magnetometer throws an IllegalStateException`() {
-        val context = contextWithSensors(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_ROTATION_VECTOR)
+        @Nested
+        @DisplayName("when the device lacks an accelerometer")
+        inner class WhenAccelerometerIsMissing {
 
-        shouldThrow<IllegalStateException> { Compass(context) }
-    }
+            @Test
+            fun `throws an IllegalStateException`() {
+                val context = contextWithSensors(Sensor.TYPE_MAGNETIC_FIELD, Sensor.TYPE_ROTATION_VECTOR)
 
-    @Test
-    fun `Creating a compass when the device lacks a rotation vector sensor throws an IllegalStateException`() {
-        val context = contextWithSensors(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_MAGNETIC_FIELD)
+                shouldThrow<IllegalStateException> { Compass(context) }
+            }
+        }
 
-        shouldThrow<IllegalStateException> { Compass(context) }
+        @Nested
+        @DisplayName("when the device lacks a magnetometer")
+        inner class WhenMagnetometerIsMissing {
+
+            @Test
+            fun `throws an IllegalStateException`() {
+                val context = contextWithSensors(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_ROTATION_VECTOR)
+
+                shouldThrow<IllegalStateException> { Compass(context) }
+            }
+        }
+
+        @Nested
+        @DisplayName("when the device lacks a rotation vector sensor")
+        inner class WhenRotationVectorSensorIsMissing {
+
+            @Test
+            fun `throws an IllegalStateException`() {
+                val context = contextWithSensors(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_MAGNETIC_FIELD)
+
+                shouldThrow<IllegalStateException> { Compass(context) }
+            }
+        }
     }
 
     private fun contextWithSensors(vararg sensorTypes: Int): Context {
