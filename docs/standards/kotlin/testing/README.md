@@ -32,6 +32,7 @@ Each block has one job: `describe` names a behavior, `context` states one precon
 - **`context`**: exactly one precondition. Nest rather than conjoin: an outer `context("when the connection is bandwidth-constrained")` with an inner `context("when the user has no access")`, not one `context` joined by "and". Place each `it` under the innermost `context` whose preconditions all apply; omit `context` when none applies.
 - **`it`**: the outcome only. A "when …" clause in an `it` is a missing `context`. Don't append "regardless of …" either: a claim holds for any value of an input the `context` path doesn't constrain, so that's the default (see below).
 - Don't repeat `describe` or `context` blocks. Tests that share a behavior and preconditions are sibling `it`s.
+- **Spacing**: separate a test's setup, action, and assertions with one blank line each. Omit it when a test is only a line or two, or when the action and assertion are one expression.
 
 ## Test inputs and `sut()`
 
@@ -99,7 +100,9 @@ class FooRepositoryTest : DescribeSpec({
             it("emits a collection of only that foo") {
                 checkAll(Arb.foo()) { foo -> // under test: the claim is about any foo
                     val subject = sut() // maxFoos is incidental: a PropertyContext.sut() default
+
                     subject.addFoo(foo)
+
                     subject.foosFlow.test { awaitItem() shouldContainExactly listOf(foo) }
                 }
             }
@@ -109,6 +112,7 @@ class FooRepositoryTest : DescribeSpec({
                 checkAll(Arb.int(1..20)) { maxFoos -> // under test: any capacity, including the edge case 1
                     val subject = sut(maxFoos = maxFoos)
                     repeat(maxFoos) { subject.addFoo(Arb.foo().bind()) } // incidental: any foos fill it
+
                     shouldThrow<IllegalStateException> { subject.addFoo(Arb.foo().bind()) }
                 }
             }
