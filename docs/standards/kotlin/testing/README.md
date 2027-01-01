@@ -2,11 +2,12 @@
 
 ## Framework and style
 
+- **Tests that need the Android framework**: use Robolectric, which can't run Kotest specs. This is the only reason not to use `DescribeSpec` in a project that uses it. See *Robolectric tests*.
 - **New project**: set up Kotest from the start (`kotest-runner-junit5`, `kotest-assertions-core`, `kotest-property`, plus `useJUnitPlatform()` on the Gradle `Test` task). Write tests as `DescribeSpec`, with Kotest assertions and Turbine for Flows. Use the latest stable release of each library; look it up (e.g. on Maven Central) rather than guessing or reusing a version from memory.
 - **Existing project**: match its framework, spec style, and assertion library. Don't introduce Kotest, convert tests, or add dependencies unless asked.
   - If several styles are in use and `DescribeSpec` is one of them, use `DescribeSpec`.
   - Any consistent naming or grouping convention in the existing tests is the pattern to follow, even if there are only a few tests (e.g. flat backtick names like `` `cancel throws when the order has shipped` ``). Extend it; don't introduce new nesting or grouping.
-  - Only if the existing tests follow no consistent convention, use the describe/context/it shape below with what the framework offers. In JUnit 5: `@Nested` classes with `@DisplayName("observing the foos by flow")` / `@DisplayName("when no foos have been added")`, then `@Test fun \`emits an empty collection\`()`.
+  - Only if the existing tests follow no consistent convention, use the describe/context/it shape below with what the framework offers. For the JUnit Jupiter equivalents, see the table in *Robolectric tests*.
 
 Everything here except the Kotest APIs applies in any framework.
 
@@ -37,7 +38,7 @@ Each block has one job: `describe` names a behavior, `context` states one precon
 
 **No unstated assumptions.** An input is a value that reaches the subject: a `sut()` argument, an argument to the call under test, or data staged in a fake. Don't create values the subject never sees, in or out of `checkAll`: they add iterations that test nothing. Decide each input's role, then source it by that role:
 1. **Constrained by the `context` path**: pass the value it fixes ("when the maximum is zero" → `maxFoos = 0`), or draw from a generator matching the range it names.
-2. **Under test**: the `it` claim is about this input's domain, so its values, especially edge cases, are where a bug would show. With kotest-property, make it a `checkAll` argument, from a generator matching the `context` ("when the quantity is negative" → `Arb.negativeInt()`). `checkAll` arguments shrink on failure; `bind()` values don't.
+2. **Under test**: the `it` claim is about this input's domain, so its values, especially edge cases, are where a bug would show. With kotest-property, make it a `checkAll` argument, from a generator matching the `context` ("when the quantity is negative" → `Arb.negativeInt()`). `checkAll` arguments shrink on failure; `bind()` values don't. The exception is a small, fixed set of inputs in a Robolectric test: use `@ParameterizedTest` (see *Robolectric tests*).
 3. **Incidental**: the test needs some value, but the claim isn't about it. With kotest-property, draw it with `Arb.x().bind()`, or leave it to a `sut()` default. Keep its generator inside the case the test assumes: if an incidental `maxFoos` can be 0, a test that assumes room fails with no bug in the subject. An incidental input never justifies a `checkAll` by itself. When no input is under test, use `checkExample` (below).
 4. **Without kotest-property**: write each value out at the point of use (`subject.addFoo(Foo(id = "foo-1"))`). Never hide it in a shared constant such as a spec-level `val SAMPLE_FOO`.
 
@@ -116,6 +117,61 @@ class FooRepositoryTest : DescribeSpec({
     }
 })
 ```
+
+## Robolectric tests
+
+Use Robolectric only for a unit test that needs real Android framework behavior (e.g. `Context`, resources, `Looper`) that can't be faked behind an interface. Every other unit test stays a `DescribeSpec` on the plain JVM.
+
+A Robolectric test can't be a Kotest spec: Kotest runs specs on its own engine, outside Robolectric's sandbox. Write it as a JUnit Jupiter class with `@ExtendWith(RobolectricExtension::class)`.
+
+**Never put `@ExtendWith(RobolectricExtension::class)` on a Kotest spec.** Kotest ignores it without a warning, so the spec runs without Robolectric: `Build.VERSION.SDK_INT` is 0 and `RuntimeEnvironment.getApplication()` returns null.
+
+`RobolectricExtension` needs Robolectric 4.19-beta-1 or later. If an existing project's Robolectric tests all use JUnit 4, match them instead, and don't upgrade Robolectric or add dependencies unless asked.
+
+The *Spec structure* rules apply unchanged:
+
+| `DescribeSpec` | JUnit Jupiter |
+|---|---|
+| `describe`, `context` | `@Nested` `inner class` with the description in `@DisplayName` |
+| `it` | `@Test` function with a backtick name that states only the outcome |
+
+```kotlin
+@ExtendWith(RobolectricExtension::class)
+class DistanceLabelFormatterTest {
+
+    @Nested
+    @DisplayName("formatting a distance") // describe
+    inner class FormattingADistance {
+
+        @Nested
+        @DisplayName("when the distance is zero") // context
+        inner class WhenDistanceIsZero {
+
+            @Test
+            fun `returns the label for no distance`() { // it
+                sut().format(meters = 0.0) shouldBe "Here"
+            }
+        }
+
+        @Nested
+        @DisplayName("when the distance isn't a finite number")
+        inner class WhenDistanceIsNotFinite {
+
+            @ParameterizedTest // the same claim about a small, fixed set of inputs
+            @ValueSource(doubles = [Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY])
+            fun `rejects the distance`(meters: Double) {
+                shouldThrow<IllegalArgumentException> { sut().format(meters) }
+            }
+        }
+    }
+
+    private fun sut() = DistanceLabelFormatter(RuntimeEnvironment.getApplication())
+}
+```
+
+- **`@Config`** goes on the top-level class or the test method, never on a `@Nested` class: Robolectric 4.19-beta-1 ignores it there without a warning, so the test runs on the wrong SDK. When a `context` fixes the SDK, put `@Config` on each of its test methods.
+- **`@ParameterizedTest`**: use it when a test makes the same claim about a small, fixed set of inputs (e.g. the non-finite `Double`s, or an enum's entries), instead of a loop in one test. Each input is then a separate test, so one failure doesn't hide the others, and the failure names the input. `withClue` in a loop doesn't replace this: it adds the input only to Kotest assertion failures, not to others such as Turbine's `expectNoEvents()`.
+- **`checkAll`** is still for inputs from a large or generated domain (e.g. any negative quantity, any valid coordinates). With kotest-property, call it in the `@Test` function, inside `runTest { … }`.
 
 ## Test doubles
 
