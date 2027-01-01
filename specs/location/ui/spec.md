@@ -225,17 +225,26 @@ Scenario: Accuracy hidden by setting
   When a location with altitude, speed, and bearing accuracy is shown
   Then none of those accuracy values are displayed
 
-Scenario Outline: Latitude and longitude formats
+Scenario: DD format
   Given the user's locale is en-US
-  And the user's chosen coordinates format is <format>
+  And the user's chosen coordinates format is DD
   When a location at latitude 40.689247° and longitude -74.044502° is shown
-  Then the latitude is shown as <latitude> and the longitude as <longitude>
+  Then the latitude is shown as 40.68925
+  And the longitude is shown as -74.04450
 
-  Examples:
-    | format | latitude       | longitude       |
-    | DD     | 40.68925       | -74.04450       |
-    | DDM    | 40° 41.355'    | -74° 02.670'    |
-    | DMS    | 40° 41' 21.29" | -74°  2' 40.21" |
+Scenario: DDM format
+  Given the user's locale is en-US
+  And the user's chosen coordinates format is DDM
+  When a location at latitude 40.689247° and longitude -74.044502° is shown
+  Then the latitude is shown as 40° 41.355'
+  And the longitude is shown as -74° 02.670'
+
+Scenario: DMS format
+  Given the user's locale is en-US
+  And the user's chosen coordinates format is DMS
+  When a location at latitude 40.689247° and longitude -74.044502° is shown
+  Then the latitude is shown as 40° 41' 21.29"
+  And the longitude is shown as -74°  2' 40.21"
 
 Scenario: UTM format
   Given the user's locale is en-US
@@ -246,28 +255,32 @@ Scenario: UTM format
   And the northing is shown as 4504700m N
 
 @pending @POS-129
-Scenario Outline: Coordinates just west of the prime meridian
+Scenario: DDM just west of the prime meridian
   Given the user's locale is en-US
-  And the user's chosen coordinates format is <format>
+  And the user's chosen coordinates format is DDM
   When a location at longitude -0.1278° is shown
-  Then the longitude is shown as <longitude>
+  Then the longitude is shown as -0° 07.668'
 
-  Examples:
-    | format | longitude      |
-    | DDM    | -0° 07.668'    |
-    | DMS    | -0°  7' 40.08" |
+@pending @POS-129
+Scenario: DMS just west of the prime meridian
+  Given the user's locale is en-US
+  And the user's chosen coordinates format is DMS
+  When a location at longitude -0.1278° is shown
+  Then the longitude is shown as -0°  7' 40.08"
 
 @pending @POS-130
-Scenario Outline: Minutes or seconds that round up to 60
+Scenario: DDM minutes that round up to 60
   Given the user's locale is en-US
-  And the user's chosen coordinates format is <format>
+  And the user's chosen coordinates format is DDM
   When a location at latitude 12.999999° is shown
-  Then the latitude is shown as <latitude>
+  Then the latitude is shown as 13° 00.000'
 
-  Examples:
-    | format | latitude      |
-    | DDM    | 13° 00.000'   |
-    | DMS    | 13°  0' 0.00" |
+@pending @POS-130
+Scenario: DMS seconds that round up to 60
+  Given the user's locale is en-US
+  And the user's chosen coordinates format is DMS
+  When a location at latitude 12.999999° is shown
+  Then the latitude is shown as 13°  0' 0.00"
 
 Scenario Outline: Displayed coordinates in a comma-decimal locale
   Given the user's locale is fr-FR
