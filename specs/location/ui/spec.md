@@ -225,18 +225,25 @@ Scenario: Accuracy hidden by setting
   When a location with altitude, speed, and bearing accuracy is shown
   Then none of those accuracy values are displayed
 
-Scenario Outline: Coordinates in each format
+Scenario Outline: Latitude and longitude formats
   Given the user's locale is en-US
   And the user's chosen coordinates format is <format>
   When a location at latitude 40.689247° and longitude -74.044502° is shown
-  Then the coordinates are shown as <coordinates>
+  Then the latitude is shown as <latitude> and the longitude as <longitude>
 
   Examples:
-    | format | coordinates                        |
-    | DD     | 40.68925 and -74.04450             |
-    | DDM    | 40° 41.355' and -74° 02.670'       |
-    | DMS    | 40° 41' 21.29" and -74°  2' 40.21" |
-    | UTM    | 18N, 0580736m E, and 4504700m N    |
+    | format | latitude       | longitude       |
+    | DD     | 40.68925       | -74.04450       |
+    | DDM    | 40° 41.355'    | -74° 02.670'    |
+    | DMS    | 40° 41' 21.29" | -74°  2' 40.21" |
+
+Scenario: UTM format
+  Given the user's locale is en-US
+  And the user's chosen coordinates format is UTM
+  When a location at latitude 40.689247° and longitude -74.044502° is shown
+  Then the zone and hemisphere are shown as 18N
+  And the easting is shown as 0580736m E
+  And the northing is shown as 4504700m N
 
 @pending @POS-129
 Scenario Outline: Coordinates just west of the prime meridian
